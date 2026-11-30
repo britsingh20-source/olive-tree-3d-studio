@@ -72,6 +72,14 @@
       "route": "/gsquare-kitchen/",
       "design": "customers/gsquare-kitchen/design.json",
       "status": "customers/gsquare-kitchen/STATUS.md"
+    },
+    {
+      "id": "olivetree-office",
+      "name": "Olivetree Interiors (own office)",
+      "project": "Office interior \u2014 design intake",
+      "route": "/olivetree-office/",
+      "design": "customers/olivetree-office/design.json",
+      "status": "customers/olivetree-office/STATUS.md"
     }
   ]
 }

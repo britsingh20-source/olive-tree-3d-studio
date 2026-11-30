@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-30",
+  "customer": {
+    "id": "olivetree-office",
+    "name": "Olivetree Interiors (own office)"
+  },
+  "project": "Office interior \u2014 design intake",
+  "viewer": {
+    "status": "Not built yet \u2014 colour intake in progress",
+    "route": "/olivetree-office/",
+    "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/olivetree-office/",
+    "directory": "dist/olivetree-office"
+  },
+  "source": {
+    "files": [
+      {
+        "name": "office.skp",
+        "sha256": "6c215f5a3d8fa9a193dc49fd0f947657e14de4e9555cebce60dbec4391a3e5e4"
+      }
+    ],
+    "extractor": "plugins/olive-tree-studio/skills/olive-tree-studio/scripts/read_skp.py",
+    "sourceUnits": "inches",
+    "bounds": {
+      "width": 228,
+      "depth": 120,
+      "height": 120.45
+    },
+    "vertices": 222,
+    "edges": 342,
+    "rootFaces": 121,
+    "omittedInstances": {},
+    "geometry": "customers/olivetree-office/source-geometry.json"
+  },
+  "confirmed": {
+    "client": "Bright confirmed on 2026-11-30 that this office model is for Olivetree Interiors."
+  },
+  "sourceColours": {
+    "A02_Rose_Quartz": {
+      "color": "#ff9999",
+      "faces": 1,
+      "meaning": null
+    },
+    "A04_Scarlet_Glow": {
+      "color": "#ff3131",
+      "faces": 3,
+      "meaning": null
+    },
+    "A06_Ruby_Spark": {
+      "color": "#cc0000",
+      "faces": 4,
+      "meaning": null
+    },
+    "B02_Almond_Blush": {
+      "color": "#ffb199",
+      "faces": 1,
+      "meaning": null
+    },
+    "B06_Amber_Rust": {
+      "color": "#cc3300",
+      "faces": 6,
+      "meaning": null
+    },
+    "C03_Honey_Glow": {
+      "color": "#ffb265",
+      "faces": 2,
+      "meaning": null
+    },
+    "C04_Amber_Sunshine": {
+      "color": "#ff9831",
+      "faces": 3,
+      "meaning": null
+    },
+    "C05_Golden_Blaze": {
+      "color": "#ff7b00",
+      "faces": 1,
+      "meaning": null
+    },
+    "C06_Saffron_Kiss": {
+      "color": "#cc6600",
+      "faces": 7,
+      "meaning": null
+    },
+    "C07_Caramel_Shine": {
+      "color": "#994c00",
+      "faces": 10,
+      "meaning": null
+    },
+    "C08_Toffee_Ember": {
+      "color": "#663300",
+      "faces": 4,
+      "meaning": null
+    },
+    "F06_Grassy_Shade": {
+      "color": "#66cc00",
+      "faces": 1,
+      "meaning": null
+    },
+    "F07_Moss_Shine": {
+      "color": "#4c9900",
+      "faces": 1,
+      "meaning": null
+    }
+  },
+  "approximations": [],
+  "openQuestions": [
+    "Meaning of each of the 13 source colours (asked one at a time)",
+    "What the white/default boxes are (room walls, desk/sofa outlines at the far end)"
+  ]
+}
