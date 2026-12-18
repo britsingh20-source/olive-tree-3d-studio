@@ -9,6 +9,7 @@ Colour intake in progress. Viewer not built yet; dist/nandanam/ holds only refer
 Confirmed so far:
 - Blue centre panel (168 × 60 in) = laminate 8716 OMT Deepstar Brown Agate (centre panel only).
 - Two brown strips (24 × 60 in each) = fixed wood-look fluted PVC panels (pvc_reference.jpg, same image as gsquare).
+- Two side towers (48 × 24 × 132 in each) = cupboards with shutters; internals and finish pending.
 
 ## Source
 
@@ -22,4 +23,4 @@ Only the extraction checks above, plus matplotlib renders of the source faces fo
 
 ## Next action
 
-Ask about the white body one section at a time (side towers, then base, then loft), each with only that section highlighted. Save each answer. Then build dist/nandanam/ from the dist/ratesh/ template with scripts/prepare-nandanam-layout.py and check-nandanam.mjs.
+Side towers: ask internals next, then shutter finish. Then base, then loft, each with only that section highlighted. Save each answer. Then build dist/nandanam/ from the dist/ratesh/ template with scripts/prepare-nandanam-layout.py and check-nandanam.mjs.

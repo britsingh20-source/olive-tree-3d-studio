@@ -23,11 +23,17 @@
     ],
     "extractor": "plugins/olive-tree-studio/skills/olive-tree-studio/scripts/read_skp.py (identical to scripts/extract-prem-skp.py)",
     "sourceUnits": "inches",
-    "bounds": { "width": 312, "depth": 24, "height": 132 },
+    "bounds": {
+      "width": 312,
+      "depth": 24,
+      "height": 132
+    },
     "vertices": 30,
     "edges": 50,
     "rootFaces": 21,
-    "omittedInstances": { "Ty": 1 },
+    "omittedInstances": {
+      "Ty": 1
+    },
     "geometry": "customers/nandanam/source-geometry.json",
     "layoutFromGeometry": {
       "note": "Read from source face planes; x is left-to-right from 149.04, z is height from floor, y depth (front at 267.42, back at 291.42). Purpose of the white boxes is NOT yet confirmed.",
@@ -82,9 +88,20 @@
   },
   "approximations": [],
   "openQuestions": [
-    "What the two 48 in side towers are (wardrobe/storage/shelves), internals, shutters, finish",
+    "Side towers: internals (shelves/hanging rod/drawers), shutter split and opening, finish, handles",
     "What the 216 in base cabinet is (drawers/shutters), finish",
     "What the 24 in top loft is (shutters/open), finish",
     "Finish of the white body overall, sheen of the agate laminate, lighting (e.g. profile light in the open centre), handles"
-  ]
+  ],
+  "units": {
+    "sideTowers": {
+      "location": "Left x 149.04\u2013197.04 and right x 413.04\u2013461.04; each 48 in wide, 24 in deep, 0\u2013132 in high",
+      "type": "Cupboards with shutters",
+      "userResponse": "\"shutters\" in answer to: what are the two side towers \u2014 wardrobes with shutters, storage cupboards, open shelves? (2026-12-18)",
+      "internals": null,
+      "shutterFinish": null,
+      "shutterSplit": null,
+      "handles": null
+    }
+  }
 }
