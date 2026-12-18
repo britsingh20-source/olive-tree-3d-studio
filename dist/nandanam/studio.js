@@ -3,7 +3,7 @@ import {createKitchenTour as createWardrobeTour} from '../rathesh/tour.js?v=cont
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {CompatibilityRenderer} from '../venki/compatibility.js?v=finish2';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {buildModel,DEFAULT_FINISH,project,createWoodTexture,createHorizontalWood,AGATE,AGATE_TINT,createAgateTexture,CENTRE_OPTIONS,createCentreTexture} from './model.js?v=nd9';
+import {buildModel,DEFAULT_FINISH,project,createWoodTexture,createHorizontalWood,AGATE,AGATE_TINT,createAgateTexture,CENTRE_OPTIONS,createCentreTexture} from './model.js?v=nd10';
 const $=id=>document.getElementById(id),stage=$('stage'),storageKey=project.id;
 const palette=[{name:'Wood mica (your sample)',color:DEFAULT_FINISH,wood:true},{name:'Ivory matte',color:'#e4dfd2'},{name:'Warm grey matte',color:'#aaa69d'},{name:'Sage matte',color:'#a3ac96'},{name:'Natural oak preview',color:'#b89568',wood:true},{name:'Charcoal matte',color:'#454742'}];
 const specs={tower:'Tall cupboard with shutters, 4 ft wide, 2 ft deep and 11 ft high, in white. Inside layout, hinges and handles are not part of this view.',base:'Base between the two towers, 18 ft wide and 4 ft high, in white.',loft:'Top loft between the two towers, 18 ft wide and 2 ft high, in white.',agate:'Centre back panel, 14 ft wide and 5 ft high, in laminate 8716 OMT Deepstar Brown Agate.',fluted:'Fixed wood-look fluted PVC panel, 2 ft wide and 5 ft high, beside the centre panel.'};

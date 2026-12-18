@@ -4,7 +4,7 @@ Updated 2026-12-18 (Asia/Kolkata).
 
 ## Current state
 
-Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd9).
+Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd10).
 
 Confirmed:
 - Blue centre panel (168 × 60 in) = laminate 8716 OMT Deepstar Brown Agate (centre panel only).
@@ -43,6 +43,10 @@ Confirmed:
 
 - `node check-nandanam.mjs`: passed (24 options, every texture file exists, codes valid, SHG = gloss, each sample centred on the panel).
 - Local headless Chrome (SwiftShader), 1366×1300: › stepped to options 2, 9, 11, 15, 21 (screenshots inspected), reload kept option 21, ‹ went to 20, Restore original returned to the agate (1 of 24). First version mirrored the samples (mirror-image patterns visible); changed to plain sheet repeat and re-inspected options 2, 11, 15.
+
+### Grain change (nd10, 2026-12-18 16:26)
+
+- Bright: wood grain must be vertical (base, loft and centre surround were horizontal). All units now use the vertical texture. `node check-nandanam.mjs` passed (asserts no horizontal defaults); local headless Chrome front view inspected.
 
 ## Next action
 

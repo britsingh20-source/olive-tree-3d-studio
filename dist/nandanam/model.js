@@ -15,12 +15,12 @@ export const project={id:'nandanam-v1',customer:'Nandanam, senior citizen homes'
 const I=.0254,loader=new T.TextureLoader();
 function tex(path,srgb=true){const t=loader.load(path);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.userData.shared=true;return t;}
 // Body mica (Bright, 18 Dec 2026 16:06): his wood-grain sample (same image as gsquare's wood mica), treated as a 24 x 24 in sheet.
-// Grain vertical on the towers, horizontal on the base and loft (orientation is an approximation).
+// Grain vertical everywhere (Bright, 18 Dec 16:26).
 function woodTex(path){const t=tex(path);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=16;return t;}
 let woodTexture,horizontalWood;
 export function createWoodTexture(){return woodTexture||(woodTexture=woodTex('./textures/wood-tile-vertical.jpg'));}
 export function createHorizontalWood(){return horizontalWood||(horizontalWood=woodTex('./textures/wood-mica-ref.jpg'));}
-const wood={name:'Wood mica (your sample)',color:DEFAULT_FINISH,wood:true},woodH={...wood,horizontal:true};
+const wood={name:'Wood mica (your sample)',color:DEFAULT_FINISH,wood:true};
 // Confirmed centre-panel laminate; a palette entry ({agate:true}) so it can be swapped for any mica and restored.
 export const AGATE={name:'8716 OMT Deepstar Brown Agate',code:'8716 OMT',color:'#a89482',agate:true};
 // Centre-panel options shown under the full view (no single-product view in this project): the agate, then Bright's 23 Skydecor samples.
@@ -62,14 +62,14 @@ export function buildModel(){
   u.renderNote='Closed shutters only. Inside layout, hinge side and handles were not specified, so no opening action is shown.';
  }
  // 3 · Base between the towers (216 x 48 x 24 in). Use not specified: plain front.
- const base=unit('base','Base cabinet','base',0,woodH,woodH);B(base.group,-108,108,0,48,-24,0,faces(base));base.fixed=true;
+ const base=unit('base','Base cabinet','base',0,wood,wood);B(base.group,-108,108,0,48,-24,0,faces(base));base.fixed=true;
  base.renderNote='Plain block per the source model in wood mica. Shutters/drawers not specified.';
  // 4 · Top loft between the towers (216 x 24 x 24 in; the source shows its underside 18 in deep in front of the 6 in centre backing).
- const loft=unit('loft','Top loft','loft',0,woodH,woodH);B(loft.group,-108,108,108,132,-24,0,faces(loft));loft.fixed=true;
+ const loft=unit('loft','Top loft','loft',0,wood,wood);B(loft.group,-108,108,108,132,-24,0,faces(loft));loft.fixed=true;
  loft.renderNote='Plain block per the source model in wood mica. Shutters not specified.';
  // 5 · Centre feature panel: 8716 OMT Deepstar Brown Agate on a 6 in backing (backing x -108..108, 48..108 in high, z -24..-18).
  // Mica can be changed (Bright, 18 Dec 2026: "Give mica changing options to centre"); default stays the agate.
- const ag=unit('agate-panel','Centre panel','agate',0,AGATE,woodH);ag.fixed=true;
+ const ag=unit('agate-panel','Centre panel','agate',0,AGATE,wood);ag.fixed=true;
  B(ag.group,-108,108,48,108,-24,-18.05,ag.side);
  B(ag.group,-84,84,48,108,-18,-17.6,[ag.side,ag.side,ag.side,ag.side,ag.front,ag.side]);
  ag.material='Default: laminate 8716 OMT Deepstar Brown Agate (Bright’s catalogue photo); any mica can be previewed';ag.sizeInches=[168,60];

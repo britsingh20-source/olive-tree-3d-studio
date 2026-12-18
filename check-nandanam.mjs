@@ -22,9 +22,9 @@ const ag=get('agate-panel');assert.deepEqual(ag.sizeInches,[168,60]);assert.notE
 {const b=new T.Box3().setFromObject(ag.group);assert(Math.abs(b.min.y/.0254-48)<.01&&Math.abs(b.max.y/.0254-108)<.01);}
 for(const id of ['left-fluted','right-fluted']){const u=get(id),b=new T.Box3().setFromObject(u.group);assert.equal(u.finishable,false);assert.equal(u.slats.length,12);assert(Math.abs((b.max.x-b.min.x)/.0254-24)<.01,id+' width');}
 {const l=new T.Box3().setFromObject(get('left-fluted').group),r=new T.Box3().setFromObject(get('right-fluted').group);assert(Math.abs(l.min.x/.0254+108)<.01&&Math.abs(r.max.x/.0254-108)<.01);}
-// Body is Bright's wood mica (18 Dec 16:06): grain vertical on towers, horizontal on base/loft/backing.
+// Body is Bright's wood mica (18 Dec 16:06): grain vertical everywhere (16:26).
 for(const u of m.units.filter(u=>u.finishable!==false&&u.id!=='agate-panel'))assert(u.defaultFront.wood&&u.defaultSide.wood,u.id+' wood mica');
-for(const id of ['base','loft'])assert(get(id).defaultFront.horizontal);assert(!get('left-tower').defaultFront.horizontal);assert(get('agate-panel').defaultSide.wood);
+for(const u of m.units)assert(!u.defaultFront.horizontal&&!u.defaultSide.horizontal,u.id+' grain vertical (Bright 16:26)');assert(get('agate-panel').defaultSide.wood);
 {const {CENTRE_OPTIONS,AGATE,createCentreTexture}=await import('./dist/nandanam/model.js');const fs=await import('node:fs');assert.equal(CENTRE_OPTIONS[0],AGATE);assert.equal(CENTRE_OPTIONS.length,24);
  for(const o of CENTRE_OPTIONS.slice(1)){assert(fs.existsSync(new URL('./dist/nandanam/'+o.centreTexture.slice(2),import.meta.url)),o.code);assert(/^SDL-\d{4} (STN|SFT|SHG|GMR)$/.test(o.code));assert.equal(!!o.gloss,o.code.endsWith('SHG'));const t=createCentreTexture(o);assert(Math.abs(t.repeat.y-24/o.sheetInches[1])<1e-9);assert(Math.abs(78/24*t.repeat.y+t.offset.y-.5)<1e-9,'sample centred on the panel');}}
 // Source colours sit where the confirmed finishes are built.

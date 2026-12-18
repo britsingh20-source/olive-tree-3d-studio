@@ -7,7 +7,7 @@
   },
   "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
   "viewer": {
-    "status": "v nd9 (2026-12-18 16:13 request): 24 centre options (agate + 23 Skydecor samples) with \u2039 \u203a stepping under the full view",
+    "status": "v nd10 (2026-12-18 16:13 request): 24 centre options (agate + 23 Skydecor samples) with \u2039 \u203a stepping under the full view; wood grain vertical everywhere",
     "route": "/nandanam/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
     "directory": "dist/nandanam"
@@ -98,7 +98,8 @@
         "grainInPhoto": "horizontal",
         "vertical": "dist/nandanam/textures/wood-tile-vertical.jpg (rotated 90 deg)",
         "note": "Laminate code/name not given; sheen not given (matte shown)"
-      }
+      },
+      "grain": "Vertical on all surfaces (Bright, 18 Dec 2026 16:26: base/loft/centre were horizontal \u2014 \"place it as vertical\")"
     }
   },
   "approximations": [
@@ -106,7 +107,7 @@
     "Base and loft shown as plain white blocks (use and fronts not specified)",
     "Fluted PVC: 12 slats at 2 in pitch, 0.7 in proud of a dark grooved board, using the gsquare louver-slat.jpg cut from the same reference photo",
     "Background wall and floor added for context only",
-    "Body grain direction: vertical on the towers, horizontal on base, loft and centre backing (not specified); wood photo treated as a 24 x 24 in sheet; matte assumed",
+    "Wood photo treated as a 24 x 24 in sheet, grain vertical everywhere (confirmed); matte assumed",
     "Centre options: each screenshot sample treated as one sheet 60 in high (48 in wide for tall narrow samples), centred and repeated sheet by sheet; SHG shown glossy, STN/SFT/GMR matte; colours are as photographed on a phone screen"
   ],
   "openQuestions": [],
