@@ -22,6 +22,10 @@ const ag=get('agate-panel');assert.deepEqual(ag.sizeInches,[168,60]);assert.notE
 {const b=new T.Box3().setFromObject(ag.group);assert(Math.abs(b.min.y/.0254-48)<.01&&Math.abs(b.max.y/.0254-108)<.01);}
 for(const id of ['left-fluted','right-fluted']){const u=get(id),b=new T.Box3().setFromObject(u.group);assert.equal(u.finishable,false);assert.equal(u.slats.length,12);assert(Math.abs((b.max.x-b.min.x)/.0254-24)<.01,id+' width');}
 {const l=new T.Box3().setFromObject(get('left-fluted').group),r=new T.Box3().setFromObject(get('right-fluted').group);assert(Math.abs(l.min.x/.0254+108)<.01&&Math.abs(r.max.x/.0254-108)<.01);}
+// Body is Bright's wood mica (18 Dec 16:06): grain vertical on towers, horizontal on base/loft/backing.
+for(const u of m.units.filter(u=>u.finishable!==false&&u.id!=='agate-panel'))assert(u.defaultFront.wood&&u.defaultSide.wood,u.id+' wood mica');
+for(const id of ['base','loft'])assert(get(id).defaultFront.horizontal);assert(!get('left-tower').defaultFront.horizontal);assert(get('agate-panel').defaultSide.wood);
+{const {CENTRE_OPTIONS,AGATE}=await import('./dist/nandanam/model.js');assert.equal(CENTRE_OPTIONS[0],AGATE);}
 // Source colours sit where the confirmed finishes are built.
 for(const f of exactLayout.sourceFaces.filter(f=>f.color!=='#ffffff')){const xs=f.points[0].map(p=>p[0]/.0254);const lo=Math.min(...xs),hi=Math.max(...xs);
  if(f.color==='#4d6fb2')assert(Math.abs(lo+84)<.01&&Math.abs(hi-84)<.01,'agate on blue face');else assert(Math.abs(hi-lo-24)<.01&&Math.abs(Math.abs(lo+hi)/2-96)<.01,'fluted on brown face');}

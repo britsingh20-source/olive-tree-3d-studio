@@ -6,19 +6,24 @@ export {exactLayout};
 // World axes (metres): X = source x - 305.04 in (unit centred), Y = height, Z = 267.42 in - source y (front plane Z = 0, faces +Z).
 // Positions below are world inches (x, height, z) built on the verified source planes.
 // Confirmed (Bright, 18 Dec 2026): centre back panel = 8716 OMT Deepstar Brown Agate laminate; the two strips beside it =
-// fixed wood-look fluted PVC; side towers = cupboards with shutters. Bright asked for no further detail: the body stays white,
+// fixed wood-look fluted PVC; side towers = cupboards with shutters. Bright asked for no further detail: the body was first shown white,
 // internals are not modelled and shutters are shown closed.
-export const DEFAULT_FINISH='#f2f0eb';
+// 16:06: all the former white body is Bright's wood mica; the centre mica is tried from a strip under the full view.
+export const DEFAULT_FINISH='#a8662f';
 export const project={id:'nandanam-v1',customer:'Nandanam, senior citizen homes',quotation:null};
 const I=.0254,loader=new T.TextureLoader();
 function tex(path,srgb=true){const t=loader.load(path);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.userData.shared=true;return t;}
-// The shared studio code only asks for these when the default finish is a wood mica; here the default is white, so they are plain fallbacks.
-function grain(color){if(typeof document==='undefined')return new T.Texture();const c=document.createElement('canvas');c.width=128;c.height=512;const g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,128,512);for(let i=0;i<140;i++){g.strokeStyle=i%2?'rgba(37,18,8,.11)':'rgba(255,241,205,.09)';g.beginPath();g.moveTo(i*.95,0);g.bezierCurveTo(i*.95+6,160,i*.95-7,310,i*.95,512);g.stroke();}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.userData.shared=true;return t;}
-let woodTexture;export function createWoodTexture(){return woodTexture||(woodTexture=grain('#b89568'));}
-export function createHorizontalWood(){return createWoodTexture();}
-const white={name:'White matte',color:DEFAULT_FINISH};
+// Body mica (Bright, 18 Dec 2026 16:06): his wood-grain sample (same image as gsquare's wood mica), treated as a 24 x 24 in sheet.
+// Grain vertical on the towers, horizontal on the base and loft (orientation is an approximation).
+function woodTex(path){const t=tex(path);t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=16;return t;}
+let woodTexture,horizontalWood;
+export function createWoodTexture(){return woodTexture||(woodTexture=woodTex('./textures/wood-tile-vertical.jpg'));}
+export function createHorizontalWood(){return horizontalWood||(horizontalWood=woodTex('./textures/wood-mica-ref.jpg'));}
+const wood={name:'Wood mica (your sample)',color:DEFAULT_FINISH,wood:true},woodH={...wood,horizontal:true};
 // Confirmed centre-panel laminate; a palette entry ({agate:true}) so it can be swapped for any mica and restored.
-export const AGATE={name:'8716 OMT Deepstar Brown Agate (your choice)',code:'8716 OMT',color:'#a89482',agate:true};
+export const AGATE={name:'8716 OMT Deepstar Brown Agate',code:'8716 OMT',color:'#a89482',agate:true};
+// Centre-panel options shown under the full view (no single-product view in this project). Bright will send 4–5 mica options to add here.
+export const CENTRE_OPTIONS=[AGATE];
 export const AGATE_TINT='#d9d2cb';
 let agateTexture;
 // The panel's UVs are in 24 in units (x/24, y/24); repeat/offset stretch the one photo exactly over x -84..84, y 48..108 in.
@@ -26,7 +31,7 @@ export function createAgateTexture(){if(!agateTexture){agateTexture=tex('./textu
 export function buildModel(){
  const root=new T.Group(),architecture=new T.Group(),referenceRoot=new T.Group();root.add(architecture,referenceRoot);referenceRoot.visible=false;
  const units=[],actions=[],sourceMeshes=[];
- function mat(f){const m=new T.MeshPhysicalMaterial({color:f.agate?AGATE_TINT:f.color,map:f.agate?createAgateTexture():null,roughness:f.agate?.55:.84,clearcoat:0,clearcoatRoughness:.08,envMapIntensity:f.agate?.5:.7,side:T.DoubleSide});m.userData.compatColor=f.color;return m;}
+ function mat(f){const m=new T.MeshPhysicalMaterial({color:f.agate?AGATE_TINT:f.wood?'#ffffff':f.color,map:f.agate?createAgateTexture():f.wood?(f.horizontal?createHorizontalWood():createWoodTexture()):null,roughness:f.agate?.55:.84,clearcoat:0,clearcoatRoughness:.08,envMapIntensity:f.agate?.5:.7,side:T.DoubleSide});m.userData.compatColor=f.color;return m;}
  const grooveMat=new T.MeshStandardMaterial({color:'#2b1f18',roughness:.8});grooveMat.userData.compatColor='#2b1f18';
  const slatTex=tex('./textures/louver-slat.jpg');slatTex.wrapS=slatTex.wrapT=T.MirroredRepeatWrapping;
  const slatMat=new T.MeshStandardMaterial({map:slatTex,roughness:.62,side:T.DoubleSide});slatMat.userData.compatColor='#7a4a2c';
@@ -36,11 +41,11 @@ export function buildModel(){
   const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2;
   for(let i=0;i<pos.count;i++){const f=Math.floor(i/4),x=pos.getX(i)/I+cx,y=pos.getY(i)/I+cy,z=pos.getZ(i)/I+cz;const [u,v]=f<2?[z,y]:f<4?[x,z]:[x,y];uv.setXY(i,u/uvSize[0],v/uvSize[1]);}uv.needsUpdate=true;
   const g=new T.Mesh(geo,m);g.position.set((x0+x1)/2*I,(y0+y1)/2*I,(z0+z1)/2*I);g.castShadow=true;g.receiveShadow=true;p.add(g);return g;}
- function unit(id,name,kind,angle,front=white,side=white){const group=new T.Group();root.add(group);
+ function unit(id,name,kind,angle,front=wood,side=wood){const group=new T.Group();root.add(group);
   const u={id,name,kind,group,angle,front:mat(front),side:mat(side),defaultFront:{...front},defaultSide:{...side},actions:[],interiors:[],lightNodes:[],finishable:true};
   u.sideSkin=u.side;u.members=[u];u.product=u;units.push(u);return u;}
  const t=.75,gap=.22,shutterSplit=108;
- const shadowGap=new T.MeshStandardMaterial({color:'#8e8a83',roughness:1});shadowGap.userData.compatColor='#8e8a83';
+ const shadowGap=new T.MeshStandardMaterial({color:'#2e2118',roughness:1});shadowGap.userData.compatColor='#2e2118';
  const faces=u=>[u.side,u.side,u.side,u.side,u.front,u.side];
 
  // 1, 2 · Side towers: cupboards with shutters (confirmed). Internals not specified (Bright: no detail wanted), so shown closed only.
@@ -52,15 +57,15 @@ export function buildModel(){
   u.fixed=true;u.purpose='Cupboard with shutters';u.shutterNote='Shutters shown as two full-width pairs (main + top) split at 108 in to line up with the loft; split, hinges and handles not specified';
   u.renderNote='Closed shutters only. Inside layout, hinge side and handles were not specified, so no opening action is shown.';
  }
- // 3 · Base between the towers (216 x 48 x 24 in). Use not specified: plain white front.
- const base=unit('base','Base cabinet','base',0);B(base.group,-108,108,0,48,-24,0,faces(base));base.fixed=true;
- base.renderNote='Plain block per the source model. Shutters/drawers not specified.';
+ // 3 · Base between the towers (216 x 48 x 24 in). Use not specified: plain front.
+ const base=unit('base','Base cabinet','base',0,woodH,woodH);B(base.group,-108,108,0,48,-24,0,faces(base));base.fixed=true;
+ base.renderNote='Plain block per the source model in wood mica. Shutters/drawers not specified.';
  // 4 · Top loft between the towers (216 x 24 x 24 in; the source shows its underside 18 in deep in front of the 6 in centre backing).
- const loft=unit('loft','Top loft','loft',0);B(loft.group,-108,108,108,132,-24,0,faces(loft));loft.fixed=true;
- loft.renderNote='Plain block per the source model. Shutters not specified.';
- // 5 · Centre feature panel: 8716 OMT Deepstar Brown Agate on a white 6 in backing (backing x -108..108, 48..108 in high, z -24..-18).
+ const loft=unit('loft','Top loft','loft',0,woodH,woodH);B(loft.group,-108,108,108,132,-24,0,faces(loft));loft.fixed=true;
+ loft.renderNote='Plain block per the source model in wood mica. Shutters not specified.';
+ // 5 · Centre feature panel: 8716 OMT Deepstar Brown Agate on a 6 in backing (backing x -108..108, 48..108 in high, z -24..-18).
  // Mica can be changed (Bright, 18 Dec 2026: "Give mica changing options to centre"); default stays the agate.
- const ag=unit('agate-panel','Centre panel','agate',0,AGATE,white);ag.fixed=true;
+ const ag=unit('agate-panel','Centre panel','agate',0,AGATE,woodH);ag.fixed=true;
  B(ag.group,-108,108,48,108,-24,-18.05,ag.side);
  B(ag.group,-84,84,48,108,-18,-17.6,[ag.side,ag.side,ag.side,ag.side,ag.front,ag.side]);
  ag.material='Default: laminate 8716 OMT Deepstar Brown Agate (Bright’s catalogue photo); any mica can be previewed';ag.sizeInches=[168,60];

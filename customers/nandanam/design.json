@@ -7,7 +7,7 @@
   },
   "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
   "viewer": {
-    "status": "Built 2026-12-18 (v nd4) \u2014 centre panel mica is changeable (agate default)",
+    "status": "v nd6 (2026-12-18 16:06 request): wood mica body, no single-product view, centre mica strip under the full view",
     "route": "/nandanam/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
     "directory": "dist/nandanam"
@@ -67,7 +67,7 @@
         "path": "dist/nandanam/textures/deepstar-brown-agate-sheet.jpg",
         "from": "crop (110,150)-(625,1010) of the reference photo, rotated to landscape, 1024x614"
       },
-      "micaOptions": "Bright, 2026-12-18 15:54: \"Give Micah changing options to center\" \u2014 centre panel is selectable with the mica picker (preview colours + full mica catalogue); 8716 OMT Deepstar Brown Agate stays the default and is first in the palette; Restore original / Restore original finish bring it back. The agate remains the confirmed choice unless Bright says otherwise."
+      "micaOptions": "Bright 18 Dec 16:06: no single-product view for this project (do not change the skill); show centre mica options under the full view so the whole unit is seen while trying them. Bright will supply 4-5 mica options for the centre. Current list: 8716 OMT Deepstar Brown Agate only (default)."
     },
     "Ty_Brown2": {
       "color": "#732b0c",
@@ -89,19 +89,27 @@
       "color": "#ffffff",
       "faces": 18,
       "location": "Whole white body: both side towers, base between towers, top loft, recess sides/backing",
-      "meaning": "White body (render default; finish not specified)"
+      "meaning": "Body in Bright's wood-grain mica (photo sent 18 Dec 16:06; same image as gsquare wood mica)",
+      "referenceTexture": {
+        "path": "dist/nandanam/textures/wood-mica-ref.jpg",
+        "sha256": "1a2b58801055150205362712a097191c220a94bf9271174fa91aad1467aa1568",
+        "size": "845x845",
+        "grainInPhoto": "horizontal",
+        "vertical": "dist/nandanam/textures/wood-tile-vertical.jpg (rotated 90 deg)",
+        "note": "Laminate code/name not given; sheen not given (matte shown)"
+      }
     }
   },
   "approximations": [
-    "Body colour: white matte (#f2f0eb) \u2014 the SKP had no colour on the body and no finish was given",
     "Tower shutters drawn as two-wide pairs split at 108 in to line up with the loft; split, hinges and handles not specified; no opening action",
     "Base and loft shown as plain white blocks (use and fronts not specified)",
     "Fluted PVC: 12 slats at 2 in pitch, 0.7 in proud of a dark grooved board, using the gsquare louver-slat.jpg cut from the same reference photo",
     "Background wall and floor added for context only",
-    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed. Catalogue mica previews on the centre panel (and white parts) tile at 24 x 24 in."
+    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed. Catalogue mica previews on the centre panel (and white parts) tile at 24 x 24 in.",
+    "Body grain direction: vertical on the towers, horizontal on base, loft and centre backing (not specified); wood photo treated as a 24 x 24 in sheet; matte assumed"
   ],
   "openQuestions": [
-    "None required for this visualisation (Bright asked for no further detail). If a quotation or fabrication follows: tower internals, shutter split/handles, base and loft fronts, body finish, agate sheen."
+    "The 4-5 centre-panel mica options Bright will send (codes/photos)"
   ],
   "units": {
     "sideTowers": {
