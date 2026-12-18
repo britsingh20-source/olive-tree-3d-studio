@@ -16,7 +16,9 @@ for(const [i,w] of [312,132,24].entries())assert(Math.abs(size.getComponent(i)-w
 assert.equal(m.actions.length,0,'no opening actions: internals not specified');
 for(const id of ['left-tower','right-tower']){const u=get(id),b=new T.Box3().setFromObject(u.group);assert.equal(u.purpose,'Cupboard with shutters');assert(Math.abs((b.max.x-b.min.x)/.0254-48)<.01&&Math.abs(b.max.y/.0254-132)<.01,id+' size');}
 {const b=new T.Box3().setFromObject(get('left-tower').group);assert(Math.abs(b.min.x/.0254+156)<.01);}
-const ag=get('agate-panel');assert.deepEqual(ag.sizeInches,[168,60]);assert.equal(ag.finishable,false);assert(ag.front.map,'agate texture');
+const ag=get('agate-panel');assert.deepEqual(ag.sizeInches,[168,60]);assert.notEqual(ag.finishable,false,'centre mica is changeable');assert(ag.defaultFront.agate,'agate is the default');assert(ag.front.map,'agate texture');
+{const {createAgateTexture}=await import('./dist/nandanam/model.js');const tx=createAgateTexture();assert(Math.abs(tx.repeat.x-24/168)<1e-9&&Math.abs(tx.repeat.y-.4)<1e-9);
+ const mesh=ag.group.children.find(o=>o.material?.[4]===ag.front),uv=mesh.geometry.attributes.uv,pos=mesh.geometry.attributes.position;for(let i=16;i<20;i++){const x=(pos.getX(i)+mesh.position.x)/.0254,y=(pos.getY(i)+mesh.position.y)/.0254,u=uv.getX(i)*tx.repeat.x+tx.offset.x,v=uv.getY(i)*tx.repeat.y+tx.offset.y;assert(Math.abs(u-(x+84)/168)<1e-6&&Math.abs(v-(y-48)/60)<1e-6,'agate photo spans the panel exactly');}}
 {const b=new T.Box3().setFromObject(ag.group);assert(Math.abs(b.min.y/.0254-48)<.01&&Math.abs(b.max.y/.0254-108)<.01);}
 for(const id of ['left-fluted','right-fluted']){const u=get(id),b=new T.Box3().setFromObject(u.group);assert.equal(u.finishable,false);assert.equal(u.slats.length,12);assert(Math.abs((b.max.x-b.min.x)/.0254-24)<.01,id+' width');}
 {const l=new T.Box3().setFromObject(get('left-fluted').group),r=new T.Box3().setFromObject(get('right-fluted').group);assert(Math.abs(l.min.x/.0254+108)<.01&&Math.abs(r.max.x/.0254-108)<.01);}

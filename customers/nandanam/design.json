@@ -7,7 +7,7 @@
   },
   "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
   "viewer": {
-    "status": "Built 2026-12-18 (v nd3) \u2014 visualisation of the confirmed panels; no further detail requested",
+    "status": "Built 2026-12-18 (v nd4) \u2014 centre panel mica is changeable (agate default)",
     "route": "/nandanam/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
     "directory": "dist/nandanam"
@@ -66,7 +66,8 @@
       "renderTexture": {
         "path": "dist/nandanam/textures/deepstar-brown-agate-sheet.jpg",
         "from": "crop (110,150)-(625,1010) of the reference photo, rotated to landscape, 1024x614"
-      }
+      },
+      "micaOptions": "Bright, 2026-12-18 15:54: \"Give Micah changing options to center\" \u2014 centre panel is selectable with the mica picker (preview colours + full mica catalogue); 8716 OMT Deepstar Brown Agate stays the default and is first in the palette; Restore original / Restore original finish bring it back. The agate remains the confirmed choice unless Bright says otherwise."
     },
     "Ty_Brown2": {
       "color": "#732b0c",
@@ -95,9 +96,9 @@
     "Body colour: white matte (#f2f0eb) \u2014 the SKP had no colour on the body and no finish was given",
     "Tower shutters drawn as two-wide pairs split at 108 in to line up with the loft; split, hinges and handles not specified; no opening action",
     "Base and loft shown as plain white blocks (use and fronts not specified)",
-    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed",
     "Fluted PVC: 12 slats at 2 in pitch, 0.7 in proud of a dark grooved board, using the gsquare louver-slat.jpg cut from the same reference photo",
-    "Background wall and floor added for context only"
+    "Background wall and floor added for context only",
+    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed. Catalogue mica previews on the centre panel (and white parts) tile at 24 x 24 in."
   ],
   "openQuestions": [
     "None required for this visualisation (Bright asked for no further detail). If a quotation or fabrication follows: tower internals, shutter split/handles, base and loft fronts, body finish, agate sheen."

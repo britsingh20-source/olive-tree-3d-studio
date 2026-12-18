@@ -17,20 +17,24 @@ function grain(color){if(typeof document==='undefined')return new T.Texture();co
 let woodTexture;export function createWoodTexture(){return woodTexture||(woodTexture=grain('#b89568'));}
 export function createHorizontalWood(){return createWoodTexture();}
 const white={name:'White matte',color:DEFAULT_FINISH};
-// Agate sheet photo (cropped from Bright's catalogue photo, turned landscape) stretched once across the 168 x 60 in panel. Pattern scale and sheet joints are approximations.
-const AGATE_INCHES=[168,60];
+// Confirmed centre-panel laminate; a palette entry ({agate:true}) so it can be swapped for any mica and restored.
+export const AGATE={name:'8716 OMT Deepstar Brown Agate (your choice)',code:'8716 OMT',color:'#a89482',agate:true};
+export const AGATE_TINT='#d9d2cb';
+let agateTexture;
+// The panel's UVs are in 24 in units (x/24, y/24); repeat/offset stretch the one photo exactly over x -84..84, y 48..108 in.
+export function createAgateTexture(){if(!agateTexture){agateTexture=tex('./textures/deepstar-brown-agate-sheet.jpg');agateTexture.wrapS=agateTexture.wrapT=T.RepeatWrapping;agateTexture.repeat.set(24/168,24/60);agateTexture.offset.set(.5,-.8);agateTexture.anisotropy=16;}return agateTexture;}
 export function buildModel(){
  const root=new T.Group(),architecture=new T.Group(),referenceRoot=new T.Group();root.add(architecture,referenceRoot);referenceRoot.visible=false;
  const units=[],actions=[],sourceMeshes=[];
- function mat(f){const m=new T.MeshPhysicalMaterial({color:f.color,roughness:.84,clearcoat:0,clearcoatRoughness:.08,side:T.DoubleSide});m.userData.compatColor=f.color;return m;}
- const agateTex=tex('./textures/deepstar-brown-agate-sheet.jpg');agateTex.wrapS=agateTex.wrapT=T.RepeatWrapping;agateTex.offset.set(.5,-.8);agateTex.anisotropy=16;
- const agateMat=new T.MeshStandardMaterial({map:agateTex,color:'#d9d2cb',roughness:.55,envMapIntensity:.5,side:T.DoubleSide});agateMat.userData.compatColor='#a89482';
+ function mat(f){const m=new T.MeshPhysicalMaterial({color:f.agate?AGATE_TINT:f.color,map:f.agate?createAgateTexture():null,roughness:f.agate?.55:.84,clearcoat:0,clearcoatRoughness:.08,envMapIntensity:f.agate?.5:.7,side:T.DoubleSide});m.userData.compatColor=f.color;return m;}
  const grooveMat=new T.MeshStandardMaterial({color:'#2b1f18',roughness:.8});grooveMat.userData.compatColor='#2b1f18';
  const slatTex=tex('./textures/louver-slat.jpg');slatTex.wrapS=slatTex.wrapT=T.MirroredRepeatWrapping;
  const slatMat=new T.MeshStandardMaterial({map:slatTex,roughness:.62,side:T.DoubleSide});slatMat.userData.compatColor='#7a4a2c';
- // Box in world inches; material may be one material or [+x,-x,+y,-y,+z(front),-z]. uvSize maps the front/back faces at true scale.
- function B(p,x0,x1,y0,y1,z0,z1,m,uvSize){const geo=new T.BoxGeometry((x1-x0)*I,(y1-y0)*I,(z1-z0)*I);
-  if(uvSize){const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(x0+x1)/2,cy=(y0+y1)/2;for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)/I+cx)/uvSize[0],(pos.getY(i)/I+cy)/uvSize[1]);uv.needsUpdate=true;}
+ // Box in world inches; material may be one material or [+x,-x,+y,-y,+z(front),-z].
+ // UVs are world-scale (default 24 x 24 in mica sheet), so catalogue mica tiles at a consistent size on every face.
+ function B(p,x0,x1,y0,y1,z0,z1,m,uvSize=[24,24]){const geo=new T.BoxGeometry((x1-x0)*I,(y1-y0)*I,(z1-z0)*I);
+  const pos=geo.attributes.position,uv=geo.attributes.uv,cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2;
+  for(let i=0;i<pos.count;i++){const f=Math.floor(i/4),x=pos.getX(i)/I+cx,y=pos.getY(i)/I+cy,z=pos.getZ(i)/I+cz;const [u,v]=f<2?[z,y]:f<4?[x,z]:[x,y];uv.setXY(i,u/uvSize[0],v/uvSize[1]);}uv.needsUpdate=true;
   const g=new T.Mesh(geo,m);g.position.set((x0+x1)/2*I,(y0+y1)/2*I,(z0+z1)/2*I);g.castShadow=true;g.receiveShadow=true;p.add(g);return g;}
  function unit(id,name,kind,angle,front=white,side=white){const group=new T.Group();root.add(group);
   const u={id,name,kind,group,angle,front:mat(front),side:mat(side),defaultFront:{...front},defaultSide:{...side},actions:[],interiors:[],lightNodes:[],finishable:true};
@@ -55,11 +59,12 @@ export function buildModel(){
  const loft=unit('loft','Top loft','loft',0);B(loft.group,-108,108,108,132,-24,0,faces(loft));loft.fixed=true;
  loft.renderNote='Plain block per the source model. Shutters not specified.';
  // 5 · Centre feature panel: 8716 OMT Deepstar Brown Agate on a white 6 in backing (backing x -108..108, 48..108 in high, z -24..-18).
- const ag=unit('agate-panel','Centre panel · Deepstar Brown Agate','agate',0,white,white);ag.finishable=false;ag.fixed=true;ag.front=agateMat;
+ // Mica can be changed (Bright, 18 Dec 2026: "Give mica changing options to centre"); default stays the agate.
+ const ag=unit('agate-panel','Centre panel','agate',0,AGATE,white);ag.fixed=true;
  B(ag.group,-108,108,48,108,-24,-18.05,ag.side);
- B(ag.group,-84,84,48,108,-18,-17.6,[ag.side,ag.side,ag.side,ag.side,agateMat,ag.side],AGATE_INCHES);
- ag.material='Laminate 8716 OMT Deepstar Brown Agate (Bright’s catalogue photo)';ag.sizeInches=[168,60];
- ag.renderNote='Sheen not specified (shown satin). Pattern scale and sheet joints are approximations.';
+ B(ag.group,-84,84,48,108,-18,-17.6,[ag.side,ag.side,ag.side,ag.side,ag.front,ag.side]);
+ ag.material='Default: laminate 8716 OMT Deepstar Brown Agate (Bright’s catalogue photo); any mica can be previewed';ag.sizeInches=[168,60];
+ ag.renderNote='Sheen not specified (shown satin). Agate pattern scale and sheet joints are approximations; catalogue mica previews tile at 24 in.';
  // 6, 7 · Fixed wood-look fluted PVC strips beside the centre panel (24 x 60 in each): dark grooved board + real 3D slats.
  for(const [id,name,x0] of [['left-fluted','Left fluted PVC strip',-108],['right-fluted','Right fluted PVC strip',84]]){
   const u=unit(id,name,'fluted',0);u.finishable=false;u.fixed=true;u.front=slatMat;u.slats=[];
