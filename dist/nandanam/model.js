@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {earcut} from '../venki/triangulate.js';
 import {exactLayout} from './exact-layout.js';
+import {CENTRE_MICA} from './centre-mica.js?v=nd9';
 export {exactLayout};
 // Nandanam, senior citizen homes · wall unit (source: Untitled (8).skp, 312 x 24 x 132 in).
 // World axes (metres): X = source x - 305.04 in (unit centred), Y = height, Z = 267.42 in - source y (front plane Z = 0, faces +Z).
@@ -22,8 +23,11 @@ export function createHorizontalWood(){return horizontalWood||(horizontalWood=wo
 const wood={name:'Wood mica (your sample)',color:DEFAULT_FINISH,wood:true},woodH={...wood,horizontal:true};
 // Confirmed centre-panel laminate; a palette entry ({agate:true}) so it can be swapped for any mica and restored.
 export const AGATE={name:'8716 OMT Deepstar Brown Agate',code:'8716 OMT',color:'#a89482',agate:true};
-// Centre-panel options shown under the full view (no single-product view in this project). Bright will send 4–5 mica options to add here.
-export const CENTRE_OPTIONS=[AGATE];
+// Centre-panel options shown under the full view (no single-product view in this project): the agate, then Bright's 23 Skydecor samples.
+export const CENTRE_OPTIONS=[AGATE,...CENTRE_MICA];
+const centreTextures=new Map();
+// Panel UVs are x/24, y/24 in; one sample image = sheetInches, centred on the panel (x 0, y 78 in), repeated sheet by sheet beyond (visible joints, like real sheets).
+export function createCentreTexture(o){let t=centreTextures.get(o.centreTexture);if(!t){t=tex(o.centreTexture);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;const [w,h]=o.sheetInches;t.repeat.set(24/w,24/h);t.offset.set(.5,.5-78/h);centreTextures.set(o.centreTexture,t);}return t;}
 export const AGATE_TINT='#d9d2cb';
 let agateTexture;
 // The panel's UVs are in 24 in units (x/24, y/24); repeat/offset stretch the one photo exactly over x -84..84, y 48..108 in.

@@ -4,14 +4,14 @@ Updated 2026-12-18 (Asia/Kolkata).
 
 ## Current state
 
-Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd7).
+Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd9).
 
 Confirmed:
 - Blue centre panel (168 × 60 in) = laminate 8716 OMT Deepstar Brown Agate (centre panel only).
 - Two brown strips (24 × 60 in each) = fixed wood-look fluted PVC panels (pvc_reference.jpg, same image as gsquare).
 - Two side towers (48 × 24 × 132 in each) = cupboards with shutters.
 - Centre panel mica can be changed in the viewer (Bright, 18 Dec 15:54): agate default, first palette swatch; full mica catalogue available; restore brings the agate back.
-- 16:06: whole body (towers, base, loft, recess backing) in Bright's wood-grain mica (same photo as gsquare). No single-product view in this project (select() is disabled by NO_PRODUCT_VIEW in dist/nandanam/studio.js only; skill unchanged); tour button, product-view toggle and unit list hidden. A "Try a mica on the centre" strip under the full view applies CENTRE_OPTIONS (model.js) to the centre panel only. Waiting for Bright's 4–5 centre mica options.
+- 16:06: whole body (towers, base, loft, recess backing) in Bright's wood-grain mica (same photo as gsquare). No single-product view in this project (select() is disabled by NO_PRODUCT_VIEW in dist/nandanam/studio.js only; skill unchanged); tour button, product-view toggle and unit list hidden. A "Try a mica on the centre" strip under the full view applies CENTRE_OPTIONS (model.js) to the centre panel only. 16:13: Bright's 8 Skydecor catalogue screenshots → 23 centre options (dist/nandanam/centre-mica.js, textures/centre/), stepped with ‹ › or tapped; status shows "n of 24".
 - Earlier: Bright asked for no further detail ("just proceed with the 3D"): body was white, no internals, shutters closed, base and loft plain.
 
 ## Implementation
@@ -39,6 +39,11 @@ Confirmed:
 - `node check-nandanam.mjs`: passed (adds wood-mica defaults, grain orientation flags, CENTRE_OPTIONS starts with the agate).
 - Local headless Chrome (SwiftShader), 1366×900 and 390×844: tapping the centre panel kept FULL UNIT (no focus); strip shows the agate selected; wood body visible. Screenshots inspected.
 
+### Centre options test (nd9, 2026-12-18)
+
+- `node check-nandanam.mjs`: passed (24 options, every texture file exists, codes valid, SHG = gloss, each sample centred on the panel).
+- Local headless Chrome (SwiftShader), 1366×1300: › stepped to options 2, 9, 11, 15, 21 (screenshots inspected), reload kept option 21, ‹ went to 20, Restore original returned to the agate (1 of 24). First version mirrored the samples (mirror-image patterns visible); changed to plain sheet repeat and re-inspected options 2, 11, 15.
+
 ## Next action
 
-Add Bright's 4–5 centre mica options to CENTRE_OPTIONS in dist/nandanam/model.js (photo → dist/nandanam/textures/, entry {name, code, color, texture:'./textures/…', image}); paint() in studio.js only accepts ../catalogue/*.webp textures, so extend it for ./textures/ images when adding them.
+None pending. If Bright picks one, record it as the confirmed centre mica.

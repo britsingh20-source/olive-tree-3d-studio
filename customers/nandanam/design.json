@@ -7,7 +7,7 @@
   },
   "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
   "viewer": {
-    "status": "v nd6 (2026-12-18 16:06 request): wood mica body, no single-product view, centre mica strip under the full view",
+    "status": "v nd9 (2026-12-18 16:13 request): 24 centre options (agate + 23 Skydecor samples) with \u2039 \u203a stepping under the full view",
     "route": "/nandanam/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
     "directory": "dist/nandanam"
@@ -67,7 +67,8 @@
         "path": "dist/nandanam/textures/deepstar-brown-agate-sheet.jpg",
         "from": "crop (110,150)-(625,1010) of the reference photo, rotated to landscape, 1024x614"
       },
-      "micaOptions": "Bright 18 Dec 16:06: no single-product view for this project (do not change the skill); show centre mica options under the full view so the whole unit is seen while trying them. Bright will supply 4-5 mica options for the centre. Current list: 8716 OMT Deepstar Brown Agate only (default)."
+      "micaOptions": "Bright 18 Dec 16:06: no single-product view; centre mica options under the full view. 16:13: Bright sent 8 screenshots of the Skydecor AMBIENCE 0.8 mm catalogue (pages 23, 24, 35 and others) as the options, to select one by one. All 23 fully visible samples were cropped in his order (partial samples at screenshot edges skipped) into dist/nandanam/textures/centre/ and listed in dist/nandanam/centre-mica.js; agate stays first and default. Codes: SDL-4008/4001/3011/4004/4003/4005/4007 STN; 4015/4013 SFT; 4008/4002/4006/3011/4014/4003/4005/4015/4009/4013/4018/4019 SHG; 4017/4019 GMR.",
+      "centreOptionsFile": "dist/nandanam/centre-mica.js"
     },
     "Ty_Brown2": {
       "color": "#732b0c",
@@ -105,12 +106,10 @@
     "Base and loft shown as plain white blocks (use and fronts not specified)",
     "Fluted PVC: 12 slats at 2 in pitch, 0.7 in proud of a dark grooved board, using the gsquare louver-slat.jpg cut from the same reference photo",
     "Background wall and floor added for context only",
-    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed. Catalogue mica previews on the centre panel (and white parts) tile at 24 x 24 in.",
-    "Body grain direction: vertical on the towers, horizontal on base, loft and centre backing (not specified); wood photo treated as a 24 x 24 in sheet; matte assumed"
+    "Body grain direction: vertical on the towers, horizontal on base, loft and centre backing (not specified); wood photo treated as a 24 x 24 in sheet; matte assumed",
+    "Centre options: each screenshot sample treated as one sheet 60 in high (48 in wide for tall narrow samples), centred and repeated sheet by sheet; SHG shown glossy, STN/SFT/GMR matte; colours are as photographed on a phone screen"
   ],
-  "openQuestions": [
-    "The 4-5 centre-panel mica options Bright will send (codes/photos)"
-  ],
+  "openQuestions": [],
   "units": {
     "sideTowers": {
       "location": "Left x 149.04\u2013197.04 and right x 413.04\u2013461.04; each 48 in wide, 24 in deep, 0\u2013132 in high",
