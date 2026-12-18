@@ -4,23 +4,28 @@ Updated 2026-12-18 (Asia/Kolkata).
 
 ## Current state
 
-Colour intake in progress. Viewer not built yet; dist/nandanam/ holds only reference textures, so the /nandanam/ page does not exist yet.
+Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd3).
 
-Confirmed so far:
+Confirmed:
 - Blue centre panel (168 × 60 in) = laminate 8716 OMT Deepstar Brown Agate (centre panel only).
 - Two brown strips (24 × 60 in each) = fixed wood-look fluted PVC panels (pvc_reference.jpg, same image as gsquare).
-- Two side towers (48 × 24 × 132 in each) = cupboards with shutters; internals and finish pending.
+- Two side towers (48 × 24 × 132 in each) = cupboards with shutters.
+- Bright asked for no further detail ("just proceed with the 3D"): body stays white, no internals, shutters closed, base and loft plain.
 
-## Source
+## Implementation
 
-Untitled (8).skp (SHA256 08ae7442d9e92f116c56d8350ea21f9cb6f87846c31a6d5d549eea341edeb2be, 216,400 bytes) from Bright's PC folder Downloads\nm. Parsed with the bundled read_skp.py (Python 3, Linux workspace): EXTRACTION_OK, 30 vertices, 50 edges, 21 root faces, inches, bounds 312 × 24 × 132 in, one omitted Ty (human figure). Geometry saved in customers/nandanam/source-geometry.json. Original SKP not committed.
+- scripts/prepare-nandanam-layout.py → dist/nandanam/exact-layout.js (21 source faces, world X centred, front plane Z = 0).
+- dist/nandanam/model.js: 7 units (left/right tower, base, loft, agate panel, left/right fluted strip), 0 opening actions. Source faces kept under "Reference colours".
+- dist/nandanam/studio.js + index.html copied from dist/gsquare (shared rathesh/studio.css, rathesh/tour.js, venki/compatibility.js, vendored Three.js). Text changed to "wall unit"; lighting and open/close buttons hidden (no lights or openings); default finish White matte; full-unit view angle softened and Front view is straight-on.
+- Textures: deepstar-brown-agate-ref.jpg (original photo), deepstar-brown-agate-sheet.jpg (cropped/rotated), fluted-panel-ref.jpg, louver-slat.jpg.
+- check-nandanam.mjs (source test).
 
-Source colours: Ty_Blue2 (1 face), Ty_Brown2 (2 faces), 18 white/default faces forming the towers, base, loft and recess.
+## Validation performed (2026-12-18)
 
-## Validation performed
-
-Only the extraction checks above, plus matplotlib renders of the source faces for the question pictures. No viewer tests yet.
+- `node check-nandanam.mjs`: passed (21 source faces exact, bounds 312 × 132 × 24 in, unit sizes/positions, agate and fluted placed exactly on the blue/brown source faces, 0 actions, no coplanar same-facing overlaps, reference toggle).
+- Local http server + headless Google Chrome (Playwright), WebGL via ANGLE/SwiftShader (software GL, not a real GPU): desktop 1366×900 full view, Front view, a drag to the side (angle kept after release), resize to 1100×800 (angle kept, no reframe), Reference colours; mobile 390×844 full view. Only console messages were SwiftShader ReadPixels performance warnings and a favicon 404. Screenshots inspected visually.
+- Not tested: tour playback, finish swatches/persistence after reload, selection taps, real phone/GPU.
 
 ## Next action
 
-Side towers: ask internals next, then shutter finish. Then base, then loft, each with only that section highlighted. Save each answer. Then build dist/nandanam/ from the dist/ratesh/ template with scripts/prepare-nandanam-layout.py and check-nandanam.mjs.
+None pending unless Bright asks for changes. Check the live page after deployment.

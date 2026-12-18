@@ -7,7 +7,7 @@
   },
   "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
   "viewer": {
-    "status": "Not built yet \u2014 colour/section intake in progress",
+    "status": "Built 2026-12-18 (v nd3) \u2014 visualisation of the confirmed panels; no further detail requested",
     "route": "/nandanam/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
     "directory": "dist/nandanam"
@@ -45,7 +45,8 @@
     }
   },
   "confirmed": {
-    "client": "Bright confirmed on 2026-12-18 the client is \"Nandanam, senior citizen homes\" (route id nandanam)."
+    "client": "Bright confirmed on 2026-12-18 the client is \"Nandanam, senior citizen homes\" (route id nandanam).",
+    "scope": "Bright, 2026-12-18: \"Nothing to create... I need to visualize in 3D. So you just proceed with the 3D... No detail wanted.\" Interpreted as: show the confirmed agate centre panel and fluted PVC strips in 3D on a plain white body; do not ask about internals, shutter details, base or loft."
   },
   "sourceColours": {
     "Ty_Blue2": {
@@ -61,7 +62,11 @@
         "note": "Applies to the blue centre panel only, not the brown side strips"
       },
       "sheen": null,
-      "note": "Source material name Ty_Blue2 is only a SketchUp default colour, not the human figure"
+      "note": "Source material name Ty_Blue2 is only a SketchUp default colour, not the human figure",
+      "renderTexture": {
+        "path": "dist/nandanam/textures/deepstar-brown-agate-sheet.jpg",
+        "from": "crop (110,150)-(625,1010) of the reference photo, rotated to landscape, 1024x614"
+      }
     },
     "Ty_Brown2": {
       "color": "#732b0c",
@@ -83,25 +88,40 @@
       "color": "#ffffff",
       "faces": 18,
       "location": "Whole white body: both side towers, base between towers, top loft, recess sides/backing",
-      "meaning": null
+      "meaning": "White body (render default; finish not specified)"
     }
   },
-  "approximations": [],
+  "approximations": [
+    "Body colour: white matte (#f2f0eb) \u2014 the SKP had no colour on the body and no finish was given",
+    "Tower shutters drawn as two-wide pairs split at 108 in to line up with the loft; split, hinges and handles not specified; no opening action",
+    "Base and loft shown as plain white blocks (use and fronts not specified)",
+    "Agate photo stretched once across the 168 x 60 in panel (about 1.7x wider than the photo); real sheet size/joints not represented; satin sheen assumed",
+    "Fluted PVC: 12 slats at 2 in pitch, 0.7 in proud of a dark grooved board, using the gsquare louver-slat.jpg cut from the same reference photo",
+    "Background wall and floor added for context only"
+  ],
   "openQuestions": [
-    "Side towers: internals (shelves/hanging rod/drawers), shutter split and opening, finish, handles",
-    "What the 216 in base cabinet is (drawers/shutters), finish",
-    "What the 24 in top loft is (shutters/open), finish",
-    "Finish of the white body overall, sheen of the agate laminate, lighting (e.g. profile light in the open centre), handles"
+    "None required for this visualisation (Bright asked for no further detail). If a quotation or fabrication follows: tower internals, shutter split/handles, base and loft fronts, body finish, agate sheen."
   ],
   "units": {
     "sideTowers": {
       "location": "Left x 149.04\u2013197.04 and right x 413.04\u2013461.04; each 48 in wide, 24 in deep, 0\u2013132 in high",
       "type": "Cupboards with shutters",
       "userResponse": "\"shutters\" in answer to: what are the two side towers \u2014 wardrobes with shutters, storage cupboards, open shelves? (2026-12-18)",
-      "internals": null,
+      "internals": "Not specified \u2014 Bright asked for no detail (not modelled)",
       "shutterFinish": null,
       "shutterSplit": null,
-      "handles": null
+      "handles": null,
+      "opening": "None in viewer (shown closed)"
+    },
+    "base": {
+      "location": "x 197.04\u2013413.04, 0\u201348 in high, 24 in deep",
+      "meaning": null,
+      "render": "Plain white block per source"
+    },
+    "loft": {
+      "location": "x 197.04\u2013413.04, 108\u2013132 in high",
+      "meaning": null,
+      "render": "Plain white block per source"
     }
   }
 }
