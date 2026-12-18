@@ -80,6 +80,14 @@
       "route": "/olivetree-office/",
       "design": "customers/olivetree-office/design.json",
       "status": "customers/olivetree-office/STATUS.md"
+    },
+    {
+      "id": "nandanam",
+      "name": "Nandanam, senior citizen homes",
+      "project": "Wall unit \u2014 design intake",
+      "route": "/nandanam/",
+      "design": "customers/nandanam/design.json",
+      "status": "customers/nandanam/STATUS.md"
     }
   ]
 }

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-18",
+  "customer": {
+    "id": "nandanam",
+    "name": "Nandanam, senior citizen homes"
+  },
+  "project": "Wall unit (two tall side towers, base cabinet, top loft, open centre with feature panels) \u2014 design intake",
+  "viewer": {
+    "status": "Not built yet \u2014 colour/section intake in progress",
+    "route": "/nandanam/",
+    "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/",
+    "directory": "dist/nandanam"
+  },
+  "source": {
+    "files": [
+      {
+        "name": "Untitled (8).skp",
+        "from": "Bright's PC folder Downloads\\nm",
+        "bytes": 216400,
+        "sha256": "08ae7442d9e92f116c56d8350ea21f9cb6f87846c31a6d5d549eea341edeb2be"
+      }
+    ],
+    "extractor": "plugins/olive-tree-studio/skills/olive-tree-studio/scripts/read_skp.py (identical to scripts/extract-prem-skp.py)",
+    "sourceUnits": "inches",
+    "bounds": { "width": 312, "depth": 24, "height": 132 },
+    "vertices": 30,
+    "edges": 50,
+    "rootFaces": 21,
+    "omittedInstances": { "Ty": 1 },
+    "geometry": "customers/nandanam/source-geometry.json",
+    "layoutFromGeometry": {
+      "note": "Read from source face planes; x is left-to-right from 149.04, z is height from floor, y depth (front at 267.42, back at 291.42). Purpose of the white boxes is NOT yet confirmed.",
+      "leftTower": "x 149.04\u2013197.04 (48 in wide), 24 in deep, 0\u2013132 in high",
+      "rightTower": "x 413.04\u2013461.04 (48 in wide), 24 in deep, 0\u2013132 in high",
+      "baseBetweenTowers": "x 197.04\u2013413.04 (216 in wide), 24 in deep, 0\u201348 in high",
+      "loftBetweenTowers": "x 197.04\u2013413.04 (216 in wide), 108\u2013132 in high (24 in tall); underside 18 in deep",
+      "openCentre": "x 197.04\u2013413.04, 48\u2013108 in high (60 in), backed by a panel layer 6 in deep (front face at y 285.42)"
+    }
+  },
+  "confirmed": {
+    "client": "Bright confirmed on 2026-12-18 the client is \"Nandanam, senior citizen homes\" (route id nandanam)."
+  },
+  "sourceColours": {
+    "Ty_Blue2": {
+      "color": "#4d6fb2",
+      "faces": 1,
+      "location": "Centre back panel of the open centre, x 221.04\u2013389.04 (168 in wide), 48\u2013108 in high (60 in)",
+      "meaning": "Centre feature panel finished in laminate 8716 OMT Deepstar Brown Agate (brown/beige agate-stone pattern)",
+      "userResponse": "Sent catalogue photo of 8716 OMT Deepstar Brown Agate; then confirmed \"Blue center panel only.\" (2026-12-18)",
+      "referenceTexture": {
+        "path": "dist/nandanam/textures/deepstar-brown-agate-ref.jpg",
+        "sha256": "741768b96020f3beb5983822613e6f3a3338e67e1a1bb913321a908d92f173e4",
+        "size": "720x1280 (phone photo of catalogue page; sample area to be cropped for texture)",
+        "note": "Applies to the blue centre panel only, not the brown side strips"
+      },
+      "sheen": null,
+      "note": "Source material name Ty_Blue2 is only a SketchUp default colour, not the human figure"
+    },
+    "Ty_Brown2": {
+      "color": "#732b0c",
+      "faces": 2,
+      "location": "Two strips either side of the centre panel, x 197.04\u2013221.04 and 389.04\u2013413.04 (24 in wide each), 48\u2013108 in high (60 in)",
+      "meaning": "Fixed decorative wood-look fluted PVC panels (vertical wood-tone flutes with dark grooves)",
+      "userResponse": "Sent reference photo pvc_reference.jpg in answer to the brown-strips question (2026-12-18)",
+      "referenceTexture": {
+        "path": "dist/nandanam/textures/fluted-panel-ref.jpg",
+        "sha256": "ea2bdd39ab7f13aea0512f3a91e06f319f69dc7445d904edf253eff131ffc0a6",
+        "size": "329x391",
+        "orientation": "flutes vertical",
+        "note": "Same image Bright supplied for gsquare's fluted panel"
+      },
+      "opening": "None \u2014 fixed",
+      "materialNote": "Keep as a separate material from the agate laminate"
+    },
+    "Default": {
+      "color": "#ffffff",
+      "faces": 18,
+      "location": "Whole white body: both side towers, base between towers, top loft, recess sides/backing",
+      "meaning": null
+    }
+  },
+  "approximations": [],
+  "openQuestions": [
+    "What the two 48 in side towers are (wardrobe/storage/shelves), internals, shutters, finish",
+    "What the 216 in base cabinet is (drawers/shutters), finish",
+    "What the 24 in top loft is (shutters/open), finish",
+    "Finish of the white body overall, sheen of the agate laminate, lighting (e.g. profile light in the open centre), handles"
+  ]
+}
