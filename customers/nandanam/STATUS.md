@@ -4,7 +4,7 @@ Updated 2026-12-18 (Asia/Kolkata).
 
 ## Current state
 
-Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd6).
+Viewer built: https://britsingh20-source.github.io/olive-tree-3d-studio/nandanam/ (dist/nandanam/, asset version nd7).
 
 Confirmed:
 - Blue centre panel (168 × 60 in) = laminate 8716 OMT Deepstar Brown Agate (centre panel only).
