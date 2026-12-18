@@ -31,6 +31,7 @@ Confirmed:
 
 - `node check-nandanam.mjs`: passed (now also checks the centre is finishable, agate is default, and the agate photo spans x −84..84, y 48..108 in exactly).
 - Local headless Chrome, SwiftShader WebGL, 1366×900: Front view → tapped the centre panel → "Centre panel" selected, mica panel shown, agate listed first → applied Warm grey matte (panel changed) → reload (kept) → Restore original (agate back). Screenshots inspected.
+- Live page (commit 73faa45, Pages deploy succeeded), same headless setup: tapped the centre panel → Mica catalogue loaded 306 samples → applied BROWN FIGURED ANIGRE (shown tiled at 24 in) → reload kept it → Restore original brought the agate back. Console: favicon 404 and THREE "texture marked for update but no image data" warnings while catalogue images load (same shared code as other viewers). Not tested on a real phone/GPU.
 
 ## Next action
 
