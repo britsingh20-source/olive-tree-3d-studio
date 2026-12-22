@@ -1425,7 +1425,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Hidden LED light behind the left edge of the TV panel (50357) and along the back under the low box (50395), glowing on the wall",
+      "userResponse": "\"Led light\" to: is this also a hidden warm LED light giving a glow on the wall? (2026-12-22)"
     },
     "K06_Magenta_Charm": {
       "color": "#cc00cc",
@@ -1481,7 +1482,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: are the bright pink strips (K05_Neon_Blossom 50357 behind the left edge of the TV panel, 50395 under the low box) hidden LED lights?",
+    "Asked 2026-12-22: what is the light blue part of the two-door wall box (H04_Cool_Tide 49511, 49520; 18 x 42 in each)? Clear or tinted glass?",
     "Still to ask separately: A07_Crimson_Depth on arch posts and right wall panel; B07_Copper_Blaze on wall box side and arch; B06_Amber_Rust on right wall",
     "Then remaining colours, one at a time"
   ],
