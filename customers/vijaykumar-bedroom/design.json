@@ -50,7 +50,8 @@
       "userResponse": "\"In this first 2 door, one section, another is a single door. Okay, first 2 door, place anchor rod on top, and one shelf with a drawer, and one shelf in bottom. Just show me the figure. Let me confirm.\"",
       "section1": "x 2-38 (two doors): hanger rod at 78 in; shelf at 36 in with a drawer under it (26-35 in); bottom shelf at 14-15 in. Heights are proposed by Claude",
       "section2": "x 38-56 (single door): \"Only shelves\" (2026-12-22). Count not given: 5 evenly spaced shelves proposed in a figure, told to Bright"
-    }
+    },
+    "loft": "Six loft fronts open as doors, 9021 Burgeon (\"should be open as door, Burgeon finish.\", 2026-12-22). Side-hinged assumed (not lift-up), told to Bright; inside empty"
   },
   "sourceColours": {
     "Default": {
@@ -664,8 +665,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: the six loft fronts (49256, 49250, 49263, 49284, 49603, 49516; 36 in high): opening doors or fixed?",
-    "Then: handles, door opening sides"
+    "Asked 2026-12-22 (last question): handles on the tall doors, loft doors and side cupboard door: which type, or handleless?"
   ],
   "materials": {
     "burgeon": {
