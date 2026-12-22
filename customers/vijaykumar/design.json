@@ -1222,13 +1222,16 @@
           ]
         }
       ],
-      "meaning": "Faces 49360, 49484, 49490, 49496, 49502 only: five fronts of the low box under the TV, same wood mica as the ledge. Other faces of this colour NOT yet asked",
-      "userResponse": "\"This same wood mica finish\" with the same photo IMG_1902.jpeg (2026-12-22). Did not say drawers or doors",
+      "meaning": "Faces 49360, 49484, 49490, 49496, 49502 only: five fronts of the low box under the TV, same wood mica as the ledge. Face 50268 (opposite wall, right of the grass) = wood louver paneling; arch posts = brown wood mica",
+      "userResponse": "\"This same wood mica finish\" with the same photo IMG_1902.jpeg (2026-12-22). Did not say drawers or doors; face 50268: \"Wood louver\" (2026-12-22)",
       "referenceTexture": {
         "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg"
       },
       "unresolved": "Hinge side/direction (assumed side-opening); handles",
-      "opening": "\"Open as doors\" (2026-12-22). Direction not stated: side-hinged is an ASSUMPTION for the viewer, told to Bright so he can correct it"
+      "opening": "\"Open as doors\" (2026-12-22). Direction not stated: side-hinged is an ASSUMPTION for the viewer, told to Bright so he can correct it",
+      "referenceTexture50268": {
+        "path": "dist/vijaykumar/textures/louver-ref.jpg"
+      }
     },
     "F06_Grassy_Shade": {
       "color": "#66cc00",
@@ -1494,8 +1497,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what material is the red side panel right of the grass (A07_Crimson_Depth 50268, 18 x 90 in)? Same wood louver?",
-    "Then the last item: pink strips either side of the grass (K04_Fuchsia_Dream 50429, 50437)"
+    "Asked 2026-12-22 (last colour): are the pink strips either side of the grass (K04_Fuchsia_Dream 50429, 50437) hidden LED lights?"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
