@@ -1284,7 +1284,15 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Faces 49241 and 49440 only: ledge above the TV and the band behind it, in warm brown knotty wood-grain finish. Face 50348 (right wall) NOT yet asked",
+      "userResponse": "Sent reference photo IMG_1902.jpeg in answer to the orange ledge/band question, no words (2026-12-22)",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg",
+        "sha256": "7a708c70d328d0ea85009e9b2153e59607ce393d35480dcf8a7718d569d74df9",
+        "size": "1206x515",
+        "orientation": "grain runs along the length in the photo"
+      },
+      "unresolved": "Product code, matte/gloss"
     },
     "H04_Cool_Tide": {
       "color": "#31ffff",
@@ -1461,7 +1469,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the orange band and ledge top directly above the TV panel (B06_Amber_Rust faces 49241 and 49440; 81 in long, 10 in high, ledge 13 in deep), and what material? Face 50348 on the right wall has the same colour and must be asked separately",
+    "Asked 2026-12-22: the five red fronts of the low box (A07_Crimson_Depth faces 49360, 49484, 49490, 49496, 49502): drawers or doors, and what material?",
+    "Other A07_Crimson_Depth faces (ledge front lip and undersides, ledge/panel ends, arch posts, right wall side panel) must be asked separately",
     "Then remaining colours, one at a time"
   ]
 }
