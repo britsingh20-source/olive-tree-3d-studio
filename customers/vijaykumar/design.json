@@ -44,7 +44,8 @@
   },
   "confirmed": {
     "tvWall": "Left feature wall is the TV unit; light green panel is the marble-look TV back panel (from reference photo, 2026-12-22)",
-    "glassWallBox": "Clear glass doors in brown wood mica frames; inside: 2 glass shelves (\"2 glass shelves\", 2026-12-22). Asked about a light in the same question; none mentioned, so none is shown"
+    "glassWallBox": "Clear glass doors in brown wood mica frames; inside: 2 glass shelves (\"2 glass shelves\", 2026-12-22). Asked about a light in the same question; none mentioned, so none is shown",
+    "arch": "Whole arch (posts and curve) in brown wood mica (\"Brown wood mica\", 2026-12-22)"
   },
   "sourceColours": {
     "Default": {
@@ -1488,9 +1489,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what material is the arch (B07_Copper_Blaze arch faces plus A07_Crimson_Depth 49655, 49690; 66 in clear, 96.6 in high, 9 in deep)?",
-    "Still to ask separately: A07_Crimson_Depth on arch posts and right wall panel; B07_Copper_Blaze on wall box side and arch; B06_Amber_Rust on right wall",
-    "Then remaining colours, one at a time"
+    "Asked 2026-12-22: what is the green centre of the opposite wall (G07_Jungle_Burst 50342, 63 x 90 in, starts 30 in above floor), and what material?",
+    "Then on the same wall: orange side panel (B06_Amber_Rust 50348, 18 in), red side panel (A07_Crimson_Depth 50268, 18 in), pink strips (K04_Fuchsia_Dream 50429, 50437)"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
