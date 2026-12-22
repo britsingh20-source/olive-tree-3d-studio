@@ -424,7 +424,9 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Seat in the open bay with a grey cushion, 44 x 20 in, 3 in thick, top at 18 in",
+      "userResponse": "\"Grey cushion\" (2026-12-22)",
+      "note": "Exact grey not given; medium grey fabric planned"
     },
     "Kathy_Pants_Lowlight": {
       "color": "#142a52",
@@ -652,8 +654,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the dark red base top in the open bay (Kathy_Jacket_Button 49158 top 44 in wide x 20 deep at 18 in high, 49584 3 in front edge), and what material?",
-    "Then: low front under the bay, back of the bay (window or wall?), wardrobe inside, handles"
+    "Asked 2026-12-22: the front under the seat (Kathy_Complexion_Highlight 49577; 44 x 15 in): drawer, doors or fixed?",
+    "Then: low front under the display (49177, 16 x 36 in): door or drawers? back of the bay (window or wall?), wardrobe inside, loft opening, handles"
   ],
   "materials": {
     "burgeon": {
