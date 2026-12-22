@@ -96,6 +96,14 @@
       "route": "/vijaykumar/",
       "design": "customers/vijaykumar/design.json",
       "status": "customers/vijaykumar/STATUS.md"
+    },
+    {
+      "id": "vijaykumar-bedroom",
+      "name": "Mr. Vijaykumar",
+      "project": "Wardrobe unit (assumed bedroom) \u2014 design intake",
+      "route": "/vijaykumar-bedroom/",
+      "design": "customers/vijaykumar-bedroom/design.json",
+      "status": "customers/vijaykumar-bedroom/STATUS.md"
     }
   ]
 }

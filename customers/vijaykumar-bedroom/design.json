@@ -1,0 +1,652 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-22",
+  "customer": {
+    "id": "vijaykumar-bedroom",
+    "name": "Mr. Vijaykumar",
+    "nameSource": "ASSUMED: file/folder \"vib\" read as Vijaykumar bedroom (the hall came in folder \"vih\"). Told to Bright; rename if wrong"
+  },
+  "project": "Wardrobe unit (assumed bedroom) — design intake",
+  "viewer": {
+    "status": "Not built; intake in progress",
+    "route": "/vijaykumar-bedroom/"
+  },
+  "source": {
+    "files": [
+      {
+        "name": "vib.skp",
+        "from": "Bright's PC folder Downloads\\vib",
+        "bytes": 100376,
+        "sha256": "5b26521e8ec590fa19f67ed5e282430a1e573201604af3adee71f512f6b2d9a3"
+      }
+    ],
+    "extractor": "read_skp.py (EXTRACTION_OK)",
+    "sourceUnits": "inches",
+    "bounds": {
+      "width": 120,
+      "depth": 20,
+      "height": 120
+    },
+    "vertices": 68,
+    "edges": 110,
+    "rootFaces": 43,
+    "omittedInstances": {},
+    "geometry": "customers/vijaykumar-bedroom/source-geometry.json",
+    "layoutFromGeometry": {
+      "note": "Inches from the left/front/floor; purposes NOT confirmed",
+      "tallFronts": "x 2-56: three fronts 18 wide, z 0-84",
+      "middleColumn": "x 56-72: front z 0-36; framed niche 14 x 46, 6 deep, z 37-83",
+      "openBay": "x 72-116, z 18-84, 44 wide, dark blue sides, dark red floor at z 18; front z 0-15 below it",
+      "loft": "z 84-120: six fronts (18,18,18,18,21.5,21.5 wide)",
+      "sidePanel": "x 72 left side of the bay: 12 x 46 brown panel y 7-19, z 37-83"
+    }
+  },
+  "confirmed": {},
+  "sourceColours": {
+    "Default": {
+      "color": "#ffffff",
+      "faces": [
+        {
+          "id": 49144,
+          "min": [
+            0.0,
+            0.0,
+            120.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49181,
+          "min": [
+            0.0,
+            20.0,
+            0.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49182,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            20.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49209,
+          "min": [
+            116.0,
+            20.0,
+            17.78
+          ],
+          "max": [
+            120.0,
+            20.0,
+            18.0
+          ]
+        },
+        {
+          "id": 49213,
+          "min": [
+            120.0,
+            0.0,
+            17.78
+          ],
+          "max": [
+            120.0,
+            20.0,
+            18.0
+          ]
+        },
+        {
+          "id": 49179,
+          "min": [
+            120.0,
+            0.0,
+            18.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49520,
+          "min": [
+            72.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            116.0,
+            20.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49475,
+          "min": [
+            116.0,
+            0.0,
+            17.78
+          ],
+          "max": [
+            120.0,
+            20.0,
+            17.78
+          ]
+        },
+        {
+          "id": 49540,
+          "min": [
+            72.0,
+            20.0,
+            0.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            18.0
+          ]
+        },
+        {
+          "id": 49542,
+          "min": [
+            117.0,
+            0.0,
+            17.78
+          ],
+          "max": [
+            120.0,
+            0.0,
+            18.0
+          ]
+        },
+        {
+          "id": 49543,
+          "min": [
+            120.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            17.78
+          ]
+        },
+        {
+          "id": 49572,
+          "min": [
+            116.0,
+            0.0,
+            17.78
+          ],
+          "max": [
+            117.0,
+            0.0,
+            18.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Complexion_Highlight": {
+      "color": "#daac98",
+      "faces": [
+        {
+          "id": 49177,
+          "min": [
+            56.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            72.0,
+            0.0,
+            36.0
+          ]
+        },
+        {
+          "id": 49212,
+          "min": [
+            116.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            120.0,
+            0.0,
+            17.78
+          ]
+        },
+        {
+          "id": 49243,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            2.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49250,
+          "min": [
+            20.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            38.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49256,
+          "min": [
+            2.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            20.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49263,
+          "min": [
+            38.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            56.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49284,
+          "min": [
+            56.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            74.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49456,
+          "min": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            20.0,
+            0.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49457,
+          "min": [
+            38.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            56.0,
+            0.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49458,
+          "min": [
+            20.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            38.0,
+            0.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49483,
+          "min": [
+            117.0,
+            0.0,
+            18.0
+          ],
+          "max": [
+            120.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49516,
+          "min": [
+            95.5,
+            0.0,
+            84.0
+          ],
+          "max": [
+            117.0,
+            0.0,
+            120.0
+          ]
+        },
+        {
+          "id": 49577,
+          "min": [
+            72.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            116.0,
+            0.0,
+            15.0
+          ]
+        },
+        {
+          "id": 49603,
+          "min": [
+            74.0,
+            0.0,
+            84.0
+          ],
+          "max": [
+            95.5,
+            0.0,
+            120.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Jacket_Button": {
+      "color": "#660000",
+      "faces": [
+        {
+          "id": 49158,
+          "min": [
+            72.0,
+            0.0,
+            18.0
+          ],
+          "max": [
+            120.0,
+            20.0,
+            18.0
+          ]
+        },
+        {
+          "id": 49584,
+          "min": [
+            72.0,
+            0.0,
+            15.0
+          ],
+          "max": [
+            116.0,
+            0.0,
+            18.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Pants_Lowlight": {
+      "color": "#142a52",
+      "faces": [
+        {
+          "id": 49270,
+          "min": [
+            72.0,
+            0.0,
+            18.0
+          ],
+          "max": [
+            72.0,
+            20.0,
+            36.0
+          ]
+        },
+        {
+          "id": 49463,
+          "min": [
+            72.0,
+            7.0,
+            36.0
+          ],
+          "max": [
+            72.0,
+            20.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49524,
+          "min": [
+            116.0,
+            0.0,
+            17.78
+          ],
+          "max": [
+            116.0,
+            20.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49571,
+          "min": [
+            116.0,
+            0.0,
+            18.0
+          ],
+          "max": [
+            117.0,
+            0.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49630,
+          "min": [
+            72.0,
+            6.0,
+            83.0
+          ],
+          "max": [
+            72.0,
+            7.0,
+            84.0
+          ]
+        },
+        {
+          "id": 49631,
+          "min": [
+            72.0,
+            6.0,
+            37.0
+          ],
+          "max": [
+            72.0,
+            7.0,
+            83.0
+          ]
+        },
+        {
+          "id": 49632,
+          "min": [
+            72.0,
+            6.0,
+            36.0
+          ],
+          "max": [
+            72.0,
+            7.0,
+            37.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Complexion_Lowlight": {
+      "color": "#8c5d4e",
+      "faces": [
+        {
+          "id": 49279,
+          "min": [
+            72.0,
+            7.0,
+            37.0
+          ],
+          "max": [
+            72.0,
+            19.0,
+            83.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Shoe_Lowlight": {
+      "color": "#4a2816",
+      "faces": [
+        {
+          "id": 49398,
+          "min": [
+            57.0,
+            6.0,
+            37.0
+          ],
+          "max": [
+            71.0,
+            6.0,
+            83.0
+          ]
+        },
+        {
+          "id": 49417,
+          "min": [
+            57.0,
+            0.0,
+            37.0
+          ],
+          "max": [
+            71.0,
+            6.0,
+            37.0
+          ]
+        },
+        {
+          "id": 49419,
+          "min": [
+            71.0,
+            0.0,
+            37.0
+          ],
+          "max": [
+            71.0,
+            6.0,
+            83.0
+          ]
+        },
+        {
+          "id": 49421,
+          "min": [
+            57.0,
+            0.0,
+            83.0
+          ],
+          "max": [
+            71.0,
+            6.0,
+            83.0
+          ]
+        },
+        {
+          "id": 49422,
+          "min": [
+            57.0,
+            0.0,
+            37.0
+          ],
+          "max": [
+            57.0,
+            6.0,
+            83.0
+          ]
+        },
+        {
+          "id": 49459,
+          "min": [
+            56.0,
+            0.0,
+            36.0
+          ],
+          "max": [
+            72.0,
+            0.0,
+            84.0
+          ]
+        }
+      ],
+      "meaning": null
+    },
+    "Kathy_Hair_Lowlight": {
+      "color": "#7b5a33",
+      "faces": [
+        {
+          "id": 49616,
+          "min": [
+            72.0,
+            0.0,
+            36.0
+          ],
+          "max": [
+            72.0,
+            6.0,
+            84.0
+          ]
+        }
+      ],
+      "meaning": null
+    }
+  },
+  "openQuestions": [
+    "Asked 2026-12-22: the three tall fronts (Kathy_Complexion_Highlight 49456, 49458, 49457; 18 x 84 in each): wardrobe doors? what material?",
+    "Then every remaining item, one at a time, highlighted alone with the rest grey"
+  ]
+}
