@@ -43,7 +43,8 @@
     }
   },
   "confirmed": {
-    "tvWall": "Left feature wall is the TV unit; light green panel is the marble-look TV back panel (from reference photo, 2026-12-22)"
+    "tvWall": "Left feature wall is the TV unit; light green panel is the marble-look TV back panel (from reference photo, 2026-12-22)",
+    "glassWallBox": "Clear glass doors in brown wood mica frames; inside: 2 glass shelves (\"2 glass shelves\", 2026-12-22). Asked about a light in the same question; none mentioned, so none is shown"
   },
   "sourceColours": {
     "Default": {
@@ -1487,13 +1488,14 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is inside the clear-glass wall box (how many shelves, wood or glass, light)? Nothing is drawn inside in the SKP",
+    "Asked 2026-12-22: what material is the arch (B07_Copper_Blaze arch faces plus A07_Crimson_Depth 49655, 49690; 66 in clear, 96.6 in high, 9 in deep)?",
     "Still to ask separately: A07_Crimson_Depth on arch posts and right wall panel; B07_Copper_Blaze on wall box side and arch; B06_Amber_Rust on right wall",
     "Then remaining colours, one at a time"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
     "Low box doors assumed side-opening",
-    "Glass wall box side (B07_Copper_Blaze 49311) and its uncoloured top/bottom ASSUMED the same brown wood mica; Bright was told and can correct"
+    "Glass wall box side (B07_Copper_Blaze 49311) and its uncoloured top/bottom ASSUMED the same brown wood mica; Bright was told and can correct",
+    "Glass wall box: the 2 shelves are evenly spaced (heights not given); no inside light; interior finish not stated"
   ]
 }
