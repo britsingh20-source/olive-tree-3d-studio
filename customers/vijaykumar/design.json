@@ -966,7 +966,11 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Face 49405 only: top of the low box, same brown wood mica. Wall box side and arch NOT yet asked",
+      "userResponse": "\"Same brown wood mica\" (2026-12-22)",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg"
+      }
     },
     "A08_Garnet_Shadow": {
       "color": "#660000",
@@ -1477,8 +1481,12 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what material is the top of the low box (B07_Copper_Blaze face 49405, 81 x 15 in)? Other faces of this colour (glass-front wall box side, arch) must be asked separately",
-    "Other A07_Crimson_Depth faces (ledge front lip and undersides, ledge/panel ends, arch posts, right wall side panel) must be asked separately",
+    "Asked 2026-12-22: are the bright pink strips (K05_Neon_Blossom 49357 behind the left edge of the TV panel, 49395 under the low box) hidden LED lights?",
+    "Still to ask separately: A07_Crimson_Depth on arch posts and right wall panel; B07_Copper_Blaze on wall box side and arch; B06_Amber_Rust on right wall",
     "Then remaining colours, one at a time"
+  ],
+  "approximations": [
+    "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
+    "Low box doors assumed side-opening"
   ]
 }
