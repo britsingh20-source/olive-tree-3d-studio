@@ -35,7 +35,7 @@ export function buildModel(){
  function strip(u,x,y,z,len,wid,L,F,k){const l=new T.RectAreaLight('#ffd6a0',k,len*I,wid*I);l.position.set((x-CX)*I,y*I,z*I);const xa=new T.Vector3(...L).normalize(),za=new T.Vector3(...F).normalize().negate(),ya=za.clone().cross(xa).normalize();xa.copy(ya.clone().cross(za)).normalize();l.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xa,ya,za));u.group.add(l);u.lightNodes.push(l);return l;}
  const t=.75,g=.09,Q=Math.PI/2;
  // Handleless side-hinged door on the front plane.
- function door(u,x0,x1,y0,y1,left,extra){const p=pivotAt(u.group,left?x0:x1,(y0+y1)/2,0);B(p,x0+g,x1-g,y0+g,y1-g,-t,0,u.front);{const e=left?x1:x0;if(![2,117].includes(e)&&e!==38)B(p,left?e-g-.05:e+g,left?e-g:e+g+.05,y0+g,y1-g,-t,-.12,seam);}act(u,p,'hinge',left?-Q:Q,{hinge:left?'left':'right',...extra});return p;}
+ function door(u,x0,x1,y0,y1,left,extra){const p=pivotAt(u.group,left?x0:x1,(y0+y1)/2,0);B(p,x0+g,x1-g,y0+g,y1-g,-t,0,u.front);{const e=left?x1:x0;if(![2,117].includes(e)&&e!==38)B(p,left?e-g-.05:e+g,left?e-g:e+g+.05,y0+g,y1-g,-t,-.12,seam);}if(left)B(p,x1-.5,x1+g+.02,y0+.8,y1-.8,-t-.14,-t-.02,seam);act(u,p,'hinge',left?-Q:Q,{hinge:left?'left':'right',...extra});return p;}
 
  // 1 · Wardrobe: two-door section (rod, shelf with drawer, bottom shelf) and single-door section (5 shelves).
  const wr=unit('wardrobe','Wardrobe','wardrobe',0),w=wr.group;
@@ -98,18 +98,19 @@ export function buildModel(){
  {const cv=typeof document==='undefined'?null:document.createElement('canvas');let sky=new T.MeshBasicMaterial({color:'#cfe4f1'});if(cv){cv.width=64;cv.height=256;const k=cv.getContext('2d'),q=k.createLinearGradient(0,0,0,256);q.addColorStop(0,'#bcdcf2');q.addColorStop(.62,'#eef6f8');q.addColorStop(.7,'#b9cfae');q.addColorStop(1,'#8fae83');k.fillStyle=q;k.fillRect(0,0,64,256);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;sky=new T.MeshBasicMaterial({map:tx});}
   const q=new T.Mesh(new T.PlaneGeometry(52*I,74*I),sky);q.position.set((94-CX)*I,51*I,-24.2*I);v.add(q);}
 
- // Plain room context: wall around the window, and the floor.
+ // Plain room context. The room is exactly 10 ft wide, wall to wall (Bright, 22 Dec 12:27): nothing extends past the wardrobe.
  const back=new T.Group();architecture.add(back);
- {const q=new T.Shape();q.moveTo(-36,0);q.lineTo(156,0);q.lineTo(156,120);q.lineTo(-36,120);const h=new T.Path();h.moveTo(72,18);h.lineTo(72,84);h.lineTo(116,84);h.lineTo(116,18);q.holes.push(h);const e=new T.ExtrudeGeometry(q,{depth:4,bevelEnabled:false});e.translate(-CX,0,-24.05);e.scale(I,I,I);const m=new T.Mesh(e,plaster);m.receiveShadow=true;back.add(m);}
- B(architecture,-36,156,-1,-.03,-24,96,std({color:'#cdb394',roughness:.7})).castShadow=false;
+ {const q=new T.Shape();q.moveTo(0,0);q.lineTo(120,0);q.lineTo(120,120);q.lineTo(0,120);const h=new T.Path();h.moveTo(72,18);h.lineTo(72,84);h.lineTo(116,84);h.lineTo(116,18);q.holes.push(h);const e=new T.ExtrudeGeometry(q,{depth:4,bevelEnabled:false});e.translate(-CX,0,-24.05);e.scale(I,I,I);const m=new T.Mesh(e,plaster);m.receiveShadow=true;back.add(m);}
+ const leftWall=B(architecture,-4,-.06,-1,120,-24.05,78,plaster),rightWall=B(architecture,120.06,124,-1,120,-24.05,78,plaster);for(const x of [leftWall,rightWall])x.castShadow=false;
+ B(architecture,0,120,-1,-.03,-24,78,std({color:'#cdb394',roughness:.7})).castShadow=false;
 
  function polygon(o,material){const n=new T.Vector3(...o.normal).normalize(),ax=Math.abs(n.y)<.8?new T.Vector3(0,1,0).cross(n).normalize():new T.Vector3(1,0,0),ay=n.clone().cross(ax).normalize(),loops=o.points.map(a=>a.map(p=>new T.Vector3(...p))),flat=loops.flat(),xy=flat.flatMap(p=>[p.dot(ax),p.dot(ay)]),holes=[];let k=loops[0].length;for(const a of loops.slice(1)){holes.push(k);k+=a.length;}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(flat.flatMap(p=>p.toArray()),3));q.setIndex(earcut(xy,holes));q.computeVertexNormals();return new T.Mesh(q,material);}
  for(const o of exactLayout.sourceFaces){const m=polygon(o,new T.MeshStandardMaterial({color:o.color,side:T.DoubleSide,roughness:1}));m.userData.sourceFace=o.id;referenceRoot.add(m);sourceMeshes.push(m);}
  for(const u of units)u.group.traverse(o=>{if(o.isMesh)o.userData.unit=u;});
  let reference=false;
- return {root,architecture,units,products:units,actions,sourceMeshes,exactLayout,
+ return {root,architecture,sideWalls:[leftWall,rightWall],units,products:units,actions,sourceMeshes,exactLayout,
  setReference(on){reference=on;referenceRoot.visible=on;for(const u of units)u.group.visible=!on;architecture.visible=!on;},
- cull(camera){if(!reference)back.visible=wn.group.visible=camera.position.z/I>-20;},
+ cull(camera){if(!reference)back.visible=wn.group.visible=camera.position.z/I>-20;if(!reference){leftWall.visible=camera.position.x/I>-60;rightWall.visible=camera.position.x/I<60;}},
  setLights(on){for(const u of units)for(const x of u.lightNodes)x.visible=on;lightMaterial.color.set(on?'#ffe2a6':'#a4a39c');},
  update(dt){for(const a of actions){a.value=T.MathUtils.damp(a.value,a.open?1:0,10,dt);if(a.type==='hinge')a.node.rotation.y=a.travel*a.value;else a.node.position.z=a.initial.z+a.travel*a.value;}}
  };

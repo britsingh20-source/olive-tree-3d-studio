@@ -8,7 +8,7 @@
   },
   "project": "Bedroom wardrobe with loft, display shelves and window seat",
   "viewer": {
-    "status": "v vb2 (colours swapped 2026-12-22); awaiting Bright's review",
+    "status": "v vb3 (room exactly 10 ft wide, 2026-12-22); awaiting Bright's review",
     "route": "/vijaykumar-bedroom/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/vijaykumar-bedroom/",
     "directory": "dist/vijaykumar-bedroom"
@@ -54,7 +54,8 @@
       "section2": "x 38-56 (single door): \"Only shelves\" (2026-12-22). Count not given: 5 evenly spaced shelves proposed in a figure, told to Bright"
     },
     "loft": "Six loft fronts open as doors, 9021 Burgeon (\"should be open as door, Burgeon finish.\", 2026-12-22). Side-hinged assumed (not lift-up), told to Bright; inside empty",
-    "handles": "No handles anywhere (\"No, don't place any handles.\", 2026-12-22)"
+    "handles": "No handles anywhere (\"No, don't place any handles.\", 2026-12-22)",
+    "roomWidth": "Room is exactly 10 ft (120 in) wide, wall to wall with the wardrobe (\"the wardrobe is exactly measured side to side... 10 feet only the room size\", 2026-12-22). No wall may extend past the unit"
   },
   "sourceColours": {
     "Default": {

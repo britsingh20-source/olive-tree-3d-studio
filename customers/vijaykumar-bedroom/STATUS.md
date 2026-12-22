@@ -12,6 +12,8 @@ Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same so
 
 **Colours swapped 2026-12-22 12:23 (overrides the colours above):** Gothic Grey = tall doors, loft, both fixed panels, end strips and outer sides. Burgeon = display, once-worn cupboard, seat-bay sides. Version vb2; the browser storage key moved to v2 so earlier saved finishes do not hide the swap.
 
+**vb3 (2026-12-22 12:27):** room is exactly 10 ft wide; back wall and floor end at the unit, side walls touch both ends (a side wall hides when seen from outside). Room depth in front (78 in) is not from Bright.
+
 ## Implementation
 
 - scripts/prepare-vijaykumar-bedroom-layout.py -> exact-layout.js (43 source faces; front on Z = 0, faces +Z).
@@ -23,6 +25,7 @@ Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same so
 - Local headless Chrome, SwiftShader software WebGL (not a real GPU), 1200x900/1000: first view, front view, all open, display and cupboard alone, reference colours, drag and resize (angle kept), tap selection, Gothic Grey on the wardrobe kept after reload, restore, lighting off, first ~45 s of the tour then stop. 390x844 touch: first and front views, no sideways scroll. Screenshots inspected.
 - Live page (commit d39e6ab, Pages run 50993770899 succeeded), same headless setup at 1200x1000: first view and all doors open. Only a favicon 404.
 - vb2 colour swap: source check passed; local headless Chrome 1200x1000 first, front, all-open and display views inspected.
+- vb3: source check passed (side walls at 0 and 120 in); local headless Chrome 1200x1000 first, front, open and top views and 390x844 first view inspected.
 - Not tested: a real phone or GPU, the full tour, pinch zoom, mica catalogue.
 
 ## Next action
