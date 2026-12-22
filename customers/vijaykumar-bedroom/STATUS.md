@@ -10,4 +10,4 @@ Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same so
 
 ## Next action
 
-Waiting for Bright's answer on the inside of the wardrobe behind the three tall doors: shelves, hanging rod, drawers? Then ask the other items one at a time: a picture with only that item coloured and everything else grey, in plain words.
+Waiting for Bright's answer on the figure of the two-door section inside (rod on top, shelf with drawer, bottom shelf; see design.json proposed). The single-door section is asked after that. Then ask the other items one at a time: a picture with only that item coloured and everything else grey, in plain words.
