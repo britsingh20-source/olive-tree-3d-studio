@@ -42,7 +42,9 @@
       "rightWall": "x 213.21-226.36, y 0-99, z 30-120: green centre 63 in wide, 18 in side panels, pink returns"
     }
   },
-  "confirmed": {},
+  "confirmed": {
+    "tvWall": "Left feature wall is the TV unit; light green panel is the marble-look TV back panel (from reference photo, 2026-12-22)"
+  },
   "sourceColours": {
     "Default": {
       "color": "#ffffff",
@@ -1222,7 +1224,15 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "TV back panel: cream marble-look sheet with brown/grey diagonal veins, TV mounted on it",
+      "userResponse": "Sent reference photo IMG_1900.jpeg in answer to the green panel question (2026-12-22)",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/marble-tv-ref.jpg",
+        "sha256": "4a172fc281b87862c50316864238cf95abd934dc5ec204958aaecdfcad80ea54",
+        "size": "662x380",
+        "note": "TV covers the middle, so a clean render texture must be made from the visible marble; photo also shows warm light washing down from the top"
+      },
+      "unresolved": "Exact sheet type/product code not stated"
     },
     "B06_Amber_Rust": {
       "color": "#cc3300",
@@ -1443,7 +1453,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the light green panel (F06_Grassy_Shade, 81 x 48 in), and what material?",
-    "Then every remaining colour, one at a time, each highlighted alone with the rest grey"
+    "Asked 2026-12-22: is the thin magenta strip (K06_Magenta_Charm, 1 in wide, 81 in long, underside of the projecting band above the TV panel) a warm LED strip light?",
+    "Then remaining colours, one at a time"
   ]
 }
