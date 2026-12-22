@@ -6,10 +6,12 @@
     "name": "Mr. Vijaykumar",
     "nameSource": "ASSUMED: file/folder \"vib\" read as Vijaykumar bedroom (the hall came in folder \"vih\"). Told to Bright; rename if wrong"
   },
-  "project": "Wardrobe unit (assumed bedroom) — design intake",
+  "project": "Bedroom wardrobe with loft, display shelves and window seat",
   "viewer": {
-    "status": "Not built; intake in progress",
-    "route": "/vijaykumar-bedroom/"
+    "status": "Built 2026-12-22, version vb1; awaiting Bright's review",
+    "route": "/vijaykumar-bedroom/",
+    "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/vijaykumar-bedroom/",
+    "directory": "dist/vijaykumar-bedroom"
   },
   "source": {
     "files": [
@@ -51,7 +53,8 @@
       "section1": "x 2-38 (two doors): hanger rod at 78 in; shelf at 36 in with a drawer under it (26-35 in); bottom shelf at 14-15 in. Heights are proposed by Claude",
       "section2": "x 38-56 (single door): \"Only shelves\" (2026-12-22). Count not given: 5 evenly spaced shelves proposed in a figure, told to Bright"
     },
-    "loft": "Six loft fronts open as doors, 9021 Burgeon (\"should be open as door, Burgeon finish.\", 2026-12-22). Side-hinged assumed (not lift-up), told to Bright; inside empty"
+    "loft": "Six loft fronts open as doors, 9021 Burgeon (\"should be open as door, Burgeon finish.\", 2026-12-22). Side-hinged assumed (not lift-up), told to Bright; inside empty",
+    "handles": "No handles anywhere (\"No, don't place any handles.\", 2026-12-22)"
   },
   "sourceColours": {
     "Default": {
@@ -665,7 +668,11 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22 (last question): handles on the tall doors, loft doors and side cupboard door: which type, or handleless?"
+    "Client name/room (bedroom) assumed from the file name",
+    "Number of display shelves (3 shown) and single-door shelves (5 shown)",
+    "\"Glass\" inside the cupboard door shown as a mirror",
+    "Blind style/colour",
+    "Prices not given"
   ],
   "materials": {
     "burgeon": {
@@ -689,6 +696,11 @@
     "Display: number of shelves not given; 3 shelves (4 spaces) planned and told to Bright",
     "Concealed light colour warm white (not stated)",
     "Once-worn clothes cupboard: number and position of hooks and hinge side not given",
-    "Window frame, its exact size and the blind style/colour not given: light fabric blind, partly lowered, planned and told to Bright"
+    "Window frame, its exact size and the blind style/colour not given: light fabric blind, partly lowered, planned and told to Bright",
+    "Mica colours sampled from the photo, not from real sheets",
+    "Tall doors: first two open from the middle, single door hinged on the right; loft doors in three pairs opening from the middle",
+    "Once-worn cupboard: door hinged on the window side so the mirror faces the room; 3 hooks",
+    "Cushion fabric medium grey; eight flower pots; window and blind generic; wall and floor plain context",
+    "Drawer front has no handle; inside surfaces light neutral"
   ]
 }

@@ -4,10 +4,23 @@ Updated 2026-12-22 (Asia/Kolkata).
 
 ## Current state
 
-Intake only; no viewer yet, so /vijaykumar-bedroom/ is not live. `vib.skp` extracted fully: 68 vertices, 110 edges, 43 faces, 120 x 20 x 120 in, no components. The client name is assumed from the file name.
+Viewer built (version vb1): https://britsingh20-source.github.io/olive-tree-3d-studio/vijaykumar-bedroom/
 
-Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same source colour are assumed Burgeon. Inner sides of the open bay = 8008 Gothic Grey. Dark brown recess = open display shelves, Gothic Grey mica, small flower pots, concealed lights (shelf count assumed 3). Light brown side panel = door of a once-worn clothes cupboard: Gothic Grey outside, mirror inside the door, hooks inside. Side of the display = closed, Gothic Grey mica. Base in the bay = seat with a grey cushion; panel under it is fixed, Burgeon. Low front under the display = fixed panel, Burgeon. Behind the seat = window with curtain blinds. Two-door section inside (confirmed figure): rod at 78 in, shelf at 36 in with a drawer under it, bottom shelf at 15 in. Single-door section = only shelves (5 proposed). Loft fronts = side-opening doors, Burgeon.
+`vib.skp` extracted fully: 68 vertices, 110 edges, 43 faces, 120 x 20 x 120 in, no components. The client name is assumed from the file name.
+
+Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same source colour are assumed Burgeon. Inner sides of the open bay = 8008 Gothic Grey. Dark brown recess = open display shelves, Gothic Grey mica, small flower pots, concealed lights (shelf count assumed 3). Light brown side panel = door of a once-worn clothes cupboard: Gothic Grey outside, mirror inside the door, hooks inside. Side of the display = closed, Gothic Grey mica. Base in the bay = seat with a grey cushion; panel under it is fixed, Burgeon. Low front under the display = fixed panel, Burgeon. Behind the seat = window with curtain blinds. Two-door section inside (confirmed figure): rod at 78 in, shelf at 36 in with a drawer under it, bottom shelf at 15 in. Single-door section = only shelves (5 proposed). Loft fronts = side-opening doors, Burgeon. No handles anywhere.
+
+## Implementation
+
+- scripts/prepare-vijaykumar-bedroom-layout.py -> exact-layout.js (43 source faces; front on Z = 0, faces +Z).
+- dist/vijaykumar-bedroom/model.js: 8 items, 11 actions (3 tall doors, drawer, 6 loft doors, cupboard door). studio.js/index.html adapted from dist/vijaykumar.
+
+## Validation performed (2026-12-22)
+
+- `node check-vijaykumar-bedroom.mjs`: passed (source faces exact, doors/display/cushion on source planes, confirmed counts and colours, all doors and the drawer open together without clashing, mirror faces the room).
+- Local headless Chrome, SwiftShader software WebGL (not a real GPU), 1200x900/1000: first view, front view, all open, display and cupboard alone, reference colours, drag and resize (angle kept), tap selection, Gothic Grey on the wardrobe kept after reload, restore, lighting off, first ~45 s of the tour then stop. 390x844 touch: first and front views, no sideways scroll. Screenshots inspected.
+- Not tested: a real phone or GPU, the full tour, pinch zoom, mica catalogue.
 
 ## Next action
 
-Waiting for Bright's answer on the last question: handles on the doors. Then build the viewer in dist/vijaykumar-bedroom/ (template: dist/vijaykumar).
+Bright reviews the viewer. Open points are in design.json openQuestions.
