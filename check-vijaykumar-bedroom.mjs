@@ -29,7 +29,7 @@ m.actions.forEach((a,i)=>{const c=box(a.node).getCenter(new T.Vector3());assert(
 for(const a of m.actions)for(const b of m.actions)if(a!==b)assert(!box(a.node).expandByScalar(-.0025).intersectsBox(box(b.node)),`${a.unit.id}/${b.unit.id} clash when open`);
 // The mirror faces the room when the cupboard door is open.
 {const n=new T.Vector3(-1,0,0).transformDirection(get('day-cupboard').mirror.matrixWorld);assert(n.z>.95,'mirror faces the room');}
-// Room is exactly 10 ft between the side walls.
-{const [a,b]=m.sideWalls.map(box);near(a.max.x,-60,'left wall');near(b.min.x,60,'right wall');}
+// Room is exactly 10 ft wide and the back wall ends with the unit.
+{const b=box(m.backWall);near(b.min.x,-60,'back wall left');near(b.max.x,60,'back wall right');}
 assert(existsSync(new URL('./dist/vijaykumar-bedroom/textures/wood-vertical.jpg',import.meta.url)));
 console.log('vijaykumar-bedroom source checks passed');

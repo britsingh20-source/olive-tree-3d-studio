@@ -14,6 +14,12 @@ Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same so
 
 **vb3 (2026-12-22 12:27):** room is exactly 10 ft wide; back wall and floor end at the unit, side walls touch both ends (a side wall hides when seen from outside). Room depth in front (78 in) is not from Bright.
 
+**vb4 (12:38):** side walls removed; back wall and floor are exactly 10 ft wide; shelves and drawer shown in a light wood tone so they can be seen.
+
+## Walkthrough video (2026-12-22)
+
+Asked for an MP4 opening all doors and drawers. 54 s, 1080x1920, 30 fps, silent; not stored in the repo. Made with scripts/walkthrough-vijaykumar-bedroom/. The ceiling and longer floor are film-only, 10 ft wide.
+
 ## Implementation
 
 - scripts/prepare-vijaykumar-bedroom-layout.py -> exact-layout.js (43 source faces; front on Z = 0, faces +Z).

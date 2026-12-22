@@ -8,7 +8,7 @@
   },
   "project": "Bedroom wardrobe with loft, display shelves and window seat",
   "viewer": {
-    "status": "v vb3 (room exactly 10 ft wide, 2026-12-22); awaiting Bright's review",
+    "status": "v vb4 (no side walls, clearer light-wood shelves, 2026-12-22); awaiting Bright's review",
     "route": "/vijaykumar-bedroom/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/vijaykumar-bedroom/",
     "directory": "dist/vijaykumar-bedroom"
@@ -55,7 +55,7 @@
     },
     "loft": "Six loft fronts open as doors, 9021 Burgeon (\"should be open as door, Burgeon finish.\", 2026-12-22). Side-hinged assumed (not lift-up), told to Bright; inside empty",
     "handles": "No handles anywhere (\"No, don't place any handles.\", 2026-12-22)",
-    "roomWidth": "Room is exactly 10 ft (120 in) wide, wall to wall with the wardrobe (\"the wardrobe is exactly measured side to side... 10 feet only the room size\", 2026-12-22). No wall may extend past the unit"
+    "roomWidth": "Room is exactly 10 ft (120 in) wide, wall to wall with the wardrobe (\"the wardrobe is exactly measured side to side... 10 feet only the room size\", 2026-12-22). No wall may extend past the unit. Side walls removed again at 12:38 (\"No need of the side walls and all\")"
   },
   "sourceColours": {
     "Default": {
@@ -701,7 +701,7 @@
     "Tall doors: first two open from the middle, single door hinged on the right; loft doors in three pairs opening from the middle",
     "Once-worn cupboard: door hinged on the window side so the mirror faces the room; 3 hooks",
     "Cushion fabric medium grey; eight flower pots; window and blind generic; wall and floor plain context",
-    "Drawer front has no handle; inside surfaces light neutral",
+    "Drawer front has no handle; inside light neutral with light-wood shelves and drawer",
     "Gothic Grey sampled from the photo; Burgeon drawn slightly lighter and warmer (#cdc0ae) than the photo (#b8afa4) because Bright found it dull"
   ],
   "colourSwap": {
