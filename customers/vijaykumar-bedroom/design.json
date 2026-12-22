@@ -521,7 +521,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Inner sides of the open bay in 8008 Gothic Grey",
+      "userResponse": "\"Gothic grey\" (2026-12-22)"
     },
     "Kathy_Complexion_Lowlight": {
       "color": "#8c5d4e",
@@ -647,8 +648,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: material of the dark blue sides of the open bay (Kathy_Pants_Lowlight): 8008 Gothic Grey?",
-    "Then: dark brown recess, dark red seat top, brown side panels, wardrobe inside, what the bay is, handles"
+    "Asked 2026-12-22: what is the dark brown recess beside the tall doors (Kathy_Shoe_Lowlight; 16 x 48 in, 6 in deep, z 36-84), and what material?",
+    "Then: strip beside it (Kathy_Hair_Lowlight), brown side panel (Kathy_Complexion_Lowlight), dark red seat top, wardrobe inside, what the bay is, handles"
   ],
   "materials": {
     "burgeon": {
@@ -661,7 +662,7 @@
       "code": "8008",
       "name": "Gothic Grey",
       "color": "#616973",
-      "note": "In the same photo; where it goes is not stated yet"
+      "note": "Inner sides of the open bay; colour sampled from the photo"
     },
     "reference": {
       "path": "dist/vijaykumar-bedroom/textures/mica-samples-ref.jpg",
