@@ -44,7 +44,13 @@
   "confirmed": {
     "seatFront": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)",
     "lowFrontUnderDisplay": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)",
-    "bayBack": "Window with curtain blinds behind the seat (\"Window with curtain blinds\", 2026-12-22)"
+    "bayBack": "Window with curtain blinds behind the seat (\"Window with curtain blinds\", 2026-12-22)",
+    "wardrobeInside": {
+      "status": "Two-door section CONFIRMED by Bright 2026-12-22 (\"Yes\" to the figure)",
+      "userResponse": "\"In this first 2 door, one section, another is a single door. Okay, first 2 door, place anchor rod on top, and one shelf with a drawer, and one shelf in bottom. Just show me the figure. Let me confirm.\"",
+      "section1": "x 2-38 (two doors): hanger rod at 78 in; shelf at 36 in with a drawer under it (26-35 in); bottom shelf at 14-15 in. Heights are proposed by Claude",
+      "section2": "x 38-56 (single door): not described yet"
+    }
   },
   "sourceColours": {
     "Default": {
@@ -658,8 +664,8 @@
     }
   },
   "openQuestions": [
-    "Confirm the two-door section figure",
-    "Then: inside of the single-door section, loft opening or fixed, handles, door opening sides"
+    "Asked 2026-12-22: inside of the single-door section (x 38-56, 18 x 84 in)?",
+    "Then: loft opening or fixed, handles, door opening sides"
   ],
   "materials": {
     "burgeon": {
@@ -684,13 +690,5 @@
     "Concealed light colour warm white (not stated)",
     "Once-worn clothes cupboard: number and position of hooks and hinge side not given",
     "Window frame, its exact size and the blind style/colour not given: light fabric blind, partly lowered, planned and told to Bright"
-  ],
-  "proposed": {
-    "wardrobeInside": {
-      "status": "Figure sent 2026-12-22, awaiting confirmation",
-      "userResponse": "\"In this first 2 door, one section, another is a single door. Okay, first 2 door, place anchor rod on top, and one shelf with a drawer, and one shelf in bottom. Just show me the figure. Let me confirm.\"",
-      "section1": "x 2-38 (two doors): hanger rod at 78 in; shelf at 36 in with a drawer under it (26-35 in); bottom shelf at 14-15 in. Heights are proposed by Claude",
-      "section2": "x 38-56 (single door): not described yet"
-    }
-  }
+  ]
 }
