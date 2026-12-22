@@ -19,6 +19,7 @@ Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same so
 
 - `node check-vijaykumar-bedroom.mjs`: passed (source faces exact, doors/display/cushion on source planes, confirmed counts and colours, all doors and the drawer open together without clashing, mirror faces the room).
 - Local headless Chrome, SwiftShader software WebGL (not a real GPU), 1200x900/1000: first view, front view, all open, display and cupboard alone, reference colours, drag and resize (angle kept), tap selection, Gothic Grey on the wardrobe kept after reload, restore, lighting off, first ~45 s of the tour then stop. 390x844 touch: first and front views, no sideways scroll. Screenshots inspected.
+- Live page (commit d39e6ab, Pages run 50993770899 succeeded), same headless setup at 1200x1000: first view and all doors open. Only a favicon 404.
 - Not tested: a real phone or GPU, the full tour, pinch zoom, mica catalogue.
 
 ## Next action
