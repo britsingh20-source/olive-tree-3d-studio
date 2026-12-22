@@ -5,8 +5,10 @@ import {RectAreaLightUniformsLib} from '../vendor/RectAreaLightUniformsLib.js';
 export {exactLayout};
 // Mr. Vijaykumar · bedroom wardrobe (source: vib.skp).
 // Positions below are source inches: x from the left end (0-120), y = height, z = 0 at the front, -20 at the back.
-export const BURGEON='#b8afa4',GOTHIC='#616973',WOOD='#8f5a32',DEFAULT_FINISH=BURGEON;
-export const project={id:'vijaykumar-bedroom-v1',customer:'Mr. Vijaykumar',quotation:null};
+export const BURGEON='#b8afa4',GOTHIC='#616973',WOOD='#8f5a32',DEFAULT_FINISH=GOTHIC;
+// On-screen tint: Bright found Burgeon dull (22 Dec 12:23), so it is drawn a little lighter and warmer than the sample photo.
+const SCREEN={[BURGEON]:'#cdc0ae'};export const screenColor=c=>SCREEN[c]||c;
+export const project={id:'vijaykumar-bedroom-v2',customer:'Mr. Vijaykumar',quotation:null};
 const I=.0254,CX=60,loader=new T.TextureLoader();
 let woodTex;
 export function createWoodTexture(){if(!woodTex){woodTex=loader.load('./textures/wood-vertical.jpg');woodTex.colorSpace=T.SRGBColorSpace;woodTex.anisotropy=16;woodTex.userData.shared=true;woodTex.wrapS=T.MirroredRepeatWrapping;woodTex.wrapT=T.RepeatWrapping;woodTex.repeat.set(24/20.35,24/40.97);}return woodTex;}
@@ -17,9 +19,9 @@ export function buildModel(){
  const root=new T.Group(),architecture=new T.Group(),referenceRoot=new T.Group();root.add(architecture,referenceRoot);referenceRoot.visible=false;
  const units=[],actions=[],sourceMeshes=[],lightMaterial=new T.MeshBasicMaterial({color:'#ffe2a6'});
  const std=(o,c)=>{const m=new T.MeshStandardMaterial(o);m.userData.compatColor=c||o.color;return m;},phys=(o,c)=>{const m=new T.MeshPhysicalMaterial(o);m.userData.compatColor=c||o.color;return m;};
- const mat=f=>phys({color:f.color,roughness:.83,side:T.DoubleSide},f.color);
+ const mat=f=>phys({color:screenColor(f.color),roughness:.83,side:T.DoubleSide},f.color);
  const inner=std({color:'#ece6dc',roughness:.9}),shelfMat=std({color:'#ddd4c6',roughness:.8}),plaster=std({color:'#ebe7df',roughness:1,side:T.DoubleSide});
- const steel=std({color:'#c9ccd0',metalness:.9,roughness:.28}),mirror=phys({color:'#dfe7ea',metalness:.75,roughness:.05,envMapIntensity:2.2,emissive:new T.Color('#aebcc3'),emissiveIntensity:.42},'#cfd8dc'),seam=std({color:'#6d665d',roughness:1});
+ const steel=std({color:'#c9ccd0',metalness:.9,roughness:.28}),mirror=phys({color:'#dfe7ea',metalness:.75,roughness:.05,envMapIntensity:2.2,emissive:new T.Color('#aebcc3'),emissiveIntensity:.42},'#cfd8dc'),seam=std({color:'#2e3339',roughness:1});
  const fabric=std({color:'#8b8e92',roughness:1}),frameMat=std({color:'#f4f3ef',roughness:.5}),blindMat=std({color:'#e3ddd1',roughness:1,side:T.DoubleSide});
  const glass=phys({color:'#eaf4f8',roughness:.03,transparent:true,opacity:.14,clearcoat:1,depthWrite:false},'#dfeef5');
  const potMat=std({color:'#f2efe8',roughness:.55}),soil=std({color:'#4a3526',roughness:1}),leaf=std({color:'#4f7f43',roughness:.8,side:T.DoubleSide});
@@ -28,7 +30,7 @@ export function buildModel(){
   for(let i=0;i<pos.count;i++){const f=Math.floor(i/4),x=pos.getX(i)/I+c[0],y=pos.getY(i)/I+c[1],z=pos.getZ(i)/I+c[2];uv.setXY(i,(f<2?z:x)/24,(f<2||f>3?y:z)/24);}
   const q=new T.Mesh(g,m);q.position.set((c[0]-CX)*I-o.x,c[1]*I-o.y,c[2]*I-o.z);q.castShadow=!m.transparent;q.receiveShadow=true;p.add(q);return q;}
  function pivotAt(p,x,y,z){const q=new T.Group();q.userData.o=new T.Vector3((x-CX)*I,y*I,z*I);q.position.copy(q.userData.o);p.add(q);return q;}
- function unit(id,name,kind,angle,front=burgeon,side=front){const group=new T.Group();root.add(group);const u={id,name,kind,group,angle,front:mat(front),side:mat(side),defaultFront:{...front},defaultSide:{...side},actions:[],lightNodes:[],finishable:true};u.sideSkin=u.side;u.members=[u];u.product=u;units.push(u);return u;}
+ function unit(id,name,kind,angle,front=gothic,side=front){const group=new T.Group();root.add(group);const u={id,name,kind,group,angle,front:mat(front),side:mat(side),defaultFront:{...front},defaultSide:{...side},actions:[],lightNodes:[],finishable:true};u.sideSkin=u.side;u.members=[u];u.product=u;units.push(u);return u;}
  function act(u,node,type,travel,extra={}){const a={unit:u,node,type,travel,initial:node.position.clone(),open:false,value:0,...extra};actions.push(a);u.actions.push(a);node.traverse(o=>{if(o.isMesh)o.userData.action=a;});return a;}
  function strip(u,x,y,z,len,wid,L,F,k){const l=new T.RectAreaLight('#ffd6a0',k,len*I,wid*I);l.position.set((x-CX)*I,y*I,z*I);const xa=new T.Vector3(...L).normalize(),za=new T.Vector3(...F).normalize().negate(),ya=za.clone().cross(xa).normalize();xa.copy(ya.clone().cross(za)).normalize();l.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(xa,ya,za));u.group.add(l);u.lightNodes.push(l);return l;}
  const t=.75,g=.09,Q=Math.PI/2;
@@ -53,8 +55,8 @@ export function buildModel(){
  for(const x of [38,74]){B(l,x-t/2,x+t/2,84+t,120-t,-19.6,-t-.15,inner);B(l,x-t/2,x+t/2,84+t,120-t,-t-.15,-t-.05,seam);}for(const [a,b] of [[2,2+t],[117-t,117]])B(l,a,b,84+t,120-t,-19.6,-t-.05,inner);
  lf.doors=[[2,20,1],[20,38,0],[38,56,1],[56,74,0],[74,95.5,1],[95.5,117,0]].map(([a,b,s])=>door(lf,a,b,84,120,!!s));
 
- // 3 · Open display shelves: Gothic Grey, closed side, concealed lights, small flower pots.
- const ds=unit('display','Display shelves','display',.25,gothic),d=ds.group;ds.fixed=true;
+ // 3 · Open display shelves: Burgeon, closed side, concealed lights, small flower pots.
+ const ds=unit('display','Display shelves','display',.25,burgeon),d=ds.group;ds.fixed=true;
  B(d,56,72,36,37,-6.4,0,ds.front);B(d,56,72,83,84-.02,-6.4,0,ds.front);B(d,56,57,37,83,-6.4,0,ds.front);B(d,71,72,37,83,-6.4,0,ds.side);B(d,57,71,37,83,-6.4,-6,ds.front);
  const lev=[37,48.5,60,71.5];ds.shelves=lev.slice(1).map(y=>B(d,57,71,y-t,y,-6,-.3,ds.front));
  [48.5-t,60-t,71.5-t,83].forEach(y=>{B(d,57.4,70.6,y-.22,y-.02,-5.7,-5.25,lightMaterial);strip(ds,64,y-.3,-5.4,13,.5,[1,0,0],[0,-1,.35],26);});
@@ -66,8 +68,8 @@ export function buildModel(){
   p.traverse(o=>{if(o.isMesh)o.castShadow=true;});d.add(p);ds.pots.push(p);}
  lev.forEach((y,k)=>{pot(60.6+(k%2)*.6,y+.01,-3,k,1.05);pot(67.3-(k%2)*.7,y+.01,-3.1,k+2,.88);});
 
- // 4 · Once-worn clothes cupboard behind the display: Gothic Grey door into the bay, mirror inside the door, hooks inside.
- const dc=unit('day-cupboard','Once-worn clothes cupboard','daycupboard',Math.PI*.36,gothic),c=dc.group;
+ // 4 · Once-worn clothes cupboard behind the display: Burgeon door into the bay, mirror inside the door, hooks inside.
+ const dc=unit('day-cupboard','Once-worn clothes cupboard','daycupboard',Math.PI*.36,burgeon),c=dc.group;
  B(c,56.05,71.3,36,37,-20,-6.45,dc.side);B(c,56.05,71.3,83,84-.02,-20,-6.45,dc.side);B(c,56.05,71.3,37,83,-20,-19.2,inner);B(c,56.05,56.6,37,83,-19.2,-6.45,inner);B(c,56.6,71,37,83,-6.95,-6.45,inner);
  B(c,71.3,72,36,37,-20,-6.4,dc.side);B(c,71.3,72,83,84-.02,-20,-6.4,dc.side);B(c,71.3,72,37,83,-7,-6.4,dc.side);B(c,71.3,72,37,83,-20,-19,dc.side);
  {const p=pivotAt(c,72,60,-19);B(p,71.3,72,37+g,83-g,-19+g,-7-g,dc.front);dc.mirror=B(p,71.16,71.29,39,81,-17.8,-8.2,mirror);act(dc,p,'hinge',Q*.97);dc.door=p;}
@@ -77,8 +79,8 @@ export function buildModel(){
  // 5 · Fixed panel under the display.
  const lp=unit('low-panel','Fixed panel under the display','fixedpanel',0);lp.fixed=true;B(lp.group,56,72-.02,0,36-.02,-t,0,lp.front);B(lp.group,71.2,71.95,0,17.95,-20,-t,lp.side);
 
- // 6 · Window seat: fixed Burgeon panel, grey cushion, Gothic Grey bay sides.
- const se=unit('seat','Window seat','seat',.2,burgeon,gothic),s=se.group;se.fixed=true;
+ // 6 · Window seat: fixed Gothic Grey panel, grey cushion, Burgeon bay sides.
+ const se=unit('seat','Window seat','seat',.2,gothic,burgeon),s=se.group;se.fixed=true;
  B(s,72,116,0,14.9,-t,0,se.front);B(s,72,116,14.2,14.95,-20,-t,se.front);
  {const q=B(s,72.15,115.85,15,18,-19.9,-.05,fabric),e=q.geometry,W=43.7*I,D=19.85*I,h=3*I,r=.7*I;q.geometry=new T.BoxGeometry(W,h,D,40,6,20);const p=q.geometry.attributes.position;
   for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i),k=new T.Vector3(T.MathUtils.clamp(v.x,-W/2+r,W/2-r),T.MathUtils.clamp(v.y,-h/2+r,h/2-r),T.MathUtils.clamp(v.z,-D/2+r,D/2-r)),n=v.clone().sub(k);if(n.length()>1e-6)v.copy(k).addScaledVector(n.normalize(),r);p.setXYZ(i,v.x,v.y,v.z);}q.geometry.computeVertexNormals();e.dispose();se.cushion=q;

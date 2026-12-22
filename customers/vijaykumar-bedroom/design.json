@@ -8,7 +8,7 @@
   },
   "project": "Bedroom wardrobe with loft, display shelves and window seat",
   "viewer": {
-    "status": "Built 2026-12-22, version vb1; awaiting Bright's review",
+    "status": "v vb2 (colours swapped 2026-12-22); awaiting Bright's review",
     "route": "/vijaykumar-bedroom/",
     "url": "https://britsingh20-source.github.io/olive-tree-3d-studio/vijaykumar-bedroom/",
     "directory": "dist/vijaykumar-bedroom"
@@ -697,10 +697,29 @@
     "Concealed light colour warm white (not stated)",
     "Once-worn clothes cupboard: number and position of hooks and hinge side not given",
     "Window frame, its exact size and the blind style/colour not given: light fabric blind, partly lowered, planned and told to Bright",
-    "Mica colours sampled from the photo, not from real sheets",
     "Tall doors: first two open from the middle, single door hinged on the right; loft doors in three pairs opening from the middle",
     "Once-worn cupboard: door hinged on the window side so the mirror faces the room; 3 hooks",
     "Cushion fabric medium grey; eight flower pots; window and blind generic; wall and floor plain context",
-    "Drawer front has no handle; inside surfaces light neutral"
-  ]
+    "Drawer front has no handle; inside surfaces light neutral",
+    "Gothic Grey sampled from the photo; Burgeon drawn slightly lighter and warmer (#cdc0ae) than the photo (#b8afa4) because Bright found it dull"
+  ],
+  "colourSwap": {
+    "date": "2026-12-22 12:23",
+    "userResponse": "\"See the burgeon color looks dull for the wardrobe... You just changes all the shutters in the burgeon colors to gray colors, and all the shutters and panel layers in the gray color to burgeon colors.\"",
+    "result": {
+      "8008 Gothic Grey": [
+        "tall doors",
+        "loft doors",
+        "fixed panel under the display",
+        "panel under the seat",
+        "end strips and outer sides"
+      ],
+      "9021 Burgeon": [
+        "display shelves and closed side",
+        "once-worn clothes cupboard and its door",
+        "inner sides of the seat bay"
+      ]
+    },
+    "note": "SUPERSEDES the colours in confirmed/sourceColours above. Cushion stays grey"
+  }
 }
