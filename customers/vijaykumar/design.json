@@ -1417,7 +1417,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Warm LED strip light in the underside of the ledge above the TV, shining down on the marble panel",
+      "userResponse": "\"Yes led lighting\" to: is this pink strip a warm LED light shining down on the marble, like in your photo? (2026-12-22)"
     },
     "K04_Fuchsia_Dream": {
       "color": "#ff31ff",
@@ -1453,7 +1454,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: is the thin magenta strip (K06_Magenta_Charm, 1 in wide, 81 in long, underside of the projecting band above the TV panel) a warm LED strip light?",
+    "Asked 2026-12-22: what is the dark green area at the top of the TV wall (F07_Moss_Shine, 80 x 36 in, z 84-120), and what material?",
     "Then remaining colours, one at a time"
   ]
 }
