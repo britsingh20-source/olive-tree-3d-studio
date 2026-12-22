@@ -647,12 +647,13 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Side of the display facing the bay: closed in 8008 Gothic Grey mica",
+      "userResponse": "\"Closed in gothic grey mica\" (2026-12-22)"
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the 6 in strip on the side of the display, facing the bay (Kathy_Hair_Lowlight 49616; 6 x 48 in), and what material?",
-    "Then: dark red seat top, what the bay is, wardrobe inside, low front under the bay, handles"
+    "Asked 2026-12-22: what is the dark red base top in the open bay (Kathy_Jacket_Button 49158 top 44 in wide x 20 deep at 18 in high, 49584 3 in front edge), and what material?",
+    "Then: low front under the bay, back of the bay (window or wall?), wardrobe inside, handles"
   ],
   "materials": {
     "burgeon": {

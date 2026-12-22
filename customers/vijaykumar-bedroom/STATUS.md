@@ -6,8 +6,8 @@ Updated 2026-12-22 (Asia/Kolkata).
 
 Intake only; no viewer yet, so /vijaykumar-bedroom/ is not live. `vib.skp` extracted fully: 68 vertices, 110 edges, 43 faces, 120 x 20 x 120 in, no components. The client name is assumed from the file name.
 
-Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same source colour are assumed Burgeon. Inner sides of the open bay = 8008 Gothic Grey. Dark brown recess = open display shelves, Gothic Grey mica, small flower pots, concealed lights (shelf count assumed 3). Light brown side panel = door of a once-worn clothes cupboard: Gothic Grey outside, mirror inside the door, hooks inside.
+Confirmed: three tall wardrobe doors = 9021 Burgeon. Other fronts of the same source colour are assumed Burgeon. Inner sides of the open bay = 8008 Gothic Grey. Dark brown recess = open display shelves, Gothic Grey mica, small flower pots, concealed lights (shelf count assumed 3). Light brown side panel = door of a once-worn clothes cupboard: Gothic Grey outside, mirror inside the door, hooks inside. Side of the display = closed, Gothic Grey mica.
 
 ## Next action
 
-Waiting for Bright's answer on the 6 in strip on the side of the display, facing the bay (Kathy_Hair_Lowlight): what is it, and what material? Then ask the other items one at a time: a picture with only that item coloured and everything else grey, in plain words.
+Waiting for Bright's answer on the dark red base top in the open bay: what is it, and what material? Then ask the other items one at a time: a picture with only that item coloured and everything else grey, in plain words.
