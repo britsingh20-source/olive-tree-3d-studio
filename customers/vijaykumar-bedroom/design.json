@@ -541,7 +541,9 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Door (12 x 46 in, faces the open bay) of a small cupboard for once-worn clothes: outside face 8008 Gothic Grey mica, mirror on the inside of the door, hooks inside the cupboard",
+      "userResponse": "\"When opening the door, the glass should be placed inside the door. Then the door facial mica is Gothic grey finish. This unit is for keeping the one use cloth. So you have to place the hook in here.\" (2026-12-22)",
+      "note": "\"Glass\" read as a dressing mirror fixed on the inner face of the door; told to Bright"
     },
     "Kathy_Shoe_Lowlight": {
       "color": "#4a2816",
@@ -649,8 +651,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the light brown panel on the left inner side of the open bay (Kathy_Complexion_Lowlight 49279; 12 x 46 in)?",
-    "Then: 6 in strip beside the display (Kathy_Hair_Lowlight 49616), dark red seat top, wardrobe inside, what the bay is, handles"
+    "Asked 2026-12-22: what is the 6 in strip on the side of the display, facing the bay (Kathy_Hair_Lowlight 49616; 6 x 48 in), and what material?",
+    "Then: dark red seat top, what the bay is, wardrobe inside, low front under the bay, handles"
   ],
   "materials": {
     "burgeon": {
@@ -672,6 +674,7 @@
   },
   "approximations": [
     "Display: number of shelves not given; 3 shelves (4 spaces) planned and told to Bright",
-    "Concealed light colour warm white (not stated)"
+    "Concealed light colour warm white (not stated)",
+    "Once-worn clothes cupboard: number and position of hooks and hinge side not given"
   ]
 }
