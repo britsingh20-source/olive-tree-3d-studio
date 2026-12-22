@@ -1400,7 +1400,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Artificial green grass mat covering the centre of the wall opposite the TV",
+      "userResponse": "\"Grass matte\" (2026-12-22), read as grass mat"
     },
     "K05_Neon_Blossom": {
       "color": "#ff00ff",
@@ -1489,8 +1490,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the green centre of the opposite wall (G07_Jungle_Burst 50342, 63 x 90 in, starts 30 in above floor), and what material?",
-    "Then on the same wall: orange side panel (B06_Amber_Rust 50348, 18 in), red side panel (A07_Crimson_Depth 50268, 18 in), pink strips (K04_Fuchsia_Dream 50429, 50437)"
+    "Asked 2026-12-22: what material is the orange side panel on the opposite wall (B06_Amber_Rust 50348, 18 x 90 in)?",
+    "Then on the same wall: red side panel (A07_Crimson_Depth 50268, 18 in), pink strips (K04_Fuchsia_Dream 50429, 50437)"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
