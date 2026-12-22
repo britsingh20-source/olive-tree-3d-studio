@@ -1212,7 +1212,12 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Faces 49360, 49484, 49490, 49496, 49502 only: five fronts of the low box under the TV, same wood mica as the ledge. Other faces of this colour NOT yet asked",
+      "userResponse": "\"This same wood mica finish\" with the same photo IMG_1902.jpeg (2026-12-22). Did not say drawers or doors",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg"
+      },
+      "unresolved": "Drawers or doors; handles"
     },
     "F06_Grassy_Shade": {
       "color": "#66cc00",
@@ -1292,7 +1297,8 @@
         "size": "1206x515",
         "orientation": "grain runs along the length in the photo"
       },
-      "unresolved": "Product code, matte/gloss"
+      "unresolved": "Product code, matte/gloss",
+      "finish": "Wood mica (Bright called the same photo \"wood mica finish\", 2026-12-22 10:07)"
     },
     "H04_Cool_Tide": {
       "color": "#31ffff",
@@ -1469,7 +1475,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: the five red fronts of the low box (A07_Crimson_Depth faces 49360, 49484, 49490, 49496, 49502): drawers or doors, and what material?",
+    "Asked 2026-12-22: do the five low-box fronts pull out as drawers or open as doors (which way)?",
     "Other A07_Crimson_Depth faces (ledge front lip and undersides, ledge/panel ends, arch posts, right wall side panel) must be asked separately",
     "Then remaining colours, one at a time"
   ]
