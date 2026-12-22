@@ -1300,8 +1300,8 @@
           ]
         }
       ],
-      "meaning": "Faces 49241 and 49440 only: ledge above the TV and the band behind it, in warm brown knotty wood-grain finish. Face 50348 (right wall) NOT yet asked",
-      "userResponse": "Sent reference photo IMG_1902.jpeg in answer to the orange ledge/band question, no words (2026-12-22)",
+      "meaning": "Faces 49241 and 49440 only: ledge above the TV and the band behind it, in warm brown knotty wood-grain finish. Face 50348 (opposite wall, left of the grass) = wood louver paneling",
+      "userResponse": "Sent reference photo IMG_1902.jpeg in answer to the orange ledge/band question, no words (2026-12-22); face 50348: \"Wood louver\" (2026-12-22)",
       "referenceTexture": {
         "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg",
         "sha256": "7a708c70d328d0ea85009e9b2153e59607ce393d35480dcf8a7718d569d74df9",
@@ -1309,7 +1309,11 @@
         "orientation": "grain runs along the length in the photo"
       },
       "unresolved": "Product code, matte/gloss",
-      "finish": "Wood mica (Bright called the same photo \"wood mica finish\", 2026-12-22 10:07)"
+      "finish": "Wood mica (Bright called the same photo \"wood mica finish\", 2026-12-22 10:07)",
+      "referenceTexture50348": {
+        "path": "dist/vijaykumar/textures/louver-ref.jpg",
+        "note": "Assumed the same louver as above the TV"
+      }
     },
     "H04_Cool_Tide": {
       "color": "#31ffff",
@@ -1490,8 +1494,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what material is the orange side panel on the opposite wall (B06_Amber_Rust 50348, 18 x 90 in)?",
-    "Then on the same wall: red side panel (A07_Crimson_Depth 50268, 18 in), pink strips (K04_Fuchsia_Dream 50429, 50437)"
+    "Asked 2026-12-22: what material is the red side panel right of the grass (A07_Crimson_Depth 50268, 18 x 90 in)? Same wood louver?",
+    "Then the last item: pink strips either side of the grass (K04_Fuchsia_Dream 50429, 50437)"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
