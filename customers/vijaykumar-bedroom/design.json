@@ -625,7 +625,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Open display shelves in 8008 Gothic Grey mica, with small flower pots and concealed lights",
+      "userResponse": "\"Open display shelves with small flower pots with concealed lights mica finish gothic grey\" (2026-12-22)"
     },
     "Kathy_Hair_Lowlight": {
       "color": "#7b5a33",
@@ -648,8 +649,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the dark brown recess beside the tall doors (Kathy_Shoe_Lowlight; 16 x 48 in, 6 in deep, z 36-84), and what material?",
-    "Then: strip beside it (Kathy_Hair_Lowlight), brown side panel (Kathy_Complexion_Lowlight), dark red seat top, wardrobe inside, what the bay is, handles"
+    "Asked 2026-12-22: what is the light brown panel on the left inner side of the open bay (Kathy_Complexion_Lowlight 49279; 12 x 46 in)?",
+    "Then: 6 in strip beside the display (Kathy_Hair_Lowlight 49616), dark red seat top, wardrobe inside, what the bay is, handles"
   ],
   "materials": {
     "burgeon": {
@@ -668,5 +669,9 @@
       "path": "dist/vijaykumar-bedroom/textures/mica-samples-ref.jpg",
       "sha256": "c0f85cc816b850ad1475ab76993b50dd73b7a4555b8d418afd7bfc182893847f"
     }
-  }
+  },
+  "approximations": [
+    "Display: number of shelves not given; 3 shelves (4 spaces) planned and told to Bright",
+    "Concealed light colour warm white (not stated)"
+  ]
 }
