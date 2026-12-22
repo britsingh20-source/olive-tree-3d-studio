@@ -49,7 +49,7 @@
       "status": "Two-door section CONFIRMED by Bright 2026-12-22 (\"Yes\" to the figure)",
       "userResponse": "\"In this first 2 door, one section, another is a single door. Okay, first 2 door, place anchor rod on top, and one shelf with a drawer, and one shelf in bottom. Just show me the figure. Let me confirm.\"",
       "section1": "x 2-38 (two doors): hanger rod at 78 in; shelf at 36 in with a drawer under it (26-35 in); bottom shelf at 14-15 in. Heights are proposed by Claude",
-      "section2": "x 38-56 (single door): not described yet"
+      "section2": "x 38-56 (single door): \"Only shelves\" (2026-12-22). Count not given: 5 evenly spaced shelves proposed in a figure, told to Bright"
     }
   },
   "sourceColours": {
@@ -664,8 +664,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: inside of the single-door section (x 38-56, 18 x 84 in)?",
-    "Then: loft opening or fixed, handles, door opening sides"
+    "Asked 2026-12-22: the six loft fronts (49256, 49250, 49263, 49284, 49603, 49516; 36 in high): opening doors or fixed?",
+    "Then: handles, door opening sides"
   ],
   "materials": {
     "burgeon": {
