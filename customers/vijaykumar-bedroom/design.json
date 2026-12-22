@@ -43,7 +43,8 @@
   },
   "confirmed": {
     "seatFront": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)",
-    "lowFrontUnderDisplay": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)"
+    "lowFrontUnderDisplay": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)",
+    "bayBack": "Window with curtain blinds behind the seat (\"Window with curtain blinds\", 2026-12-22)"
   },
   "sourceColours": {
     "Default": {
@@ -657,8 +658,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is behind the seat? The SKP is open right through there (x 72-116, z 18-84): window or plain wall?",
-    "Then: wardrobe inside, loft opening, handles"
+    "Asked 2026-12-22: inside of the wardrobe behind the three tall doors (54 x 84 in, up to 20 deep): shelves, hanging rod, drawers?",
+    "Then: loft opening or fixed, handles, door opening sides"
   ],
   "materials": {
     "burgeon": {
@@ -681,6 +682,7 @@
   "approximations": [
     "Display: number of shelves not given; 3 shelves (4 spaces) planned and told to Bright",
     "Concealed light colour warm white (not stated)",
-    "Once-worn clothes cupboard: number and position of hooks and hinge side not given"
+    "Once-worn clothes cupboard: number and position of hooks and hinge side not given",
+    "Window frame, its exact size and the blind style/colour not given: light fabric blind, partly lowered, planned and told to Bright"
   ]
 }
