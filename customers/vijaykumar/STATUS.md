@@ -17,6 +17,10 @@ All 17 colour questions are answered; see design.json. In short:
 - scripts/prepare-vijaykumar-layout.py -> dist/vijaykumar/exact-layout.js (101 source faces; TV wall faces +Z, box/arch face -X, grass wall faces -Z).
 - dist/vijaykumar/model.js: 8 items, 7 door actions. studio.js/index.html adapted from dist/gsquare. "TV wall" and "Grass wall" view buttons. A wall seen from behind is hidden in the full view (model.cull), so the grass wall appears when the room is rotated or with its button.
 
+## Walkthrough video (2026-12-22)
+
+Bright asked for a walkthrough: entrance, TV unit top to bottom, arch, display box, grass wall. Delivered as a 44 s, 1080x1920, 30 fps silent MP4 (not stored in the repo). Made with scripts/walkthrough-vijaykumar/. The entrance position, ceiling, tiled floor and the space beyond the arch are film-only context, not in the SKP. The camera passes the arch from inside the hall.
+
 ## Validation performed (2026-12-22)
 
 - `node check-vijaykumar.mjs`: passed (source faces exact, built parts on their source planes, 5 + 2 doors open into the room without clashing, lights toggle, wall hiding).
