@@ -41,7 +41,9 @@
       "sidePanel": "x 72 left side of the bay: 12 x 46 brown panel y 7-19, z 37-83"
     }
   },
-  "confirmed": {},
+  "confirmed": {
+    "seatFront": "Fixed panel in 9021 Burgeon, no opening (\"Fixed panel burgeon\", 2026-12-22)"
+  },
   "sourceColours": {
     "Default": {
       "color": "#ffffff",
@@ -654,8 +656,8 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: the front under the seat (Kathy_Complexion_Highlight 49577; 44 x 15 in): drawer, doors or fixed?",
-    "Then: low front under the display (49177, 16 x 36 in): door or drawers? back of the bay (window or wall?), wardrobe inside, loft opening, handles"
+    "Asked 2026-12-22: the low front under the display (Kathy_Complexion_Highlight 49177; 16 x 36 in): door or drawers?",
+    "Then: back of the bay (window or wall?), wardrobe inside, loft opening, handles"
   ],
   "materials": {
     "burgeon": {
