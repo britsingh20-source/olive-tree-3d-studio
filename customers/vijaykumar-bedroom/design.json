@@ -391,7 +391,8 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Three tall wardrobe doors in 9021 Burgeon. Loft fronts, low fronts and end strips have the same source colour and are ASSUMED Burgeon too (told to Bright)",
+      "userResponse": "\"Use burgeon\" with a photo of 8008 Gothic Grey and 9021 Burgeon (2026-12-22)"
     },
     "Kathy_Jacket_Button": {
       "color": "#660000",
@@ -646,7 +647,25 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: the three tall fronts (Kathy_Complexion_Highlight 49456, 49458, 49457; 18 x 84 in each): wardrobe doors? what material?",
-    "Then every remaining item, one at a time, highlighted alone with the rest grey"
-  ]
+    "Asked 2026-12-22: material of the dark blue sides of the open bay (Kathy_Pants_Lowlight): 8008 Gothic Grey?",
+    "Then: dark brown recess, dark red seat top, brown side panels, wardrobe inside, what the bay is, handles"
+  ],
+  "materials": {
+    "burgeon": {
+      "code": "9021",
+      "name": "Burgeon",
+      "color": "#b8afa4",
+      "note": "Plain warm beige; colour sampled from the photo"
+    },
+    "gothicGrey": {
+      "code": "8008",
+      "name": "Gothic Grey",
+      "color": "#616973",
+      "note": "In the same photo; where it goes is not stated yet"
+    },
+    "reference": {
+      "path": "dist/vijaykumar-bedroom/textures/mica-samples-ref.jpg",
+      "sha256": "c0f85cc816b850ad1475ab76993b50dd73b7a4555b8d418afd7bfc182893847f"
+    }
+  }
 }
