@@ -1217,7 +1217,8 @@
       "referenceTexture": {
         "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg"
       },
-      "unresolved": "Drawers or doors; handles"
+      "unresolved": "Hinge side/direction (assumed side-opening); handles",
+      "opening": "\"Open as doors\" (2026-12-22). Direction not stated: side-hinged is an ASSUMPTION for the viewer, told to Bright so he can correct it"
     },
     "F06_Grassy_Shade": {
       "color": "#66cc00",
@@ -1475,7 +1476,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: do the five low-box fronts pull out as drawers or open as doors (which way)?",
+    "Asked 2026-12-22: what is the dark blue piece in the middle front of the low box (I08_Inkstorm, 14 x 8 in)?",
     "Other A07_Crimson_Depth faces (ledge front lip and undersides, ledge/panel ends, arch posts, right wall side panel) must be asked separately",
     "Then remaining colours, one at a time"
   ]
