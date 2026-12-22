@@ -1002,7 +1002,11 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "3 in door frames around the clear glass of the wall box, brown wood mica",
+      "userResponse": "\"Brown wood mica\" (2026-12-22)",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/wood-ledge-ref.jpg"
+      }
     },
     "F07_Moss_Shine": {
       "color": "#4c9900",
@@ -1483,13 +1487,13 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what material is the dark red 3 in door frame around the clear glass (A08_Garnet_Shadow 49327, 49333)?",
-    "Then: what is inside the glass wall box (shelves, how many, wood or glass, light)? Visible through clear glass",
+    "Asked 2026-12-22: what is inside the clear-glass wall box (how many shelves, wood or glass, light)? Nothing is drawn inside in the SKP",
     "Still to ask separately: A07_Crimson_Depth on arch posts and right wall panel; B07_Copper_Blaze on wall box side and arch; B06_Amber_Rust on right wall",
     "Then remaining colours, one at a time"
   ],
   "approximations": [
     "Low box end (C07_Caramel_Shine 49525) and the ledge/box/panel edges in A07_Crimson_Depth (49403, 49423, 49380, 49529, 49533, 50405) are ASSUMED to be the same wood mica; Bright was told and can correct",
-    "Low box doors assumed side-opening"
+    "Low box doors assumed side-opening",
+    "Glass wall box side (B07_Copper_Blaze 49311) and its uncoloured top/bottom ASSUMED the same brown wood mica; Bright was told and can correct"
   ]
 }
