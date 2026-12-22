@@ -1017,7 +1017,14 @@
           ]
         }
       ],
-      "meaning": null
+      "meaning": "Louver paneling above the TV unit: fixed vertical brown wood-grain slats with black gaps",
+      "userResponse": "\"Louver paneling\" with reference photo IMG_1901.jpeg (2026-12-22)",
+      "referenceTexture": {
+        "path": "dist/vijaykumar/textures/louver-ref.jpg",
+        "sha256": "e7bf1347f25a806ec421bcacd4a0bba61acc05e14e9d77efbd82efe79ca8245a",
+        "size": "1061x1278",
+        "orientation": "vertical slats, black gaps; real slat width not stated"
+      }
     },
     "A07_Crimson_Depth": {
       "color": "#990000",
@@ -1454,7 +1461,7 @@
     }
   },
   "openQuestions": [
-    "Asked 2026-12-22: what is the dark green area at the top of the TV wall (F07_Moss_Shine, 80 x 36 in, z 84-120), and what material?",
+    "Asked 2026-12-22: what is the orange band and ledge top directly above the TV panel (B06_Amber_Rust faces 49241 and 49440; 81 in long, 10 in high, ledge 13 in deep), and what material? Face 50348 on the right wall has the same colour and must be asked separately",
     "Then remaining colours, one at a time"
   ]
 }
