@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s25';
-import {question,choose,answer} from '../site/advise.js?v=s25';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d17';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d17';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d17';
-import {moveAsk,moveReply} from './move.js?v=d17';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d17';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s26';
+import {question,choose,answer} from '../site/advise.js?v=s26';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d18';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d18';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d18';
+import {moveAsk,moveReply} from './move.js?v=d18';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d18';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -96,7 +96,6 @@ function more(r,it,G){
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
   if(it.type==='tvunit') K.unshift(tvMore(it));
-  if(it.mc) K.push(act('Change mica','',/mica|laminate|colou?r/,st=>{const c=clone(st);for(const x of c.rooms[0].items)if(x.id===it.id||(it.grp&&x.grp===it.grp)||(x.rp&&x.on===it.id))x.mc=null;return done(c,'Mica');}));
   return [...K,partOpt(),...opts]; }
 const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // ---------- partition wall: length as drawn or said, then thickness and height ----------

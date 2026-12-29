@@ -149,6 +149,8 @@ Bright corrected the ledge place on 30 Dec; saved TV walls take it when the page
 
 ## Mica (30 Dec 2026)
 
+**Switched off the same day.** Bright: no need to ask mica while drawing; finishes are chosen when the 3D video is made. `state.mica` is 0 in the app. Mica already chosen is kept. What follows describes the code that remains.
+
 When a unit is finished the app asks its mica (`mica.js`): "Same" as one already used, 15 general colours, or a typed brand and number. Every part of the TV wall is asked separately; both sides of a kitchen slab together. The colour shows in 3D; colour and number go into the list and the quotation. The colours are not a brand's catalogue. The question is on only in the app (`state.mica`), so rule tests run without it.
 
 Checked: `node check-draw.mjs` (266 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.

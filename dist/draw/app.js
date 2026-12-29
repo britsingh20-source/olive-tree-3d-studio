@@ -1,16 +1,16 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s25';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d17';
-import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d17';
-import {MICA,COLOURS} from './mica.js?v=d17';
-import {build as buildTV} from './tv.js?v=d17';
-import {openHouse,closeHouse,wire} from './house.js?v=d17';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d17';
-import {clean} from './plan.js?v=d17';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s25';
-import {recognise,toRect} from './shape.js?v=d17';
-import {tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d17';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s26';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d18';
+import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d18';
+import {MICA,COLOURS} from './mica.js?v=d18';
+import {build as buildTV} from './tv.js?v=d18';
+import {openHouse,closeHouse,wire} from './house.js?v=d18';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d18';
+import {clean} from './plan.js?v=d18';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s26';
+import {recognise,toRect} from './shape.js?v=d18';
+import {tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d18';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -131,7 +131,7 @@ function options(s){if(!s)return;const P=homes.find(p=>p.id===s.proj),others=hom
 $('pshare').onclick=()=>{const P=homes.find(p=>p.id===proj),rs=roomsIn(db,proj),text=projectText(P,rs.map(named));$('sheet').innerHTML=`<div class="top"><h2>${esc(P.name)}</h2><button data-close>Done</button></div><p>The project link carries all the rooms. Send it to Claude to make the quotation PDF or the 3D video.</p><div class="row"><button class="primary" id="p1" disabled>Copy project link</button><button id="p2">Share project link</button><button id="p3">Share full list</button></div><pre>${esc(text)}</pre>`;dlg.showModal();
   packProject(P,rs).then(z=>{const url=location.origin+location.pathname+'#p='+z,copy=async()=>{try{await navigator.clipboard.writeText(url);toast('Project link copied');}catch{toast('Copying is blocked here. Use Share.');}};if(!$('p1'))return;$('p1').disabled=false;$('p1').onclick=copy;$('p2').onclick=async()=>{try{if(navigator.share)await navigator.share({title:P.name,url});else await copy();}catch(x){if(x.name!=='AbortError')await copy();}};});
   $('p3').onclick=async()=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Copied');}}catch(x){if(x.name!=='AbortError')toast('Could not share');}};};
-function open(s){state=s;state.mica=1;state.mv=null;state.key??='k'+Date.now();proj=homes.some(p=>p.id===state.proj)?state.proj:null;$('fresh').textContent=proj?'Rooms':'Home';past=[];$('start').hidden=true;for(const i of['stage','talk','say','fresh','list','sound'])$(i).hidden=false;$('said').textContent='';top=!s.rooms[0].items.length;show();size();view(top,0);if(top)setPen(true);save();}
+function open(s){state=s;state.mica=0;state.mv=null;state.key??='k'+Date.now();proj=homes.some(p=>p.id===state.proj)?state.proj:null;$('fresh').textContent=proj?'Rooms':'Home';past=[];$('start').hidden=true;for(const i of['stage','talk','say','fresh','list','sound'])$(i).hidden=false;$('said').textContent='';top=!s.rooms[0].items.length;show();size();view(top,0);if(top)setPen(true);save();}
 $('make').onsubmit=e=>{e.preventDefault();const s=floor($('size').value,roomName),r=s?.rooms[0];$('bad').hidden=!!r&&r.l>=24&&r.w>=24;if(!r||r.l<24||r.w<24){$('bad').textContent='Type two sizes, like 10 by 8';return;}$('size').blur();if(proj){rename(s,freeName(db,proj,roomName));s.proj=proj;s.made=Date.now();}open(s);};
 $('fresh').onclick=home;
 const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();});
