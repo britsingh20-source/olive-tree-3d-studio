@@ -129,8 +129,25 @@ Checked: `node check-draw.mjs` (221 passed), `node check-site.mjs` (202 passed),
 
 Checked: `node check-draw.mjs` (244 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
 
-## TV panelling: louver and header (30 Dec 2026)
+## TV wall (30 Dec 2026)
 
-After the panel behind the TV has its size, the app asks: louver, header panel, both or none (`tvTop`, stored as `tp` on the panel). Louver: width, then left, right, both sides, middle or full panel. Header: height, across the top of the panel and inside its height. Panels saved earlier are asked too. "Change louver / header" is offered when the panel is tapped. In the quotation the louver and header are separate lines and the plain panel is only the remaining area, so the wall is charged once (assumption, to confirm).
+Bright's design, floor to ceiling (`tv.js`). The first version, louver on the panel itself, was wrong and is removed.
 
-Checked: `node check-draw.mjs` (258 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
+| Part | Size |
+|---|---|
+| Gap above the floor (skirting) | 4" |
+| Base box, as wide as the TV unit | 1' 0" high, 1' 4" deep |
+| Wood panelling | from the box up to the lintel |
+| Ledge at the lintel | 9" out from the wall |
+| PVC louver or header panel | from the lintel to the ceiling, about 3' 0" |
+| Side display boxes, in some | beside the panelling, inside the TV width |
+
+It asks width, lintel height, display boxes, louver or header, and its height. Parts are separate items (`rp`, `on` the base box), are rebuilt when a size changes, and move together. A TV unit made earlier is offered this design once.
+
+Assumptions to confirm: 9" is how far the ledge comes out; it is drawn 2" thick with its top at the lintel; display boxes are 12" deep.
+
+## Mica (30 Dec 2026)
+
+When a unit is finished the app asks its mica (`mica.js`): "Same" as one already used, 15 general colours, or a typed brand and number. Every part of the TV wall is asked separately; both sides of a kitchen slab together. The colour shows in 3D; colour and number go into the list and the quotation. The colours are not a brand's catalogue. The question is on only in the app (`state.mica`), so rule tests run without it.
+
+Checked: `node check-draw.mjs` (264 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.

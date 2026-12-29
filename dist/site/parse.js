@@ -10,6 +10,8 @@ export const TYPES = {
   top:{label:'Top unit',need:'whd',w:96,h:24,d:12,lift:57,sq:1},
   tvunit:{label:'TV unit',need:'whd',w:72,h:18,d:16,sq:1},
   panel:{label:'Wall panel',need:'wh',w:96,h:96,d:1.5,sq:1},
+  ledge:{label:'Ledge',need:'whd',w:72,h:2,d:9,lift:82},
+  display:{label:'Display box',need:'whd',w:15,h:66,d:12,lift:16,sq:1},
   entpanel:{label:'Entrance panelling',need:'wh',w:60,h:96,d:1.5,sq:1},
   crockery:{label:'Crockery unit',need:'whd',w:48,h:84,d:16,sq:1},
   shoe:{label:'Shoe rack',need:'whd',w:36,h:36,d:14,sq:1},
@@ -232,7 +234,8 @@ function room(s,name){
 export function curRoom(s){ return s.rooms[s.cur]||room(s,'Room 1'); }
 export const findItem = (s,id) => curRoomRO(s)?.items.find(i=>i.id===id)||null;
 const curRoomRO = s => s.rooms[s.cur]||null;
-export function itemName(r,it){ const same=r.items.filter(x=>x.type===it.type); return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
+const TVNAME={panel:'TV panelling',ledge:'TV ledge',side:'Side display box'};
+export function itemName(r,it){ if(it.rp) return it.rp==='top'?(it.pk==='hd'?'Header panel':'PVC louver'):TVNAME[it.rp]; if(it.tv) return 'TV base box'; const same=r.items.filter(x=>x.type===it.type); return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
 export function create(s,type){
   const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:type==='entpanel'&&!s.facing?'front':s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};
   if(type==='loft'){ const c=[...r.items].reverse().filter(x=>['wardrobe','tall','crockery','top'].includes(x.type)&&!r.items.some(y=>y.on===x.id)), p=c.find(x=>x.wall===s.wall)||(s.facing?null:c[0]); if(p){ it.on=p.id; it.wall=p.wall; } }
@@ -469,7 +472,7 @@ export function layout(r){
       const L=len; let a=null;
       if(it.x!=null) a=rev?(L!=null?L-it.x-g.w:null):it.x; else if(it.fr!=null) a=rev?it.fr:(L!=null?L-it.fr-g.w:null);
       const B=it.beside!=null?out.get(it.beside):null;
-      if(a==null&&g.P&&g.P.it.wall===wall) a=g.P.a; if(a==null&&B&&B.it.wall===wall) a=B.a+B.w;
+      if(a==null&&g.P&&g.P.it.wall===wall) a=g.P.a+(it.ox==null?0:rev?g.P.w-it.ox-g.w:it.ox); if(a==null&&B&&B.it.wall===wall) a=B.a+B.w;
       if(a==null){ a=start(g); for(const o of out.values()) if(o.it.wall===wall&&!o.off&&o.y<g.y+g.h-.01&&g.y<o.y+o.h-.01&&!TYPES[o.it.type].point) a=Math.max(a,o.a+o.w); if(TYPES[it.type].point) a=Math.min(a,12); }
       g.a=a; out.set(it.id,g); } };
   place('back',()=>0,r.l);
@@ -500,7 +503,7 @@ export function summary(s){
       const a=sqft(g), x=[...dims,...(it.rc?['shutters on the concrete loft']:it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
-      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); const mica=it.mc&&(it.mc.name||it.mc.n)?[it.mc.name,it.mc.n].filter(Boolean).join(', '):''; if(mica) lines.push('   • Mica: '+mica); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }

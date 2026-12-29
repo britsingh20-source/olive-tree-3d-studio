@@ -1,6 +1,6 @@
 // The Move button: slide any unit and see the free length on each side. Room inches; units never go through each other.
-import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s23';
-import {toRect} from './shape.js?v=d15';
+import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s24';
+import {toRect} from './shape.js?v=d16';
 const room=s=>s.rooms[0], len=(r,w)=>['back','front'].includes(w)?r.l:r.w, uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c), AX={x:['x0','x1'],z:['z0','z1']};
 const flat=w=>w==='back'||w==='front', free=(it,g)=>(g.off||0)>.5||it.type==='partition';
 // give every unit its own place first, so moving one never shifts another
@@ -14,6 +14,8 @@ const axes=(it,g)=>free(it,g)?['x','z']:[flat(it.wall)?'x':'z'];
 const blocks=(o,q,ax)=>{ const [p,m]=AX[ax==='x'?'z':'x'],[a,b]=AX[ax]; return o.filter(c=>uni(c[p],c[m],q[p],q[m])>.6).map(c=>[c[a],c[b]]); };
 function settle(p,n,max,B,tol){ const c=[0,max-n,...B.flatMap(([a,b])=>[b,a-n])].filter(v=>v>=-.05&&v<=max-n+.05),ok=v=>!B.some(([a,b])=>uni(v,v+n,a,b)>.1); let v=Math.max(0,Math.min(max-n,p)); const s=c.filter(k=>ok(k)&&Math.abs(k-v)<=tol).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0]; if(s!=null) return s; v=Math.max(0,Math.min(max-n,Math.round(v))); if(ok(v)) return v; return c.filter(ok).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0]??null; }
 function write(s,id,q){ const r=room(s),it=findItem(s,id),ox=it.x,x={back:q.x0,left:r.w-q.z1,right:q.z0,front:r.l-q.x1}[it.wall],off={back:q.z0,left:q.x0,right:r.l-q.x1,front:r.w-q.z1}[it.wall]; it.x=x; if(it.off>.5||it.type==='partition') it.off=off; it.fs=null; it.fit=0; it.fr=null; it.beside=null; if(it.type==='partition'){ it.grp=0; it.after=null; for(const o of r.items) if(o.after===id) o.after=null; } for(const f of follows(r,id)) if(f.x!=null&&f.wall===it.wall) f.x+=x-(ox??x); return s; }
+// a part of the TV wall moves the whole TV unit
+export const carrier=(s,id)=>{const it=findItem(s,id);return it?.rp&&findItem(s,it.on)?it.on:id;};
 // put its first corner near (x0,z0); returns null when there is no room
 export function slide(state,id,x0,z0,tol=3){ const s=freeze(clone(state)),c=scene(s,id); if(!c||canMove(s,id)) return null; const it=findItem(s,id),w=c.q.x1-c.q.x0,d=c.q.z1-c.q.z0,ax=axes(it,c.me),q={...c.q};
   if(ax.length===1){ const a=ax[0],[p,m]=AX[a],n=q[m]-q[p],v=settle(a==='x'?x0:z0,n,a==='x'?c.r.l:c.r.w,blocks(c.obs,q,a),tol); if(v==null) return null; q[p]=v; q[m]=v+n; return write(s,id,q); }

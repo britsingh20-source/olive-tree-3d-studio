@@ -1,12 +1,13 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s23';
+import {dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s24';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
-const COL={loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',beam:'#d5d2c8',box:'#c3b190'};
+const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
+const COL={ledge:'#8a6a4a',display:'#d8c7a8',loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',beam:'#d5d2c8',box:'#c3b190'};
 const cache=new Map();
 function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.get(k);
-  const m=new T.MeshStandardMaterial({roughness:.78,...(key==='wood'?{map:wood}:{color:key}),...(ghost?{transparent:true,opacity:.42,depthWrite:false}:{})});m.userData.keep=true;cache.set(k,m);return m;}
+  const m=new T.MeshStandardMaterial({roughness:.78,...(key==='wood'?{map:wood}:key[0]==='g'?{map:grain,color:key.slice(1)}:{color:key}),...(ghost?{transparent:true,opacity:.42,depthWrite:false}:{})});m.userData.keep=true;cache.set(k,m);return m;}
 const edgeM=new T.LineBasicMaterial({color:'#3b4a42',transparent:true,opacity:.55}),dashM=new T.LineDashedMaterial({color:'#b5802a',dashSize:3,gapSize:2}),selM=new T.LineBasicMaterial({color:'#0f6b4f'}),dimM=new T.LineBasicMaterial({color:'#0f4637',depthTest:false,transparent:true}),dimGhost=new T.LineBasicMaterial({color:'#a86f14',depthTest:false,transparent:true});
 const faint=new T.MeshBasicMaterial({color:'#e9c98a',transparent:true,opacity:.13,depthWrite:false});faint.userData.keep=true;
 const unit=new T.BoxGeometry(1,1,1);
@@ -33,7 +34,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     if(ar){const t=ar(g);if(!t)continue;G.matrixAutoUpdate=false;G.matrix.makeBasis(new T.Vector3(t.u[0],0,t.u[1]),new T.Vector3(0,1,0),new T.Vector3(t.n[0],0,t.n[1])).setPosition(...t.o);}
     else if(wall==='left'){G.rotation.y=Math.PI/2;G.position.set(0,g.y,g.a+w);}else if(wall==='right'){G.rotation.y=-Math.PI/2;G.position.set(L,g.y,g.a);}else if(wall==='front'){G.rotation.y=Math.PI;G.position.set(L-g.a,g.y,W);}else G.position.set(g.a,g.y,0);if(g.off&&!ar)G.translateZ(g.off);
     const box=(bw,bh,bd,x,y,z,key)=>{const m=new T.Mesh(unit,mat(key,ghost));m.scale.set(Math.max(bw,.05),Math.max(bh,.05),Math.max(bd,.05));m.position.set(x+bw/2,y+bh/2,z+bd/2);m.userData.id=it.id;G.add(m);pick.push(m);return m;};
-    const key=it.type==='wardrobe'?'wood':COL[it.type]||'#c3b190',inner='#efe6d4';
+    const key=it.mc?.c||(it.pk==='lv'?'#e4dccb':it.type==='wardrobe'?'wood':COL[it.type]||'#c3b190'),inner='#efe6d4';
     // carcass depth stays exact: front thickness .7 in is taken from inside d
     const front=(x0,y0,fw,fh,z)=>{ // shutters above, drawers below, in the measured face
       const gap=.18,nd=shutterCount(r,g),dr=it.drawers||0,low=dr?Math.min(fh*(nd||it.shelves?.35:1),dr*9):0;
@@ -69,6 +70,10 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
         if(q.p.s!==2)tags.push([(q.p.x!=null?'':PARTS[q.p.t].label+' ')+fmt(fw,u),[x0+fw/2,y0+fh*(q.x===0?.5:.5),z+2],fw]);}
       if(S.left>.13&&!it.parts.some(p=>p.x!=null))tags.push([fmt(S.left,u)+' left?',[w-S.left/2,y0+fh/2,z+2],S.left,true]);};
     if(g.miss.includes('w')){const m=box(w,h,d,0,0,0,'#e9d7ae');m.material=faint;} // no width yet: only an empty outline, not a ready-made unit
+    else if(it.pk==='lv'){box(w,h,.5,0,0,0,'#6d6250');const k=Math.max(3,Math.round(w/2.6)),p=w/k;for(let i=0;i<k;i++)box(p*.62,h,1.1,i*p+p*.19,0,.5,key);}
+    else if(it.pk==='hd'){box(w,h,2.2,0,0,0,key);for(const y of[h*.33,h*.66])box(w,.35,.2,0,y,2.2,'#3a2c20');}
+    else if(it.type==='ledge'){box(w,h,d,0,0,0,key);box(w-2,.4,1.2,1,-.4,d-2.4,'#ffe3a6');}
+    else if(it.type==='display'){carcass(0,0,w,h,d);const k=it.shelves??3;for(let i=1;i<=k;i++)box(w-1.4,.7,d-.6,.7,h*i/(k+1)-.35,.3,key);}
     else if(it.type==='panel'||it.type==='entpanel'){const n=it.doors||Math.max(1,Math.round(w/24));for(let i=0;i<n;i++)box(w/n-.2,h,d,i*w/n+.1,0,0,key);const D=dressing(it,w,h);for(const v of D.lv){box(v.w-.2,v.h-.2,.4,v.x+.1,.1,d,'#5a3b24');const k=Math.max(2,Math.round(v.w/1.8)),p=v.w/k;for(let i=0;i<k;i++)box(p*.55,v.h-.2,1,v.x+i*p+p*.22,.1,d+.4,'#9a6a41');}if(D.hd){box(w,D.hd.h,3,0,h-D.hd.h,d,'#7a5233');box(w-1,.5,1,.5,h-D.hd.h-.5,d+1.6,'#ffe3a6');}}
     else if(it.type==='dresser'){const lo=Math.min(30,h*.4),fd=Math.max(d-.7,d*.5);carcass(0,0,w,lo,fd);const n=it.drawers||3;for(let i=0;i<n;i++){box(w-.36,lo/n-.36,.7,.18,i*lo/n+.18,fd,key);box(5,.35,.4,w/2-2.5,i*lo/n+lo/n*.7,fd+.7,'#3f423f');}box(w,h-lo,1,0,lo,0,key);box(w-5,h-lo-6,.4,2.5,lo+3,1,'#bcd3d6');box(1,h-lo,d*.4,0,lo,0,key);box(1,h-lo,d*.4,w-1,lo,0,key);}
     else if(it.type==='mirror'){box(w,h,d*.6,0,0,0,'#8a6f4a');box(w-2,h-2,d*.4,1,1,d*.6,'#bcd3d6');}
