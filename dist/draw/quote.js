@@ -1,6 +1,6 @@
 // Drawn units -> quotation lines. This page is public: no rate or billing factor is written here. They come from a private link and stay on the phone.
-import {layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s22';
-export const CATS={kbox:'Kitchen boxes',kshut:'Kitchen shutters only',kloft:'Kitchen loft shutters',masala:'Masala boxes',ktall:'Kitchen tall unit',crockery:'Crockery unit',wardrobe:'Wardrobe / dressing',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',other:'Other unit'};
+import {dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s23';
+export const CATS={kbox:'Kitchen boxes',kshut:'Kitchen shutters only',kloft:'Kitchen loft shutters',masala:'Masala boxes',ktall:'Kitchen tall unit',crockery:'Crockery unit',wardrobe:'Wardrobe / dressing',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',louver:'Louver panelling',header:'Header panel (TV)',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',other:'Other unit'};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100, kitchen=r=>/kitchen|pantry|utility/i.test(r.name);
 const SKIP=new Set(['fridge','window','door','pillar','beam','switch','ac','partition']);
 export function linesOf(s){ const r=s.rooms[0],out=[],skip=[],K=kitchen(r),u=s.unit||'ft';
@@ -11,6 +11,8 @@ export function linesOf(s){ const r=s.rooms[0],out=[],skip=[],K=kitchen(r),u=s.u
     if(it.type==='top'){ const mas=sum(q=>q.p.t==='masala'),out0=sum(q=>q.p.t==='chimney'); add(g,'box',n,'kbox',W==null?null:W-mas-out0,H,'plywood box + HDHMR shutter'); if(mas>0) add(g,'mas','Masala boxes','masala',mas,H); continue; }
     if(it.type==='loft'){ add(g,'loft',n,K?'kloft':'loft',W,H,it.rc||it.cover?'concrete loft, only shutters':'full loft box'); continue; }
     const cat={tall:K?'ktall':'wardrobe',crockery:'crockery',wardrobe:'wardrobe',dresser:'wardrobe',worn:'wardrobe',study:'study',seat:'seat',tvunit:'tvbox',panel:r.items.some(x=>x.type==='tvunit'&&(x.id===it.on||x.wall===it.wall))?'tvpanel':'wall',entpanel:'entrance',shoe:'shoe',pooja:'pooja',shelf:'shelf',bed:'bed',mirror:'mirror'}[it.type]||'other';
+    if(cat==='tvpanel'&&it.tp&&W!=null&&H!=null){ const D=dressing(it,W,H),lv=D.lv.reduce((a,v)=>a+v.w,0),lh=D.lv[0]?.h||0,hh=D.hd?.h||0; // each part of the wall is charged once
+      if(W-lv>.1||!lv) add(g,'u',n,cat,W-lv,H-hh); if(lv) add(g,'lv','Louver on the TV panel','louver',lv,lh); if(hh) add(g,'hd','Header panel on the TV panel','header',W,hh); continue; }
     add(g,'u',n,cat,W,H); }
   const T=r.items.flatMap(i=>i.parts||[]),has=t=>T.filter(p=>p.t===t).length,fit=[]; if(has('tandem')) fit.push('cutlery and thali tandem'); if(has('basket')) fit.push('wicker basket'); if(has('oil')) fit.push('oil pull-out'); if(has('scorner')) fit.push('S corner');
   return {room:r.name,lines:out,skip,fit}; }

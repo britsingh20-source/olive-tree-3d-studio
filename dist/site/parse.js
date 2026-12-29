@@ -487,6 +487,8 @@ export function layout(r){
     if(r.h!=null&&g.y+g.h>r.h+.13&&g.it.h!=null) warn.push({id:g.it.id,over:g.y+g.h-r.h,what:n+' is above the ceiling by '}); }
   return {L,W,H,items:[...out.values()],warn};
 }
+// Louver strips and header on a TV panel, in panel inches from the left and from the bottom
+export function dressing(it,w,h){ const t=it.tp,hd=t?.hd?.h?{x:0,w,h:Math.min(t.hd.h,h)}:null,lh=h-(hd?.h||0),v=t?.lv?.w?Math.min(t.lv.w,w):0,at=t?.lv?.at; return {hd,lv:v&&at?({l:[0],r:[w-v],m:[(w-v)/2],b:[0,w-v],f:[0]}[at]||[]).map(x=>({x,w:v,h:lh})):[]}; }
 export const sqft = g => TYPES[g.it.type].sq&&!g.miss.includes('h')&&!g.miss.includes('w') ? g.w*g.h/144 : null;
 
 export function summary(s){
@@ -498,7 +500,7 @@ export function summary(s){
       const a=sqft(g), x=[...dims,...(it.rc?['shutters on the concrete loft']:it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
-      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }

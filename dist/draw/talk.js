@@ -1,9 +1,9 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s22';
-import {question,choose,answer} from '../site/advise.js?v=s22';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d14';
-import {moveAsk,moveReply} from './move.js?v=d14';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d14';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s23';
+import {question,choose,answer} from '../site/advise.js?v=s23';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d15';
+import {moveAsk,moveReply} from './move.js?v=d15';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d15';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -43,7 +43,7 @@ const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIN
 const setKind=(s,id,ty,thin)=>{const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
 const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;return {...done(c,'Partition wall'),pen:true};});
-export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&wallGap(s)||q; // a partition wall can be added at any question
+export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&tvTop(s))||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; const it=findItem(s,s.target); if(s.want) return where(s,r);
@@ -91,8 +91,17 @@ function more(r,it,G){
     for(const [t,l,re] of [['tall','Tall unit',/tall|pantry/],['crockery','Crockery unit',/crockery/],['fridge','Fridge space',/fridge|refrig/]]) if(!r.items.some(x=>x.type===t)) K.push(act(l,'',re,st=>{const c=clone(st);c.want=t;return done(c,l);})); }
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
+  if(isTV(r,it)&&it.tp) K.unshift(act('Change louver / header','',/louv|header/,st=>{const c=clone(st);findItem(c,it.id).tp=null;return done(c);}));
   return [...K,partOpt(),...opts]; }
 const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
+// ---------- after the TV panelling: louver, header panel, or both ----------
+const isTV=(r,x)=>x.type==='panel'&&r.items.some(t=>t.type==='tvunit'&&(t.id===x.on||t.wall===x.wall));
+function tvTop(s){ const r=room(s),f=v=>fmt(v,s.unit),g=layout(r).items.find(g=>isTV(r,g.it)&&!g.miss.length&&(!g.it.tp||g.it.tp.lv===1||g.it.tp.lv?.w&&!g.it.tp.lv.at||g.it.tp.hd===1)); if(!g) return null; const it=g.it,t=it.tp,back=s.target,base={on:it.id,mark:{id:it.id},pop:true};
+  const put=(st,tp,msg)=>{const c=clone(st),x=findItem(c,it.id);x.tp={...x.tp,...tp};c.target=back;return done(c,msg);};
+  if(!t) return {...base,id:it.id+'tvtop',kind:'choice',text:'On this TV panelling: louver or header panel?',say:'On this panelling, louver or header panel?',opts:[act('Louver','vertical strips',/^(?!.*(both|header|heather))(?=.*(louv|lower|lowering|luver|lover))/,st=>put(st,{lv:1,hd:0},'Louver panel')),act('Header panel','across the top',/^(?!.*(both|louv|lower|luver|lover))(?=.*(header|heather|head|top))/,st=>put(st,{lv:0,hd:1},'Header panel')),act('Both','louver and header',/both|louv.*head|lower.*head|head.*(louv|lower)/,st=>put(st,{lv:1,hd:1},'Louver and header panel')),act('None','plain panel',/^no\b|none|plain|not need|skip/,st=>put(st,{lv:0,hd:0},'Plain panelling'))]};
+  if(t.lv===1){ const set=(st,v)=>v>g.w+.6?no(st,'This panel is only '+f(g.w)+' wide.'):put(st,{lv:v>=g.w-.6?{w:g.w,at:'f'}:{w:v}},'Louver: width '+f(Math.min(v,g.w))); return {...base,id:it.id+'tvlw',kind:'num',text:'Louver: how wide? The panel is '+f(g.w)+'.',say:'Louver, how wide?',set,opts:[...[12,18,24,36].filter(v=>v<g.w-.6).map(v=>act(f(v),'',/^$/,st=>set(st,v))),act('Full panel',f(g.w),/full|whole|entire|all/,st=>set(st,g.w))]}; }
+  if(t.lv?.w&&!t.lv.at){ const v=t.lv.w,at=(l,k,re)=>act(l,k==='b'?f(v)+' each':'',re,st=>put(st,{lv:{w:v,at:k}},'Louver: '+l.toLowerCase())); return {...base,id:it.id+'tvla',kind:'choice',text:'Where does the '+f(v)+' louver come? Facing the TV.',say:'Where does the louver come?',opts:[at('Left side','l',/left/),at('Right side','r',/right/),...(2*v<=g.w+.1?[at('Both sides','b',/both|two/)]:[]),at('Middle','m',/middle|cent(er|re)/)]}; }
+  const set=(st,v)=>v>g.h-6?no(st,'The panel is only '+f(g.h)+' high. Say a smaller size.'):put(st,{hd:{h:v}},'Header panel: height '+f(v)); return {...base,id:it.id+'tvh',kind:'num',text:'Header panel: height?',say:'Header panel, what height?',set,opts:[9,12,18,24].filter(v=>v<=g.h-6).map(v=>act(f(v),'',/^$/,st=>set(st,v)))}; }
 // ---------- partition wall: length as drawn or said, then thickness and height ----------
 function partAsk(s,r,G){ const f=v=>fmt(v,s.unit),mk=(x,k,text,opts,all,inch)=>{ const set=(st,v)=>{ if(k==='d'&&v>18) return no(st,'That is too thick for a wall. Say 4.5 inch or 9 inch.'); const c=clone(st); for(const y of all?group(room(c),findItem(c,x.id)):[findItem(c,x.id)]){ y[k]=v; if(y.drawn) y.drawn[k]=0; } c.target=x.id; const m=group(room(c),findItem(c,x.id)).find(y=>y.ret!=null); if(k==='h'&&m&&findItem(c,m.ret)){ c.target=m.ret; m.ret=null; } return done(c,'Partition wall: '+{w:'length',d:'thickness',h:'height'}[k]+' '+f(v)); };
     return {id:x.id+'part'+k,kind:'num',inch,on:x.id,mark:{id:x.id},pop:true,text,say:text.split('? ')[0]+'?',set,opts:opts.map(([l,v,d,re])=>act(l,d||'',re||/^$/,st=>set(st,v)))}; };

@@ -128,3 +128,9 @@ Checked: `node check-draw.mjs` (221 passed), `node check-site.mjs` (202 passed),
 **Move** in the toolbar: tap a unit and slide it, in the plan or in 3D (`move.js`). The free length on each side is drawn beside it. The orange one is the active side: typing or saying "2 feet" sets it exactly; **Other side**, **Touch here** and **Middle** are one tap. Units lock to neighbours and corners and never go through each other. A wall unit can be taken to another wall; a partition or island moves both ways. A top unit, basin, stove or loft goes with the unit that carries it. A slab joined at a corner does not move. The question he was on is kept.
 
 Checked: `node check-draw.mjs` (244 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
+
+## TV panelling: louver and header (30 Dec 2026)
+
+After the panel behind the TV has its size, the app asks: louver, header panel, both or none (`tvTop`, stored as `tp` on the panel). Louver: width, then left, right, both sides, middle or full panel. Header: height, across the top of the panel and inside its height. Panels saved earlier are asked too. "Change louver / header" is offered when the panel is tapped. In the quotation the louver and header are separate lines and the plain panel is only the remaining area, so the wall is charged once (assumption, to confirm).
+
+Checked: `node check-draw.mjs` (258 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.

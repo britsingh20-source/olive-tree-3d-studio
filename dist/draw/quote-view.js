@@ -1,8 +1,9 @@
 // The quotation screen of a project.
-import {CATS,quote,rupee,safeRates,sizeText} from './quote.js?v=d14';
+import {CATS,quote,rupee,safeRates,sizeText} from './quote.js?v=d15';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),KEY='olive-draw-rates-v1';
 let P=null,rs=[],save=()=>{},rates=null;try{rates=safeRates(JSON.parse(localStorage.getItem(KEY)||'null'));}catch{}
-export function takeRates(text){ const o=safeRates(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))); if(!o) throw 0; rates=o;localStorage.setItem(KEY,JSON.stringify(o)); }
+export function takeRates(text){ const o=safeRates(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))); if(!o) throw 0; o.cats={...rates?.cats,...o.cats}; o.transport??=rates?.transport??null; rates=o; // a later link only adds or changes what it carries
+ localStorage.setItem(KEY,JSON.stringify(o)); }
 export function openQuote(home,rooms,onSave){ P=home;rs=rooms;P.quote??={};save=onSave;draw();$('quote').scrollTop=0; }
 const area=v=>v==null?'–':v.toLocaleString('en-IN',{maximumFractionDigits:2})+' sq.ft';
 function draw(){ const q=quote(rs,rates,P.quote),notes=[q.noSize?q.noSize+' item'+(q.noSize>1?'s need':' needs')+' a size':'',q.noRate&&rates?q.noRate+' item'+(q.noRate>1?'s need':' needs')+' a rate':'',q.check?q.check+' sq.ft to check':''].filter(Boolean);
