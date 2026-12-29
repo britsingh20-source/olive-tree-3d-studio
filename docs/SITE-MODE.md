@@ -41,6 +41,10 @@ Bright put automatic measuring on hold. He points at a wall, says the unit and s
 - The room scan is a picture strip painted while panning, saved as a JPG per room. It carries no sizes and does not detect furniture or windows.
 - The same type with a full new size, once the earlier one is complete, is taken as one more unit; "change wardrobe ..." corrects.
 
+## Opening the page (2026-12-29)
+
+Bright reported "when I'm clicking, there is default, there is one model". There is no default model; the likely causes were his earlier test reopening from the phone, or an unmeasured unit drawn at a placeholder size with doors. Now the page asks "Start a new site" or "Continue", and a unit without a width is only an empty dashed outline. Not confirmed by him yet.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
