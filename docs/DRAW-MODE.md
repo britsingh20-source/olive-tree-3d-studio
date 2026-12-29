@@ -10,8 +10,18 @@ Bright dropped the camera approach on 2026-12-29 ("this camera option is not wor
 - Units, sections, door and shutter rules, 3D and the list come from `dist/site/` (parse.js, advise.js, model.js). Import them with one and the same `?v=` everywhere, or two copies load.
 - Saved on the phone (last 30 floors). The 3D link carries the data after `#s=`.
 
+## Kitchen basics (2026-12-29)
+
+Bright: ask "What is this for?" as soon as the line is drawn, understand the kitchen basics first - base unit, L, T or single slab, wash basin placed on it. Work on kitchen basics before the rest.
+
+- On finger lift the shape is named (straight, L, U, T, island) and "What is this for?" stands beside it and is spoken (Voice on/off).
+- A line that touches an existing slab asks "Is this part of the same slab?"; Yes copies depth and height and closes the joint.
+- Slab order: lengths, height, depth, wash basin (tap the place, or say "5 feet from left"), stove, then "kitchen basics are ready": units below, top units, draw another. Sections are asked only after "Units below the slab".
+- Basin (24 x 18 in) and stove (28 x 20 in) sizes in `FIX`, and the 2 ft spacing note, are Claude's defaults, not confirmed. Stored as `fix:[{t,at}]`, centre from the slab part's left end. They are not yet tied to the sections below.
+
 ## Verified 2026-12-29
 
 - `node check-draw.mjs` (strokes, his flow, L slab, corner) and `node check-site.mjs`.
 - Headless Chromium, SwiftShader, 393x720 touch: 10 by 8 kitchen, slab drawn as a box, sizes, cutlery/basket/oil/shutters, top units, a tall unit as a line, L slab, list, 3D link opened elsewhere, earlier floors. Screenshots inspected.
+- Kitchen basics, same setup: L slab, basin and stove by tapping, straight slab joined into a T by a second line, spoken questions (stand-in voice). Screenshots inspected.
 - Not tested: a real phone, a real finger, a real microphone.

@@ -29,6 +29,13 @@ function tidy(rs,line){ // no overlaps: a later part starts where the earlier on
 // Rectangle -> which wall it stands on, distance from the left as you face that wall, width and depth.
 export function toWall(r,L,W){
   const w=r.x1-r.x0,h=r.z1-r.z0,t=1,on=[r.z0<t&&['back',w,h],r.x0<t&&['left',h,w],r.x1>L-t&&['right',h,w],r.z1>W-t&&['front',w,h]].filter(Boolean).sort((a,b)=>b[1]-b[2]-(a[1]-a[2]));
-  const k=on[0]?.[0]; if(k==='back') return {wall:k,x:r.x0,w,d:h,off:0}; if(k==='left') return {wall:k,x:W-r.z1,w:h,d:w,off:0}; if(k==='right') return {wall:k,x:r.z0,w:h,d:w,off:0}; if(k==='front') return {wall:k,x:L-r.x1,w,d:h,off:0};
+  const k=r.line&&on[0]&&on[0][1]<on[0][2]?null:on[0]?.[0]; // a line that only ends at a wall keeps its own length
+   if(k==='back') return {wall:k,x:r.x0,w,d:h,off:0}; if(k==='left') return {wall:k,x:W-r.z1,w:h,d:w,off:0}; if(k==='right') return {wall:k,x:r.z0,w:h,d:w,off:0}; if(k==='front') return {wall:k,x:L-r.x1,w,d:h,off:0};
   return w>=h?{wall:'back',x:r.x0,w,d:h,off:r.z0}:{wall:'left',x:W-r.z1,w:h,d:w,off:r.x0}; }
 export function toRect(it,L,W,d){ const o=it.off||0,D=it.d??d; return it.wall==='back'?{x0:it.x,x1:it.x+it.w,z0:o,z1:o+D}:it.wall==='left'?{x0:o,x1:o+D,z0:W-it.x-it.w,z1:W-it.x}:it.wall==='right'?{x0:L-o-D,x1:L-o,z0:it.x,z1:it.x+it.w}:{x0:L-it.x-it.w,x1:L-it.x,z0:W-o-D,z1:W-o}; }
+// What the drawn parts look like together.
+export function shapeName(rs,L,W){ if(rs.length<2) return rs.length&&toWall(rs[0],L,W).off>6?'island':'straight'; if(rs.length>3) return 'joined'; const w=rs.map(r=>toWall(r,L,W)),free=w.some(x=>x.off>6),tee=rs.some((a,i)=>rs.some((b,j)=>i!==j&&(Math.abs(b.z0-a.z1)<2||Math.abs(b.z1-a.z0)<2)&&b.x0>a.x0+6&&b.x1<a.x1-6||i!==j&&(Math.abs(b.x0-a.x1)<2||Math.abs(b.x1-a.x0)<2)&&b.z0>a.z0+6&&b.z1<a.z1-6)); if(tee) return 'T'; return rs.length===3?'U':'L'; }
+// Does a new part touch one that is already there? Then it belongs to that slab.
+export const touches=(a,b,g=9)=>a.x0<=b.x1+g&&b.x0<=a.x1+g&&a.z0<=b.z1+g&&b.z0<=a.z1+g;
+// Move the near edge of a new part so that it sits flush against the slab it joins.
+export function flush(n,b){ const r={...n},o=[['x0',b.x1,Math.abs(n.x0-b.x1)],['x1',b.x0,Math.abs(n.x1-b.x0)],['z0',b.z1,Math.abs(n.z0-b.z1)],['z1',b.z0,Math.abs(n.z1-b.z0)]].sort((p,q)=>p[2]-q[2])[0]; if(o[2]<=26) r[o[0]]=o[1]; return r.x1-r.x0>=6&&r.z1-r.z0>=6?r:n; }

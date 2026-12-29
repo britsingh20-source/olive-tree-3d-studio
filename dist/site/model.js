@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {TYPES,PARTS,fmt,sections,shutterCount} from './parse.js?v=s2';
+import {TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s2';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const COL={loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',beam:'#d5d2c8',box:'#c3b190'};
@@ -72,7 +72,10 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={
     else if(it.type==='study'){const t=1;box(w,t,d,0,h-t,0,key);box(t,h-t,d-1,0,0,0,key);if(it.drawers){const q=Math.min(16,w*.4);carcass(w-q,0,q,h-t,d-1);for(let i=0;i<it.drawers;i++)box(q-.4,(h-t)/it.drawers-.4,.7,w-q+.2,i*(h-t)/it.drawers+.2,d-1,key);}else box(t,h-t,d-1,w-t,0,0,key);}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
     else if(it.type==='pillar'||it.type==='beam')box(w,h,d,0,0,0,key);
-    else if(it.type==='base'){const c=it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=Math.max(d-1.7,d*.5);box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);}
+    else if(it.type==='base'){const c=it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=Math.max(d-1.7,d*.5);box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);
+      for(const x of it.fix||[]){const F=FIX[x.t],fw=Math.min(F.w,w-2),fd=Math.min(F.d,d-4),x0=x.at-fw/2,z0=(d-fd)/2+.8;
+        if(x.t==='sink'){box(fw,.25,fd,x0,h+.05,z0,'#dfe3e4');box(fw-3,.12,fd-4,x0+1.5,h+.3,z0+2.4,'#7f898d');box(2,.14,2,x.at-1,h+.42,z0+fd/2,'#3c4245');box(1,9,1,x.at-.5,h,z0-.6,'#c4cacc');box(1,1,6,x.at-.5,h+8.5,z0-.6,'#c4cacc');}
+        else{box(fw,.4,fd,x0,h+.05,z0,'#15181a');for(const k of[.27,.73]){box(8,.5,8,x0+fw*k-4,h+.4,z0+fd/2-5,'#6e7477');box(3,.7,3,x0+fw*k-1.5,h+.5,z0+fd/2-2.5,'#b98a3a');box(1.6,.8,1.6,x0+fw*k-.8,h+.4,z0+fd-2.4,'#cfd3d4');}}}}
     else{const fd=Math.max(d-.7,d*.5);if(!it.cover)carcass(0,0,w,h,fd);if(it.parts?.length)fronts(0,h,fd);else front(0,0,w,h,fd);if(it.type==='seat')box(w-1,2,d-1,.5,h,.5,'#d9d3c4');}
     // outline of the exact measured envelope
     const e=.06,c=[[-e,-e,0],[w+e,-e,0],[w+e,h+e,0],[-e,h+e,0],[-e,-e,d+e],[w+e,-e,d+e],[w+e,h+e,d+e],[-e,h+e,d+e]],P=[];for(const[a,b]of[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])P.push(c[a],c[b]);

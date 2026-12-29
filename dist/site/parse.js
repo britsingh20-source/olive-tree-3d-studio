@@ -415,6 +415,8 @@ export function apply(state,text,opt={}){
 
 // Width of a unit when every section in it was measured but the total was not said.
 export function partSum(it){ return it.parts?.length&&it.parts.every(p=>p.w!=null)?it.parts.reduce((a,p)=>a+p.w,0):null; }
+// Things standing on a slab: centre measured from its left end as you face the wall.
+export const FIX={sink:{label:'Wash basin',w:24,d:18},hob:{label:'Stove',w:28,d:20}};
 export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;n<60;n++){ const c=Math.abs(w/n-DOOR)+(n%2?2:0); if(c<b-1e-9){b=c;best=n;} } return best; }
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
@@ -491,7 +493,7 @@ export function summary(s){
       const a=sqft(g), x=[...dims,...(it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
-      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }
