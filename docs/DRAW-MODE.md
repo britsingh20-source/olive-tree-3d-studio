@@ -79,3 +79,14 @@ Checked: `node check-draw.mjs` (129 passed), `node check-site.mjs` (202 passed),
 Bright's picture showed the slab, basin shutters and top unit stopping short of the left wall. When a slab end is less than 2 ft from the wall and nothing stands there, the app highlights the piece and asks to cover it. "Yes" extends the slab, the shutters below and the top unit above; the basin, stove and other units stay where they are. This also works on kitchens saved earlier. "Leave it open" is remembered (`k.gapl`, `k.gapr`); saying "extend the shutter to the wall" later still works.
 
 Checked: `node check-draw.mjs` (146 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run that reopened a saved kitchen. Not tested on a real iPhone.
+
+## Projects (29 Dec 2026)
+
+- One project is one home. It holds separate rooms (kitchen, dining, hall, bedrooms), each marked Working or Finished. Rooms made earlier can be brought in. Saved in `olive-draw-projects-v1`; each room keeps `proj`, `made`, `ok`.
+- Project rooms are never dropped by the 30-drawing limit, which now applies only to rooms without a project.
+- **Share this project** gives one link (`#p=`, compressed) that carries every room. This is how the measurements reach Claude, because they are saved only on the phone. Opening it on another phone makes a copy.
+- **Purpose (Bright):** finish each area, place the areas together as the house, then ask Claude for a 3D walkthrough video. The live 3D is a working model for him. Customers get the finished video, not the interactive model.
+
+Next: placing the finished rooms on one house plan with doors between them, then the walkthrough video with finished materials and lighting. Neither is built yet.
+
+Checked: `node check-draw.mjs` (151 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of the project screens, including the project link. Not tested on a real iPhone.

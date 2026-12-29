@@ -1,8 +1,8 @@
 // Source test for /draw/: stroke -> shape -> questions -> sizes. Not a visual or microphone test.
-import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d9';
-import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d9';
-import {free} from './dist/draw/stretch.js?v=d9';
-import {layout,summary,findItem} from './dist/site/parse.js?v=s17';
+import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d10';
+import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d10';
+import {free} from './dist/draw/stretch.js?v=d10';
+import {layout,summary,findItem} from './dist/site/parse.js?v=s18';
 let n=0,bad=0;const eq=(a,b,m)=>{n++;if(JSON.stringify(a)!==JSON.stringify(b)){bad++;console.log('FAIL',m||new Error().stack.split('\n')[2].trim(),JSON.stringify(a),'expected',JSON.stringify(b));}};
 const wob=(v,i)=>v+Math.sin(i*2.1)*2.2, line=(...c)=>{const o=[];for(let k=1;k<c.length;k++)for(let i=0;i<20;i++){const t=i/20;o.push([wob(c[k-1][0]+(c[k][0]-c[k-1][0])*t,i),wob(c[k-1][1]+(c[k][1]-c[k-1][1])*t,i+3)]);}o.push(c.at(-1));return o;}, r4=r=>[r.x0,r.z0,r.x1,r.z1];
 for(const t of ['10 by 8','10x8','10 feet by 8 feet','10*8','ten by eight']){const s=floor(t,'Kitchen');eq([s?.rooms[0].name,s?.rooms[0].l,s?.rooms[0].w],['Kitchen',120,96],t);} eq(floor('16 by 16 kitchen height 10 feet','Kitchen').rooms[0].h,120); eq(floor('hello','Kitchen'),null);
@@ -77,4 +77,8 @@ let [o]=say(g,'leave it open'); o=tapPlace(o,{fix:'sink'},30,10).state; [o]=say(
 const tg=o.target; [y]=say(o,'yes'); const n0=y.rooms[0].items[0],t0=y.rooms[0].items.find(i=>i.above===1); eq(y.target,tg); eq([n0.x,n0.w,n0.fix[0].at],[0,120,sk+9],'the basin itself does not move'); eq(n0.parts.filter(p=>!p.s&&p.t!=='shutters').map(p=>[p.t,p.x,p.w]),tail.map(([t,x,w])=>[t,x+9,w]),'other units stay where they were'); eq([n0.parts[0].t,n0.parts[0].x],['shutters',0]);
 for(const x of y.rooms[0].items){ let at=0,ok=true; for(const p of x.parts){ if(Math.abs(p.x-at)>.7) ok=false; at=p.x+p.w; } eq(ok&&Math.abs(at-x.w)<.7,true,'no open piece in '+x.type+x.id); } eq([t0.x,t0.parts[0].x],[0,0],'top unit too'); eq(layout(y.rooms[0]).warn,[]); eq(ask(y).id.startsWith('next'),true);
 [o]=say(o,'leave it open'); [y]=say(o,'extend the shutter to the wall'); eq(y.rooms[0].items[0].x,0,'said later'); }
+// projects
+{ const P=await import('./dist/draw/project.js?v=d10'); const mkr=(n,p,k)=>Object.assign(floor('10 by 8',n),{proj:p,key:k,made:+k}); let D=[mkr('Bedroom','a','1'),mkr('Kitchen','a','2'),mkr('Bedroom','b','3')];
+eq([P.freeName(D,'a','Bedroom'),P.freeName(D,'b','Kitchen'),P.freeName(D,'a','Kitchen',D[1])],['Bedroom 2','Kitchen','Kitchen']); D[0].ok=1; eq(P.progress(P.roomsIn(D,'a')),{all:2,done:1});
+const many=[...Array(50)].map((_,i)=>({key:'x'+i})); eq(P.keep([...many,...D]).length,33,'project rooms are kept'); const z=await P.packProject({name:'Sample Home'},P.roomsIn(D,'a')),u=await P.unpackProject(z,x=>({name:x.name,rooms:x.rooms})); eq([u.name,u.rooms.map(r=>[r.name,r.ok,r.rooms[0].l])],['Sample Home',[['Bedroom',1,120],['Kitchen',0,120]]]); eq(/^\*Sample Home\*\n\n\*Bedroom\*/.test(P.projectText({name:'Sample Home'},P.roomsIn(D,'a'))),true); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' draw checks passed');
