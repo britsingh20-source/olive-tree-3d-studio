@@ -234,7 +234,7 @@ function room(s,name){
 export function curRoom(s){ return s.rooms[s.cur]||room(s,'Room 1'); }
 export const findItem = (s,id) => curRoomRO(s)?.items.find(i=>i.id===id)||null;
 const curRoomRO = s => s.rooms[s.cur]||null;
-const TVNAME={panel:'TV panelling',ledge:'TV ledge',side:'Side display box'};
+const TVNAME={panel:'TV panelling',band:'TV panelling above the ledge',ledge:'TV ledge',side:'Side display box'};
 export function itemName(r,it){ if(it.rp) return it.rp==='top'?(it.pk==='hd'?'Header panel':'PVC louver'):TVNAME[it.rp]; if(it.tv) return 'TV base box'; const same=r.items.filter(x=>x.type===it.type); return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
 export function create(s,type){
   const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:type==='entpanel'&&!s.facing?'front':s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};
