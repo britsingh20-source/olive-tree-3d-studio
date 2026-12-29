@@ -60,3 +60,16 @@ Measurements and rules Bright gave for units below the slab:
 Limit: the S corner door is offered only on the slab that runs into the corner, and only when the 20" beside the corner is free of basin shutters.
 
 Checked: `node check-draw.mjs` (102 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.
+
+## Side heights, masala boxes, loft, tall, crockery and fridge (29 Dec 2026)
+
+- **Slab height:** asked for every side of an L, T or U, like the depth. "Same as before" and "All sides" are one tap. An island or a joined piece is asked separately. After a dishwasher is placed, the slab height of that side is asked again.
+- **Top units:** masala boxes added (section `masala`, asks its width). No top units are made above an island.
+- **Loft:** the concrete slab already exists, so only shutters go on it (`rc:1`, `cover:true`). Per wall: is there a loft slab, and what length. Then, once for all: slab depth, height from the floor to the top of the slab, shutter height up to the ceiling. The second loft starts where the first one ends in the corner. Walls still waiting are in `room.loftq`.
+- **Tall unit, crockery, fridge space:** tap the place on the floor, tap a wall button, or draw it. The app shows how much is free, then asks width, height and depth. The unit stands against the end that was tapped (`fs`).
+- **Order offered:** units below, top units, loft, tall unit, crockery, fridge.
+- **3D sizes:** only the unit being worked on shows its sizes; tap another unit to see its sizes.
+
+Not decided with Bright yet: inside fittings of the tall and crockery units (now plain shutters), and usual masala box width.
+
+Checked: `node check-draw.mjs` (129 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.

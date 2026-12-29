@@ -35,7 +35,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -79,6 +79,7 @@ add('part','drawers','drawer unit|drawers unit|drawer section');
 add('part','sink','sink|sink unit|under sink|sync|wash basin');
 add('part','hob','hob|hob unit|stove|gas stove|gas|burner');
 add('part','cylinder','cylinder|gas cylinder|cylinder unit');
+add('part','masala','masala box|masala boxes|masala rack|masala unit|masala|spice box|spice boxes|spice rack');
 add('part','tandem','tandem|tandems|tandem box|tandem boxes|tandem unit|tandem drawer|tandem drawers|tandem basket');
 add('part','scorner','s corner|s corner unit|s carousel|s shape corner|s shaped corner|ess corner|yes corner|es corner|scorner');
 add('part','corner','corner unit|corner|magic corner|carousel');
@@ -460,7 +461,7 @@ export function layout(r){
     const M=it.same!=null?r.items.find(x=>x.id===it.same):null;
     g.off=it.off||0; // standing away from its wall, such as an island
     g.w=it.w??partSum(it)??(P&&stack?P.w:T.w); g.d=it.d??M?.d??(P&&stack?P.d:T.d); g.h=it.h??M?.h??(T.full&&r.h?r.h:T.h);
-    g.y=it.lift??(stack?P.y+P.h:(T.lift??0)); if(it.type==='beam'&&it.lift==null&&r.h) g.y=r.h-g.h; g.P=P||null; return g; };
+    g.y=it.lift??(it.rc?84:stack?P.y+P.h:(T.lift??0)); if(it.type==='beam'&&it.lift==null&&r.h) g.y=r.h-g.h; g.P=P||null; return g; };
   const place=(wall,start,len)=>{ // along-wall coordinate; back/right/front measured from the viewer's left, left wall from the back corner
     for(const it of r.items.filter(i=>i.wall===wall)){ const g=size(it); const rev=wall==='left';
       const L=len; let a=null;
@@ -492,7 +493,7 @@ export function summary(s){
     if(r.l!=null||r.w!=null||r.h!=null) lines.push('Room: '+[['l','back wall '],['w','side wall '],['h','ceiling ']].filter(([k])=>r[k]!=null).map(([k,n])=>n+f(r[k])+(r.ph?.includes(k)?' (from photo, check with tape)':'')).join(', '));
     layout(r).items.sort((a,b)=>r.items.indexOf(a.it)-r.items.indexOf(b.it)).forEach((g,i)=>{ const it=g.it, T=TYPES[it.type];
       const dims=['w','h','d'].filter(k=>it[k]!=null||(T.need.includes(k)&&!g.miss.includes(k)&&!(it.cover&&k==='d'))).map(k=>k.toUpperCase()+' '+f(g[k])+(it.ph?.includes(k)?' (from photo, check with tape)':''));
-      const a=sqft(g), x=[...dims,...(it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
+      const a=sqft(g), x=[...dims,...(it.rc?['shutters on the concrete loft']:it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
       lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });

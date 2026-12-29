@@ -1,6 +1,6 @@
 // The conversation: looks at what is known, asks one thing at a time and offers choices that fit the measured width.
 // Bright's rule (2026-12-29): 2 doors = 3 ft, 4 doors = 6 ft, so DOOR = 18 in; offer something useful for the balance.
-import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s15';
+import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s16';
 const words=v=>{const q=Math.round(v*2)/2,f=Math.floor(q/12),i=q-f*12;return [f&&f+(f>1?' feet':' foot'),i&&(i%1?(Math.floor(i)||'')+' and a half':i)+(i>1?' inches':' inch')].filter(Boolean).join(' ')||'0';};
 const DIMW={w:'width',h:'height',d:'depth'};
 const REST=[['dresser',18,48,/dress|mirror/],['worn',15,36,/cloth|worn|waste|laundry|used|use box/],['shelf',9,36,/shel|display|rack|open/],['study',30,72,/study|table|desk/]];
@@ -44,7 +44,7 @@ export function question(s){
         return itemName(R,m)+' on the '+(left?'left':'right')+' of the wardrobe';})))}; }
     if(m.length){ const k=m[0],on=r.items.find(x=>x.id===it.on),top=on&&on.h!=null&&r.h!=null?r.h-(on.lift||0)-on.h:null;
       const V={wardrobe:{h:[[84,'usual'],[78,''],[96,''],...(r.h!=null?[[r.h,'up to the ceiling']]:[])],d:[[24,'usual'],[22,''],[21,'']]},loft:{h:[...(top>0?[[top,'up to the ceiling']]:[]),[24,''],[30,''],[36,'']],d:[...(on?.d!=null?[[on.d,'same as below']]:[]),[24,'']]},
-        base:{h:[[34,''],[33,''],[36,'']],d:[[24,'usual'],[22,'']]},top:{h:[[24,''],[27,''],[30,'']],d:[[12,'usual'],[13,''],[14,'']]},tall:{h:[[84,'']],d:[[24,'usual']]},seat:{h:[[18,'usual'],[16,''],[20,'']],d:[[18,''],[20,''],[24,'']]},dresser:{h:[[84,''],[72,'']],d:[[16,''],[18,''],[24,'']]},worn:{h:[[84,'']],d:[[24,''],[18,'']]},
+        base:{h:[[34,''],[33,''],[36,'']],d:[[24,'usual'],[22,'']]},top:{h:[[24,''],[27,''],[30,'']],d:[[12,'usual'],[13,''],[14,'']]},tall:{h:[[84,''],[78,'']],d:[[24,'usual'],[18,'']]},crockery:{h:[[84,''],[78,'']],d:[[16,''],[18,''],[24,'']]},fridge:{h:[[72,''],[78,''],[84,'']],d:[[30,''],[27,''],[24,'']]},seat:{h:[[18,'usual'],[16,''],[20,'']],d:[[18,''],[20,''],[24,'']]},dresser:{h:[[84,''],[72,'']],d:[[16,''],[18,''],[24,'']]},worn:{h:[[84,'']],d:[[24,''],[18,'']]},
         study:{h:[[30,'usual']],d:[[22,''],[24,''],[18,'']]},shelf:{h:[[84,''],[48,'']],d:[[10,''],[12,'']]},tvunit:{h:[[18,''],[15,''],[24,'']],d:[[16,''],[15,''],[18,'']]},panel:{h:[...(r.h!=null?[[r.h,'up to the ceiling']]:[]),[84,''],[96,'']]},entpanel:{h:[...(r.h!=null?[[r.h,'up to the ceiling']]:[]),[84,''],[96,'']]},shoe:{h:[[36,''],[42,'']],d:[[14,''],[12,'']]}}[it.type]?.[k]||[];
       const seen=new Set();return size(k,n,V.filter(([v])=>!seen.has(v)&&seen.add(v))); }
     if(it.type==='wardrobe'&&!q.loft&&!r.items.some(x=>x.on===it.id||(mate&&x.on===mate.id))){
