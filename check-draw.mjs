@@ -1,0 +1,28 @@
+// Source test for /draw/: stroke -> shape -> questions -> sizes. Not a visual or microphone test.
+import {recognise,toWall,toRect} from './dist/draw/shape.js';
+import {floor,addShapes,ask,reply,pick,relink} from './dist/draw/talk.js';
+import {layout,summary,findItem} from './dist/site/parse.js?v=s11';
+let n=0,bad=0;const eq=(a,b,m)=>{n++;if(JSON.stringify(a)!==JSON.stringify(b)){bad++;console.log('FAIL',m||new Error().stack.split('\n')[2].trim(),JSON.stringify(a),'expected',JSON.stringify(b));}};
+const wob=(v,i)=>v+Math.sin(i*2.1)*2.2, line=(...c)=>{const o=[];for(let k=1;k<c.length;k++)for(let i=0;i<20;i++){const t=i/20;o.push([wob(c[k-1][0]+(c[k][0]-c[k-1][0])*t,i),wob(c[k-1][1]+(c[k][1]-c[k-1][1])*t,i+3)]);}o.push(c.at(-1));return o;}, r4=r=>[r.x0,r.z0,r.x1,r.z1];
+for(const t of ['10 by 8','10x8','10 feet by 8 feet','10*8','ten by eight']){const s=floor(t,'Kitchen');eq([s?.rooms[0].name,s?.rooms[0].l,s?.rooms[0].w],['Kitchen',120,96],t);} eq(floor('16 by 16 kitchen height 10 feet','Kitchen').rooms[0].h,120); eq(floor('hello','Kitchen'),null);
+// 10 x 8 ft floor = 120 x 96 in
+eq(recognise(line([4,5],[117,4],[116,22],[3,23],[5,6]),120,96).map(r4),[[0,0,120,24]],'outlined slab on the back wall');
+eq(recognise(line([6,10],[112,12]),120,96).map(r=>[...r4(r),r.line]),[[0,0,120,24,true]],'one line along the back wall');
+eq(recognise(line([8,86],[9,11],[114,12]),120,96).map(r4),[[0,0,24,96],[24,0,120,24]],'L line');
+eq(recognise(line([9,88],[10,11],[111,10],[110,87]),120,96).length,3,'U line');
+eq(recognise(line([3,3],[117,3],[117,25],[26,25],[26,92],[3,92],[4,4]),120,96).map(r4).length,2,'L outline'); eq(recognise(line([45,45],[80,45],[80,65],[45,65],[45,46]),120,96).map(r=>toWall(r,120,96).off)[0]>40,true,'island'); eq(recognise([[5,5],[6,6]],120,96),[]);
+for(const r of [{x0:0,z0:0,x1:60,z1:24},{x0:0,z0:30,x1:24,z1:90},{x0:96,z0:12,x1:120,z1:80},{x0:20,z0:72,x1:90,z1:96},{x0:40,z0:40,x1:80,z1:64}]) eq(r4(toRect(toWall(r,120,96),120,96)),r4(r),'there and back');
+// his flow: draw, "what is this for", sizes
+const say=(s,...u)=>{const log=[];for(const t of u){const q=ask(s),x=reply(s,q,t);if(!x?.understood)console.log('  not understood:',t);s=x.state;log.push(ask(s).text);}return [s,log];};
+let s=addShapes(floor('10 by 8','Kitchen'),recognise(line([4,5],[80,4],[80,22],[3,23],[5,6]),120,96)); eq(ask(s).text,'What is this for?');
+let [a,l]=say(s,'this is for kitchen slab','length 8 feet depth 2 feet height 34 inches'); let it=a.rooms[0].items[0]; eq([it.type,it.w,it.d,it.h,it.x],['base',96,24,34,0]); eq(l[0].startsWith('Kitchen slab: length, depth and height? You drew'),true); eq(l[1],'8\' 0" kitchen slab. What comes first, from the left?');
+[a]=say(s,'it is the kitchen slab, 8 feet length 2 feet depth and 34 inches height'); it=a.rooms[0].items[0]; eq([it.type,it.w,it.d,it.h,a.rooms[0].items.length],['base',96,24,34,1],'all in one sentence');
+[a]=say(s,'slab','8 by 2 by 34 inches'); it=a.rooms[0].items[0]; eq([it.w,it.d,it.h],[96,24,34],'length, depth, height in order');
+[a]=say(s,'slab','keep','34 inches'); it=a.rooms[0].items[0]; eq([it.w,it.d,it.h],[81,24,34],'keep as drawn');
+[a,l]=say(s,'slab','8 feet','depth 2 feet','34 inches','2 feet cutlery','basket','2 feet','only shutters'); it=a.rooms[0].items[0]; eq(it.parts.map(p=>[p.t,p.w]),[['cutlery',24],['basket',24],['shutters',null]]); eq(l.at(-1),'Kitchen slab is ready. What next?');
+[a]=say(a,'top units above','2 feet','1 foot'); eq(a.rooms[0].items.map(i=>[i.type,i.x,i.w,i.h,i.d]),[['base',0,96,34,24],['top',0,96,24,12]]); [a,l]=say(a,'only shutters'); eq([a.rooms[0].items[1].d,l[0]],[12,'Top unit is ready. What next?']);
+// L slab: shared depth and height, corner stays closed
+s=addShapes(floor('10 by 8','Kitchen'),recognise(line([8,86],[9,11],[114,12]),120,96)); [a,l]=say(s,'slab','keep','8 feet','depth 26 inches','height 34 inches'); eq(a.rooms[0].items.map(i=>[i.type,i.d,i.h]),[['base',26,34],['base',26,34]]); const R=a.rooms[0].items.map(i=>r4(toRect(i,120,96))); eq(R,[[0,0,26,96],[26,0,122,26]]); eq(layout(a.rooms[0]).warn.length>0,true,'8 ft + the corner is 2 in too long');
+s=addShapes(floor('12 by 10','Bedroom'),recognise(line([140,5],[141,80]),144,120)); [a,l]=say(s,'wardrobe','7 feet','2 feet','7 feet'); eq([a.rooms[0].items[0].wall,a.rooms[0].items[0].w],['right',84]); eq(/How many doors|height|depth/.test(l.join()),true);
+s=addShapes(floor('10 by 8','Kitchen'),recognise(line([8,86],[9,11],[114,12]),120,96)); [a,l]=say(s,'slab','keep all','34 inches','2 feet'); eq([l[1],l[2],l[3],a.rooms[0].items.map(i=>[i.d,i.h])],['Kitchen slab height?','Kitchen slab depth?','Left wall: 8\' 0" kitchen slab. What comes first, from the left?',[[24,34],[24,34]]]); [a,l]=say(a,'only shutters'); eq(l[0],'Back wall: 8\' 0" kitchen slab. What comes first, from the left?');
+if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' draw checks passed');

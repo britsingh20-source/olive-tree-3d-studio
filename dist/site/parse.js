@@ -338,7 +338,7 @@ export function apply(state,text,opt={}){
       const same_=target.parts.map((p,i)=>[p,i]).filter(([p])=>p.t===x.v), last=same_[same_.length-1], nm=PARTS[x.v].label;
       seen=true;
       if(del){ if(last){ target.parts.splice(last[1],1); changes.push(label(target)+': '+nm.toLowerCase()+' removed'); } s.part=null; del=false; continue; }
-      if(x.w==null&&loose&&i===0&&!last?.[0]?.fresh){ const o=loose.id==null?R:R.items.find(y=>y.id===loose.id); if(o&&o[loose.f]===loose.v){ o[loose.f]=loose.prev; x.w=loose.v; } }
+      if(x.w==null&&x.v!=='shutters'&&loose&&(loose.f==='w'||loose.id==null)&&i===0&&!last?.[0]?.fresh){ const o=loose.id==null?R:R.items.find(y=>y.id===loose.id); if(o&&o[loose.f]===loose.v){ o[loose.f]=loose.prev; x.w=loose.v; } }
       let p; if(last&&(edit||(last[0].w==null&&(x.w!=null||x.n!=null)))){ p=last[0]; if(x.w!=null)p.w=x.w; if(x.n!=null)p.n=x.n; s.part={id:target.id,i:last[1]}; }
       else { p={t:x.v,w:x.w??null,n:x.n??null}; target.parts.push(p); s.part={id:target.id,i:target.parts.length-1}; }
       if(x.h&&target.h==null) target.h=x.h;
@@ -454,6 +454,7 @@ export function layout(r){
   const size=it=>{ const T=TYPES[it.type], p=it.on!=null?r.items.find(x=>x.id===it.on):null, P=p&&out.get(p.id), g={it,miss:missing(r,it)};
     const stack=P&&!['top','shelf','window','mirror','ac','switch','panel','entpanel'].includes(it.type);
     const M=it.same!=null?r.items.find(x=>x.id===it.same):null;
+    g.off=it.off||0; // standing away from its wall, such as an island
     g.w=it.w??partSum(it)??(P&&stack?P.w:T.w); g.d=it.d??M?.d??(P&&stack?P.d:T.d); g.h=it.h??M?.h??(T.full&&r.h?r.h:T.h);
     g.y=it.lift??(stack?P.y+P.h:(T.lift??0)); if(it.type==='beam'&&it.lift==null&&r.h) g.y=r.h-g.h; g.P=P||null; return g; };
   const place=(wall,start,len)=>{ // along-wall coordinate; back/right/front measured from the viewer's left, left wall from the back corner
@@ -462,7 +463,7 @@ export function layout(r){
       if(it.x!=null) a=rev?(L!=null?L-it.x-g.w:null):it.x; else if(it.fr!=null) a=rev?it.fr:(L!=null?L-it.fr-g.w:null);
       const B=it.beside!=null?out.get(it.beside):null;
       if(a==null&&g.P&&g.P.it.wall===wall) a=g.P.a; if(a==null&&B&&B.it.wall===wall) a=B.a+B.w;
-      if(a==null){ a=start(g); for(const o of out.values()) if(o.it.wall===wall&&o.y<g.y+g.h-.01&&g.y<o.y+o.h-.01&&!TYPES[o.it.type].point) a=Math.max(a,o.a+o.w); if(TYPES[it.type].point) a=Math.min(a,12); }
+      if(a==null){ a=start(g); for(const o of out.values()) if(o.it.wall===wall&&!o.off&&o.y<g.y+g.h-.01&&g.y<o.y+o.h-.01&&!TYPES[o.it.type].point) a=Math.max(a,o.a+o.w); if(TYPES[it.type].point) a=Math.min(a,12); }
       g.a=a; out.set(it.id,g); } };
   place('back',()=>0,r.l);
   const on=w=>[...out.values()].filter(g=>g.it.wall===w), ext=w=>Math.max(0,...on(w).map(g=>g.a+g.w));

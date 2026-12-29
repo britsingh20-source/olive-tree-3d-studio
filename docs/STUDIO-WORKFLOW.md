@@ -6,7 +6,7 @@ Read AGENTS.md, customers/index.json and the selected customer's design.json and
 
 ## Site visits
 
-Measurements are spoken into site mode (`/site/`), which builds the 3D live. Read docs/SITE-MODE.md before changing it or importing a visit.
+Current way: draw mode (`/draw/`, docs/DRAW-MODE.md) - type the room size, draw the units on the floor, say the sizes. Earlier way: measurements are spoken into site mode (`/site/`), which builds the 3D live. Read docs/SITE-MODE.md before changing it or importing a visit.
 
 ## Model and reference intake
 

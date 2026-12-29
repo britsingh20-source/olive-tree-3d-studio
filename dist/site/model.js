@@ -10,7 +10,7 @@ function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.
 const edgeM=new T.LineBasicMaterial({color:'#3b4a42',transparent:true,opacity:.55}),dashM=new T.LineDashedMaterial({color:'#b5802a',dashSize:3,gapSize:2}),selM=new T.LineBasicMaterial({color:'#0f6b4f'}),dimM=new T.LineBasicMaterial({color:'#0f4637',depthTest:false,transparent:true}),dimGhost=new T.LineBasicMaterial({color:'#a86f14',depthTest:false,transparent:true});
 const faint=new T.MeshBasicMaterial({color:'#e9c98a',transparent:true,opacity:.13,depthWrite:false});faint.userData.keep=true;
 const unit=new T.BoxGeometry(1,1,1);
-function label(text,{ghost,small}={}){
+export function label(text,{ghost,small}={}){
   const fs=44,c=document.createElement('canvas'),x=c.getContext('2d'),f='600 '+fs+'px system-ui,-apple-system,Roboto,sans-serif';x.font=f;const w=Math.ceil(x.measureText(text).width)+36;c.width=w;c.height=68;x.font=f;
   x.fillStyle=ghost?'#fff4dc':'#173d32';x.beginPath();x.roundRect(2,2,w-4,64,20);x.fill();if(ghost){x.strokeStyle='#b5802a';x.lineWidth=3;x.stroke();}
   x.fillStyle=ghost?'#7d5010':'#fff';x.textBaseline='middle';x.fillText(text,18,36);
@@ -31,7 +31,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={
   for(const g of lay.items){const it=g.it,X=TYPES[it.type],{w,h,d}=g,ghost=g.miss.length>0,G=new T.Group(),sel=it.id===selected;G.userData.id=it.id;
     const wall=it.wall;
     if(ar){const t=ar(g);if(!t)continue;G.matrixAutoUpdate=false;G.matrix.makeBasis(new T.Vector3(t.u[0],0,t.u[1]),new T.Vector3(0,1,0),new T.Vector3(t.n[0],0,t.n[1])).setPosition(...t.o);}
-    else if(wall==='left'){G.rotation.y=Math.PI/2;G.position.set(0,g.y,g.a+w);}else if(wall==='right'){G.rotation.y=-Math.PI/2;G.position.set(L,g.y,g.a);}else if(wall==='front'){G.rotation.y=Math.PI;G.position.set(L-g.a,g.y,W);}else G.position.set(g.a,g.y,0);
+    else if(wall==='left'){G.rotation.y=Math.PI/2;G.position.set(0,g.y,g.a+w);}else if(wall==='right'){G.rotation.y=-Math.PI/2;G.position.set(L,g.y,g.a);}else if(wall==='front'){G.rotation.y=Math.PI;G.position.set(L-g.a,g.y,W);}else G.position.set(g.a,g.y,0);if(g.off&&!ar)G.translateZ(g.off);
     const box=(bw,bh,bd,x,y,z,key)=>{const m=new T.Mesh(unit,mat(key,ghost));m.scale.set(Math.max(bw,.05),Math.max(bh,.05),Math.max(bd,.05));m.position.set(x+bw/2,y+bh/2,z+bd/2);m.userData.id=it.id;G.add(m);pick.push(m);return m;};
     const key=it.type==='wardrobe'?'wood':COL[it.type]||'#c3b190',inner='#efe6d4';
     // carcass depth stays exact: front thickness .7 in is taken from inside d
