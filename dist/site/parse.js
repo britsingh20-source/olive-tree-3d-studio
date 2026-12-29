@@ -249,6 +249,8 @@ export function apply(state,text,opt={}){
   const done=()=>({state:s,changes,notes,maybeNew,undo,understood:changes.length>0||undo});
   const nm=String(text).match(/^\s*note[s:,\s]+(.+)$/i);
   if(nm){ const r=curRoom(s), it=findItem(s,s.target); (it||r).notes.push(nm[1].trim()); changes.push('Note on '+(it?itemName(r,it):r.name)+': '+nm[1].trim()); return done(); }
+  const is=String(text).match(/^\s*unit is (?:a |an |the )?(.+?)\s*$/i); // names a unit that was added by size only
+  if(is){ const ty=tokenize(is[1]).find(x=>x.k==='item')?.v, r=curRoomRO(s), u=r&&(findItem(s,s.target)?.type==='box'?findItem(s,s.target):[...r.items].reverse().find(i=>i.type==='box')); if(ty&&u){ u.type=ty; s.target=u.id; changes.push(itemName(r,u)+' named'); } return done(); }
   let t=tokenize(text); if(!t.length) return done();
   if(t.some(x=>x.k==='undo')&&!t.some(x=>['dim','num','item'].includes(x.k))){ undo=true; return done(); }
   { const i=t.findIndex(x=>x.k==='room'||x.k==='roomsize'); if(i>0&&t.slice(0,i).every(x=>['num','dim','by','sep'].includes(x.k))&&!t.slice(i+1).some(x=>x.k==='room')) t.unshift(...t.splice(i,1)); } // "16 by 16 bedroom"
@@ -499,3 +501,8 @@ export function sizeTargets(s){ const r=curRoomRO(s), out=[], R=r?.name||'Room';
   const list=its.flatMap(i=>['w','h','d'].filter(k=>!TYPES[i.type].point).map(k=>({key:i.id+':'+k,label:itemName(r,i)+' '+DIM[k],done:i[k]!=null||!missing(r,i).includes(k)})));
   const all=it?[...list,...room]:[...room,...list]; return [...all.filter(x=>!x.done),...all.filter(x=>x.done)]; }
 export function setSize(state,key,v){ const s=clone(state), [a,k]=key.split(':'), o=a==='r'?curRoom(s):findItem(s,+a); if(!o) return state; o[k]=v; o.ph=[...new Set([...(o.ph||[]),k])]; s.target=a==='r'?'room':o.id; s.part=null; s.loose=null; return s; }
+
+// "it is 3 feet width and 2 feet height" while pointing: a unit he has not named yet, not the room and not the last unit.
+export function unnamed(state,text){
+  const t=tokenize(text), n=t.filter(x=>x.k==='dim'||x.k==='num').length; if(n<2||n>3||t.some(x=>['item','part','room','roomsize','roomh','wall','edit','del','undo','same','ref','noun'].includes(x.k)||(x.k==='lab'&&!'whd'.includes(x.v)))) return false;
+  const r=curRoomRO(state), it=findItem(state,state.target); return !(it&&missing(r,it).filter(f=>f!=='d').length); }

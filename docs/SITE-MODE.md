@@ -56,6 +56,16 @@ Bright: no pointing at the floor line; he shows a blank wall, points with his ha
 - "here 1 TV unit" is a count, not 1 foot. The floor-marking version was removed.
 - He reported sticking earlier (cause not confirmed): lighter camera, previews limited to 5 a second, spoken replies off by default on iPhone (**Voice** button), camera and microphone reopened if they go quiet.
 
+## Pointing made exact (2026-12-29, version 10)
+
+Bright pointed at the wall, said "it is 3 feet width and 2 feet height", and the mark came somewhere else. Causes, reproduced: a size without a unit name was taken as the room's size; every unit stood on the floor however high he pointed; and the place was worked out with the phone's angle at the end of the sentence.
+
+- A size said while pointing makes an unnamed unit; the page then asks what it is.
+- `Steady` (hand.js) keeps the moment the finger rested: picture, phone angle and fingertip together. The unit is centred on that point (floor units keep their base on the floor) and the picture freezes there. Nothing is pushed aside when he has pointed.
+- While frozen: answer by voice, drag, **Bigger/Smaller** or pinch to fit the wall's scale (the said size stays), tap another place and say the next unit, **Share picture**. "Next wall" or **Live camera** goes on.
+- A unit is drawn flat until its depth is known.
+- The scale on the picture is a guess until he fits it once per wall. Real wall tracking would need an ARKit app or a paid App Clip service, and ARKit is known to struggle with blank walls without LiDAR.
+
 ## Claude as the designer (2026-12-29)
 
 Bright's verdict on the rules-only page: nice, but it will not become an interactive model; Claude itself should watch and listen. `dist/site/brain.js` does that when the page runs as a Claude artifact: each time he speaks, the words, one camera picture, the measured state and the recent talk go to Claude, which answers with words, choices and commands run by parse.js. On the GitHub page the same happens once Bright saves his own Claude API key under Sites (`api()` in brain.js, Haiku 5.5). The key is kept only in that browser's localStorage, apart from the site data; never commit a key. Without a key the page uses the rules.
@@ -73,6 +83,7 @@ He said the private artifact version gave no reply on his phone; cause unknown, 
 - Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
 - His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
 - Panning with simulated motion events: four walls, a unit on each, scan strip saved. The strip's picture joins could not be judged with the fake camera.
+- Version 10: his exact sentence replayed with the hand photo in the middle of a blank wall, the hand leaving and the phone turning before the sentence ended: the 3 x 2 ft unit was drawn on the fingertip in the frozen picture. Also second unit by tap, Bigger, Share picture, back to live.
 - Hand pointing: a photo of a pointing hand inside a simulated room video was found by the real MediaPipe model, and units were drawn at the fingertip while the words arrived; second unit, slide, "move it here", Claude by key with a stand-in answer, wrong key message. Not tested: pinch with a real hand, a real key.
 - Claude page: with a stand-in for Claude's answers (pictures sent, commands run, failures shown). Claude's real answers inside the page not tested.
 - Not tested: units on a real wall, motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.

@@ -1,6 +1,6 @@
 // Claude as the designer. Used only when this page runs inside Claude (see scripts/build-claude-site.py).
 // Claude sees the current camera picture, what was said and the measured state, and answers with words plus commands that parse.js runs.
-import {summary,apply,findItem,curRoom,itemName} from './parse.js?v=s9';
+import {summary,apply,findItem,curRoom,itemName} from './parse.js?v=s10';
 export const RULES=`You are the site designer of Olive Tree Interiors (Coimbatore), walking through a house with Bright, the owner. He holds up his phone and talks; you see one picture from his camera and the words his phone heard. Speech arrives in Indian English or Tanglish and is often misheard ("bay sitting" = bay window seat, "loft covering" = shutters only, "means" is a filler, "draws" = drawers). Work out what he means from the words, the picture and the talk so far. Be a sharp, friendly partner: short, practical, one question at a time.
 
 Answer ONLY with JSON: {"say": string, "do": string[], "options": string[]}
@@ -12,6 +12,7 @@ Answer ONLY with JSON: {"say": string, "do": string[], "options": string[]}
  new wardrobe 6 feet by 7 feet depth 2 feet 4 doors   (width by height; leave out what is unknown)
  units: wardrobe, loft, tv unit, wall panel, entrance panelling, dressing unit, once worn clothes box, study table, open shelves, bay window seat, bed, mirror, shoe rack, crockery unit, pooja unit, base unit, top unit, tall unit, fridge, window, door opening, pillar, beam, switch board
  change wardrobe width 8 feet    change tv unit height 18 inches depth 16 inches    wardrobe 4 doors
+ new unit 3 feet by 2 feet   (he gave a size but no name; ask what it is)    unit is tv unit   (names it later)
  left wall wardrobe / right wall ... / back wall ... / entrance wall ...   (only if he names a wall; otherwise it goes on the wall he is facing)
  dressing unit beside wardrobe    wall panel above tv unit   (this puts the panel behind the TV)    loft above wardrobe    window from left 3 feet from floor 3 feet
  loft covering 2 feet    delete dressing unit    note beam above the window

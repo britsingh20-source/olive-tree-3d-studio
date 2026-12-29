@@ -1,6 +1,6 @@
 // The conversation: looks at what is known, asks one thing at a time and offers choices that fit the measured width.
 // Bright's rule (2026-12-29): 2 doors = 3 ft, 4 doors = 6 ft, so DOOR = 18 in; offer something useful for the balance.
-import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s9';
+import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s10';
 const words=v=>{const q=Math.round(v*2)/2,f=Math.floor(q/12),i=q-f*12;return [f&&f+(f>1?' feet':' foot'),i&&(i%1?(Math.floor(i)||'')+' and a half':i)+(i>1?' inches':' inch')].filter(Boolean).join(' ')||'0';};
 const DIMW={w:'width',h:'height',d:'depth'};
 const REST=[['dresser',18,48,/dress|mirror/],['worn',15,36,/cloth|worn|waste|laundry|used|use box/],['shelf',9,36,/shel|display|rack|open/],['study',30,72,/study|table|desk/]];
@@ -24,6 +24,9 @@ export function question(s){
     const p=s.part?.id===it.id?it.parts[s.part.i]:null;
     if(p&&p.w==null&&p.t!=='shutters'){ const left=it.w!=null?sections(it,it.w).list[s.part.i].w:null, nm=PARTS[p.t].label;
       return {id:it.id+'p'+s.part.i,kind:'size',text:nm+' width?',say:nm+' width?',opts:[...[9,12,18,24,30,36].filter(v=>left==null||v<=left).map(v=>({label:f(v),detail:'',part:v})),...(left>0?[{label:'All the balance',detail:f(left),part:left}]:[])]}; }
+    if(it.type==='box'&&!q.kind&&it.w!=null&&it.h!=null) return {id:it.id+'kind',kind:'choice',text:f(it.w)+' × '+f(it.h)+' placed. What is this unit?',say:'Placed. What is this unit?',opts:[
+      ...[['TV unit','tvunit',/tv|television/],['Wardrobe','wardrobe',/wardrobe|cupboard/],['Open shelves','shelf',/shel|rack/],['Wall panel','panel',/panel/],['Dressing unit','dresser',/dress/],['Top unit','top',/top|loft|wall cabinet/],['Window','window',/window/]].map(([l,ty,re])=>act(l,'',re,st=>edit(st,it.id,(S,R,w)=>{w.type=ty;w.q={...w.q,kind:1};return l+': '+f(w.w)+' × '+f(w.h);}))),
+      act('Just a unit','',/^(just|only|nothing|skip|no)\b/,st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,kind:1};return 'Kept as a unit';}))]};
     if(it.type==='wardrobe'&&it.w!=null&&it.doors==null&&!q.doors){
       const P=doorPlans(it.w);
       return {id:it.id+'doors',kind:'doors',text:n+' is '+f(it.w)+'. How many doors?',
