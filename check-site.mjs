@@ -1,7 +1,8 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
 import {act,clean,RULES} from './dist/site/brain.js';
-import {look,floorHit,frame,Spots} from './dist/site/ar.js';
+import {floorHit,Spots,WALL} from './dist/site/ar.js';
+import {read} from './dist/site/hand.js';
 import {heading,turn,wallAt} from './dist/site/pan.js';
 import {settle,question,choose,answer,doorPlans} from './dist/site/advise.js';
 import {length,spread,convex} from './dist/site/measure.js';
@@ -95,14 +96,16 @@ s=run('bedroom','entrance panelling 4 by 7'); eq(it(s,'entpanel').wall,'front');
 s=run('bedroom','wardrobe 7 by 8 depth 2 feet','wardrobe 5 by 8'); eq(s.rooms[0].items.length,2); s=run('bedroom','wardrobe 7 by 8 depth 2 feet','change wardrobe 5 by 8'); eq(s.rooms[0].items.length,1);
 // "here 1 TV unit" is a count; real widths still read
 for(const t of ['here 1 TV unit','here one tv unit means','here is one TV unit']) eq(dims(it(run(t),'tvunit')),[null,null,null],t); eq(it(run('1 tv unit 6 feet'),'tvunit').w,72); eq(it(run('7 by 8 wardrobe'),'wardrobe').w,84); eq(it(run('6 feet tv unit'),'tvunit').w,72);
-// units on the real wall: a wall 120 in away, phone held at 56 in; TV unit from 1 ft left to 5 ft right of centre
-{ const aim=(x,z,H=56)=>{const L=Math.hypot(x,H,z);return [x/L,-H/L,z/L];}, r3=a=>a.map(v=>Math.round(v*100)/100+0);
-  eq(r3(floorHit(aim(-12,-120),56)),[-12,-120]); eq(floorHit([0,.1,-1],56),null); eq(r3(look(0,90,0)),[0,0,-1]); eq(r3(look(90,90,0)),[-1,0,0]); eq(r3(look(0,60,0)),[0,-.5,-.87]);
-  for(const [p,q] of [[[-12,-120],[60,-120]],[[60,-120],[-12,-120]]]){const f=frame(p,q); eq([r3(f.o),r3(f.u),r3(f.n),f.len],[[-12,-120],[1,0],[0,1],72]);}
-  let s=run('hall','tv unit','new shoe rack 3 by 3 depth 1 feet'); const S=new Spots(60), room=()=>s.rooms[0], tv=()=>it(s,'tvunit'), need=S.need(0,room(),tv()); // held at 56 but set as 60
-  eq(S.mark(need,floorHit(aim(-12,-120),60)),null); S.mark(need,floorHit(aim(60,-120),60)); eq(S.need(0,room(),tv()),null); eq(Math.round(S.est.get('0:'+tv().id)),77);
-  tv().w=72; S.real('0:'+tv().id,72); eq(Math.round(S.H),56,'the said width corrects the holding height'); const lay=()=>layout(room()); eq(r3(S.place(0,room(),lay(),lay().items[0]).o),[-12,0,-120]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[60,0,-120],'next unit follows on the same wall');
-  S.redo=need; S.mark(need,[0,-100]); S.mark(need,[72,-100]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[72,0,-100],'after walking, all follow the re-marked unit'); }
+// his own words, size before or after the unit
+for(const t of ['wardrobe 4 feet with 7 feet height','4 feet with 7 feet height this will be the wardrobe','the size 4 feet by 7 feet height here is the wardrobe','this will be the wardrobe 4 feet 7 feet height']) eq([run(t).rooms[0].l,...dims(it(run(t),'wardrobe'))],[null,48,84,null],t);
+// units stand where the hand points
+{ const r2=a=>a.map(v=>Math.round(v*10)/10+0), S=new Spots(), ahead=[0,-1], ray=deg=>[Math.sin(deg*Math.PI/180),0,-Math.cos(deg*Math.PI/180)];
+  let s=run('bedroom','wardrobe 4 feet by 7 feet'); const L=()=>layout(s.rooms[0]), G=t=>L().items.find(g=>g.it.type===t), add=(t,deg,w='back',a=ahead)=>S.put(0,G(t).it,w,a,ray(deg),G(t).w,S.spans(0,L(),w,G(t).it.id)), at=t=>S.place(0,L(),G(t));
+  add('wardrobe',10); const c=WALL*Math.tan(10*Math.PI/180); eq(r2(at('wardrobe').o),r2([c-24,0,-WALL]),'centred on the fingertip'); eq(r2(at('wardrobe').u),[1,0]); eq(r2(at('wardrobe').n),[0,1]);
+  s=apply(s,'loft 2 feet').state; eq(r2(at('loft').o),r2([c-24,84,-WALL]),'the loft follows'); s=apply(s,'change wardrobe width 6 feet').state; eq(r2(at('wardrobe').o),r2([c-36,0,-WALL]),'stays centred when the width changes');
+  s=apply(s,'new tv unit 4 feet').state; add('tvunit',12); eq(Math.round(at('tvunit').o[0]-at('wardrobe').o[0]),72,'beside, not inside'); S.slide(0,G('tvunit').it.id,10,0); eq(Math.round(at('tvunit').o[0]-at('wardrobe').o[0]),82);
+  s=apply(s,'right wall dressing unit 3 feet').state; add('dresser',95,'right',[1,.1]); eq(r2(at('dresser').n),[-1,0],'next wall squared to the first'); eq(r2(at('dresser').o)[0],WALL); }
+{ const L=Array.from({length:21},()=>({x:.5,y:.5})); L.k=1; L[0]={x:.5,y:.9}; L[9]={x:.5,y:.6}; L[8]={x:.5,y:.35}; L[4]={x:.35,y:.65}; const a=read(L); eq([a.point,a.pinch,a.y],[true,false,.35]); L[4]={x:.52,y:.36}; eq(read(L).pinch,true); }
 // Claude's commands: every form promised in the rules must run
 { const cmds=['bedroom','room 16 feet by 14 feet','ceiling height 10 feet','new tv unit','change tv unit width 6 feet','change tv unit height 18 inches depth 16 inches','new wardrobe 8.5 feet by 7 feet depth 2 feet','change wardrobe width 6 feet','wardrobe 4 doors','new dressing unit 2.5 feet','dressing unit beside wardrobe','loft covering 2 feet','loft above wardrobe','new window 4 feet by 4 feet','window from left 3 feet from floor 3 feet','left wall study table 4 feet','note beam above the window','delete dressing unit','kitchen','new base unit 10 feet by 34 inches depth 2 feet','cutlery 2 feet','basket 2 feet','oil pull out 1 foot','thali basket 1 foot','cylinder 1.5 feet','only shutters','new once worn clothes box 2 feet','new entrance panelling 5 feet by 8 feet','new switch board','hall','new tv unit 6 feet','new wall panel 8 feet by 7 feet','wall panel above tv unit','new pillar 1 foot'];
   const r=act(newState('T'),cmds,{facing:'back'}); eq(r.failed,[]); const b=r.state.rooms[0]; eq([b.l,b.w,b.h],[192,168,120]); const f=t=>b.items.find(i=>i.type===t); eq(dims(f('tvunit')),[72,18,16]); eq([f('wardrobe').w,f('wardrobe').doors,f('dresser')],[72,4,undefined]); eq([f('window').x,f('study').wall,b.items.length],[36,'left',5]); eq(parts({rooms:r.state.rooms,cur:1}).length,6);

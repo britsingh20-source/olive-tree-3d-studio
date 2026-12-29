@@ -400,8 +400,8 @@ export function apply(state,text,opt={}){
         if(chain.length>1){ const used=chain.map(e=>e.lab), order=(target==='room'||!target?['w','d','h']:TYPES[target.type].need==='wd'?['w','d','h']:['w','h','d']).filter(f=>!used.includes(f)); for(const e of chain) setDim(e.lab||order.shift()||'d',e.v); }
         else setDim(chain[0].lab||nextField(),chain[0].v);
       };
-      const n=t[i+1]; // "7 by 8 wardrobe" vs "8 feet, loft 2 feet"
-      if(!seen&&(n?.k==='item'||n?.k==='new'&&t[i+2]?.k==='item')&&(!t.slice(i+2).some(y=>y.k==='dim')||chain.length>1&&!(target==='room'?curRoom(s).l==null:target&&target.w==null&&target.h==null))) (pend??=[]).push(go); else go();
+      let ni=i+1; while(!seen&&(t[ni]?.k==='dim'||t[ni]?.k==='lab'||t[ni]?.k==='by')) ni++; const n=t[ni]; // "4 feet, 7 feet height ... wardrobe", "7 by 8 wardrobe" vs "8 feet, loft 2 feet"
+      if(!seen&&(n?.k==='item'||n?.k==='new'&&t[ni+1]?.k==='item')&&(!t.slice(ni+1).some(y=>y.k==='dim')||chain.length>1&&!(target==='room'?curRoom(s).l==null:target&&target.w==null&&target.h==null))) (pend??=[]).push(go); else go();
       continue;
     }
   }

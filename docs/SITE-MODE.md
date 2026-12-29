@@ -45,19 +45,21 @@ Bright put automatic measuring on hold. He points at a wall, says the unit and s
 
 Bright reported "when I'm clicking, there is default, there is one model". There is no default model; the likely causes were his earlier test reopening from the phone, or an unmeasured unit drawn at a placeholder size with doors. Now the page asks "Start a new site" or "Continue", and a unit without a width is only an empty dashed outline. Not confirmed by him yet.
 
-## Units on the real wall (2026-12-29)
+## Units on the real wall, by hand (2026-12-29)
 
-Bright tried it on his iPhone: it got stuck, the TV unit was only roughly drawn and not fixed to the wall, "not feeling like an interactive model". Now the camera view itself carries the 3D (`dist/site/ar.js`).
+Bright: no pointing at the floor line; he shows a blank wall, points with his hand, says "wardrobe, 4 feet with 7 feet height", and it must be drawn there.
 
-- After a unit is named he points the + at the floor line where it starts, taps, then where it ends. Distance comes from the holding height (56 in unless changed under Sites) and the phone's tilt, so this works in iPhone Safari with only the motion sensor. The width it shows is an estimate; he says the exact one, which also corrects the holding height for the next units.
-- It follows turning, not walking. After walking: **I moved**, then mark one unit again; the others follow.
-- `LONG_FOV` (66 degrees) is an assumed iPhone camera angle. If units slide against the wall while he turns, this number is wrong and must be tuned; marking itself does not depend on it.
-- "here 1 TV unit" had been read as 1 foot wide; a small number straight before a unit is now a count.
-- For the sticking (cause not confirmed): lighter camera and recording, previews limited to 5 a second, spoken questions off by default on iPhone, camera and microphone reopened if they go quiet.
+- `hand.js`: MediaPipe hand tracking in the browser (files in dist/vendor/mediapipe, about 22 MB on first load, then cached). Index finger = pointer; thumb and finger together = carry a unit along the wall.
+- `ar.js`: a new unit is centred where the finger meets the wall, while he is still speaking; without a visible hand, the middle of the picture. "Move it here" moves the current unit. A finger on the screen slides it: sideways along the wall, up/down for farther/nearer.
+- The wall is assumed 9 ft away (`WALL`) until he slides a unit, so the drawn scale is only right after that; sizes are what he says. `LONG_FOV` (66 degrees) is assumed: tune it if units slide against the wall while turning.
+- Follows turning, not walking: **I moved** places the units again.
+- "here 1 TV unit" is a count, not 1 foot. The floor-marking version was removed.
+- He reported sticking earlier (cause not confirmed): lighter camera, previews limited to 5 a second, spoken replies off by default on iPhone (**Voice** button), camera and microphone reopened if they go quiet.
 
 ## Claude as the designer (2026-12-29)
 
-Bright's verdict on the rules-only page: nice, but it will not become an interactive model; Claude itself should watch and listen. `dist/site/brain.js` does that when the page runs as a Claude artifact: each time he speaks, the words, one camera picture, the measured state and the recent talk go to Claude, which answers with words, choices and commands run by parse.js. The GitHub page keeps the rules-only behaviour.
+Bright's verdict on the rules-only page: nice, but it will not become an interactive model; Claude itself should watch and listen. `dist/site/brain.js` does that when the page runs as a Claude artifact: each time he speaks, the words, one camera picture, the measured state and the recent talk go to Claude, which answers with words, choices and commands run by parse.js. On the GitHub page the same happens once Bright saves his own Claude API key under Sites (`api()` in brain.js, Haiku 5.5). The key is kept only in that browser's localStorage, apart from the site data; never commit a key. Without a key the page uses the rules.
+He said the private artifact version gave no reply on his phone; cause unknown, so the GitHub page is the one to continue with. Hand tracking is off in the artifact.
 
 - Build: `python3 scripts/build-claude-site.py OUTDIR`, then publish those files to the private artifact "Site designer". It must declare camera, motion, speech, tts, ui and sample with images.
 - Claude may not put a guessed size in a command. Every command form listed in RULES is run by check-site.mjs; add new forms in both places.
@@ -71,6 +73,6 @@ Bright's verdict on the rules-only page: nice, but it will not become an interac
 - Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
 - His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
 - Panning with simulated motion events: four walls, a unit on each, scan strip saved. The strip's picture joins could not be judged with the fake camera.
-- Units on the wall: simulated room video with known sizes and motion events, 393x720. A 6 ft TV unit marked by its two ends read 6 ft and stood on its drawn outline while turning; held at a wrong height it read 5 ft 5 in, and the said width corrected it.
+- Hand pointing: a photo of a pointing hand inside a simulated room video was found by the real MediaPipe model, and units were drawn at the fingertip while the words arrived; second unit, slide, "move it here", Claude by key with a stand-in answer, wrong key message. Not tested: pinch with a real hand, a real key.
 - Claude page: with a stand-in for Claude's answers (pictures sent, commands run, failures shown). Claude's real answers inside the page not tested.
 - Not tested: units on a real wall, motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
