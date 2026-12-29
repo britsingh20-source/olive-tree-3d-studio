@@ -45,6 +45,16 @@ Bright put automatic measuring on hold. He points at a wall, says the unit and s
 
 Bright reported "when I'm clicking, there is default, there is one model". There is no default model; the likely causes were his earlier test reopening from the phone, or an unmeasured unit drawn at a placeholder size with doors. Now the page asks "Start a new site" or "Continue", and a unit without a width is only an empty dashed outline. Not confirmed by him yet.
 
+## Units on the real wall (2026-12-29)
+
+Bright tried it on his iPhone: it got stuck, the TV unit was only roughly drawn and not fixed to the wall, "not feeling like an interactive model". Now the camera view itself carries the 3D (`dist/site/ar.js`).
+
+- After a unit is named he points the + at the floor line where it starts, taps, then where it ends. Distance comes from the holding height (56 in unless changed under Sites) and the phone's tilt, so this works in iPhone Safari with only the motion sensor. The width it shows is an estimate; he says the exact one, which also corrects the holding height for the next units.
+- It follows turning, not walking. After walking: **I moved**, then mark one unit again; the others follow.
+- `LONG_FOV` (66 degrees) is an assumed iPhone camera angle. If units slide against the wall while he turns, this number is wrong and must be tuned; marking itself does not depend on it.
+- "here 1 TV unit" had been read as 1 foot wide; a small number straight before a unit is now a count.
+- For the sticking (cause not confirmed): lighter camera and recording, previews limited to 5 a second, spoken questions off by default on iPhone, camera and microphone reopened if they go quiet.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
@@ -53,4 +63,5 @@ Bright reported "when I'm clicking, there is default, there is one model". There
 - Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
 - His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
 - Panning with simulated motion events: four walls, a unit on each, scan strip saved. The strip's picture joins could not be judged with the fake camera.
-- Not tested: motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
+- Units on the wall: simulated room video with known sizes and motion events, 393x720. A 6 ft TV unit marked by its two ends read 6 ft and stood on its drawn outline while turning; held at a wrong height it read 5 ft 5 in, and the said width corrected it.
+- Not tested: units on a real wall, motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.

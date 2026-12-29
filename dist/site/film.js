@@ -13,26 +13,28 @@ export async function renameClips(a,b){if(a===b)return;const all=await tx(['clip
 export class Film{
   constructor(video,o){this.v=video;this.o=o;this.said='';this.got='';this.rooms=new Set();}
   async start(){
-    const st=this.stream=await navigator.mediaDevices.getUserMedia({audio:this.o.sound,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24}}});
-    const v=this.v;v.srcObject=st;v.muted=true;await v.play();
+    const st=this.stream=await navigator.mediaDevices.getUserMedia({audio:this.o.sound,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}}});
+    const v=this.v;v.srcObject=st;v.muted=true;v.onpause=()=>{if(v.srcObject)v.play().catch(()=>{});};await v.play();
     const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=this.c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;this.x=c.getContext('2d');
-    this.t0=Date.now();this.paint();this.timer=setInterval(()=>this.paint(),1000/20);
+    this.t0=Date.now();this.paint();this.timer=setInterval(()=>this.paint(),1000/15);
     if(!window.MediaRecorder||!c.captureStream){this.o.fail();return;}
     const type=['video/mp4;codecs=avc1.42E01F'+(this.o.sound?',mp4a.40.2':''),'video/mp4','video/webm;codecs=vp8'+(this.o.sound?',opus':''),'video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
     try{
       this.meta={id:'c'+this.t0,site:this.o.site,at:this.t0,type:type||'video/webm',size:0,rooms:[]};let n=0;this.saving=tx(['clips'],'readwrite',t=>t.objectStore('clips').put(this.meta));
-      const out=new MediaStream([...c.captureStream(20).getVideoTracks(),...st.getAudioTracks()]),m=this.m=new MediaRecorder(out,{...(type?{mimeType:type}:{}),videoBitsPerSecond:2200000});
+      const out=new MediaStream([...c.captureStream(15).getVideoTracks(),...st.getAudioTracks()]),m=this.m=new MediaRecorder(out,{...(type?{mimeType:type}:{}),videoBitsPerSecond:2200000});
       m.ondataavailable=e=>{if(!e.data.size)return;const bit={clip:this.meta.id,n:n++,data:e.data};this.meta.size+=e.data.size;this.meta.rooms=[...this.rooms];if(m.mimeType)this.meta.type=m.mimeType;const meta={...this.meta};
         this.saving=this.saving.then(()=>tx(['clips','bits'],'readwrite',t=>{t.objectStore('bits').put(bit);t.objectStore('clips').put(meta);})).catch(()=>{if(!this.lost){this.lost=true;this.o.fail();}});};
       m.onerror=()=>{this.lost=true;this.o.fail();};m.start(3000);
     }catch{this.m=null;this.o.fail();}
   }
   caption(said,got){this.said=said;if(got!==undefined)this.got=got;}
-  paint(){this.o.frame?.(this.v);const {x,c,v}=this,W=c.width,H=c.height,s=Math.min(W,H)/720;x.drawImage(v,0,0,W,H);const room=this.o.room();if(room)this.rooms.add(room);
+  paint(){this.o.frame?.(this.v);const {x,c,v}=this,W=c.width,H=c.height,s=Math.min(W,H)/720;x.drawImage(v,0,0,W,H);this.o.over?.(x,W,H);const room=this.o.room();if(room)this.rooms.add(room);
     const sec=Math.floor((Date.now()-this.t0)/1000),time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(time!==this.time){this.time=time;this.o.tick(time);}
     const line=(t,size,max)=>{x.font=`600 ${size}px system-ui,sans-serif`;const out=[''];for(const w of t.split(' ')){const q=(out[out.length-1]+' '+w).trim();if(x.measureText(q).width>W*.88&&out[out.length-1])out.push(w);else out[out.length-1]=q;}return out.slice(-max);};
     let y=H-26*s;x.textAlign='center';x.textBaseline='bottom';
     for(const [t,size,col,bg] of [[this.got,27*s,'#fff','#173d32e6'],[this.said,33*s,'#fff','#000a']]){if(!t)continue;const L=line(t,size,3),h=L.length*size*1.28+16*s;x.fillStyle=bg;x.fillRect(W*.04,y-h,W*.92,h);x.fillStyle=col;L.forEach((q,i)=>x.fillText(q,W/2,y-h+8*s+(i+1)*size*1.28));y-=h+6*s;}
     x.textAlign='left';x.textBaseline='top';x.font=`600 ${26*s}px system-ui,sans-serif`;const hd=[this.o.site,room].filter(Boolean).join(' · ')+'  '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});x.fillStyle='#000a';x.fillRect(14*s,14*s,x.measureText(hd).width+28*s,46*s);x.fillStyle='#fff';x.fillText(hd,28*s,24*s);}
-  async stop(){clearInterval(this.timer);const m=this.m;if(m&&m.state!=='inactive')await new Promise(ok=>{m.onstop=ok;m.stop();});this.stream?.getTracks().forEach(t=>t.stop());this.v.srcObject=null;await this.saving?.catch(()=>{});return !!m&&!this.lost&&this.meta.size>0;}
+  // iPhone can freeze the camera when the microphone changes over: open it again if the picture stands still
+  async revive(){if(this.busy)return;this.busy=true;try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});if(!this.timer){st.getTracks().forEach(t=>t.stop());return;}this.stream.getVideoTracks().forEach(t=>t.stop());this.stream=new MediaStream([...st.getVideoTracks(),...this.stream.getAudioTracks()]);this.v.srcObject=this.stream;await this.v.play();}catch{}finally{this.busy=false;}}
+  async stop(){clearInterval(this.timer);this.timer=null;const m=this.m;if(m&&m.state!=='inactive')await new Promise(ok=>{m.onstop=ok;m.stop();});this.stream?.getTracks().forEach(t=>t.stop());this.v.srcObject=null;await this.saving?.catch(()=>{});return !!m&&!this.lost&&this.meta.size>0;}
 }

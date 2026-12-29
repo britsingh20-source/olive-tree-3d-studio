@@ -252,6 +252,8 @@ export function apply(state,text,opt={}){
   let t=tokenize(text); if(!t.length) return done();
   if(t.some(x=>x.k==='undo')&&!t.some(x=>['dim','num','item'].includes(x.k))){ undo=true; return done(); }
   { const i=t.findIndex(x=>x.k==='room'||x.k==='roomsize'); if(i>0&&t.slice(0,i).every(x=>['num','dim','by','sep'].includes(x.k))&&!t.slice(i+1).some(x=>x.k==='room')) t.unshift(...t.splice(i,1)); } // "16 by 16 bedroom"
+  // "here 1 TV unit": a quantity, not a 1 foot width
+  for(let i=t.length-2;i>=0;i--) if(t[i].k==='num'&&[1,2,3].includes(t[i].v)&&t[i+1].k==='item'&&t[i-1]?.k!=='by'&&t[i+1].v!=='door') t.splice(i,1);
   const bare=v=>{ if(s.unit==='mm') return v/25.4; if(s.unit==='in') return v; if(v>20){ notes.push(v+' taken as inches'); return v; } return v*12; };
   // resolve plain numbers: counts, room numbers, or lengths
   for(let i=0;i<t.length;i++){ if(t[i].k!=='num') continue;

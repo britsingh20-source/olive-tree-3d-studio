@@ -1,5 +1,6 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
+import {look,floorHit,frame,Spots} from './dist/site/ar.js';
 import {heading,turn,wallAt} from './dist/site/pan.js';
 import {settle,question,choose,answer,doorPlans} from './dist/site/advise.js';
 import {length,spread,convex} from './dist/site/measure.js';
@@ -91,4 +92,14 @@ eq([0,50,60,90,179,265,-90,-40].reduce((l,a)=>[...l,wallAt(a,l.at(-1))],[]),['ba
   eq(s.rooms[0].items.map(i=>[i.type,i.wall]),[['wardrobe','back'],['loft','back'],['tvunit','right'],['entpanel','front'],['dresser','left'],['wardrobe','left']]); eq(layout(s.rooms[0]).warn.length,0); }
 s=run('bedroom','entrance panelling 4 by 7'); eq(it(s,'entpanel').wall,'front'); k=talk('bedroom','tv unit 5 feet by 18 inches depth 16 inches','yes','7 feet'); eq([it(k.s,'panel').w,it(k.s,'panel').h],[60,84]); eq(layout(k.s.rooms[0]).items.find(x=>x.it.type==='panel').a,0);
 s=run('bedroom','wardrobe 7 by 8 depth 2 feet','wardrobe 5 by 8'); eq(s.rooms[0].items.length,2); s=run('bedroom','wardrobe 7 by 8 depth 2 feet','change wardrobe 5 by 8'); eq(s.rooms[0].items.length,1);
+// "here 1 TV unit" is a count; real widths still read
+for(const t of ['here 1 TV unit','here one tv unit means','here is one TV unit']) eq(dims(it(run(t),'tvunit')),[null,null,null],t); eq(it(run('1 tv unit 6 feet'),'tvunit').w,72); eq(it(run('7 by 8 wardrobe'),'wardrobe').w,84); eq(it(run('6 feet tv unit'),'tvunit').w,72);
+// units on the real wall: a wall 120 in away, phone held at 56 in; TV unit from 1 ft left to 5 ft right of centre
+{ const aim=(x,z,H=56)=>{const L=Math.hypot(x,H,z);return [x/L,-H/L,z/L];}, r3=a=>a.map(v=>Math.round(v*100)/100+0);
+  eq(r3(floorHit(aim(-12,-120),56)),[-12,-120]); eq(floorHit([0,.1,-1],56),null); eq(r3(look(0,90,0)),[0,0,-1]); eq(r3(look(90,90,0)),[-1,0,0]); eq(r3(look(0,60,0)),[0,-.5,-.87]);
+  for(const [p,q] of [[[-12,-120],[60,-120]],[[60,-120],[-12,-120]]]){const f=frame(p,q); eq([r3(f.o),r3(f.u),r3(f.n),f.len],[[-12,-120],[1,0],[0,1],72]);}
+  let s=run('hall','tv unit','new shoe rack 3 by 3 depth 1 feet'); const S=new Spots(60), room=()=>s.rooms[0], tv=()=>it(s,'tvunit'), need=S.need(0,room(),tv()); // held at 56 but set as 60
+  eq(S.mark(need,floorHit(aim(-12,-120),60)),null); S.mark(need,floorHit(aim(60,-120),60)); eq(S.need(0,room(),tv()),null); eq(Math.round(S.est.get('0:'+tv().id)),77);
+  tv().w=72; S.real('0:'+tv().id,72); eq(Math.round(S.H),56,'the said width corrects the holding height'); const lay=()=>layout(room()); eq(r3(S.place(0,room(),lay(),lay().items[0]).o),[-12,0,-120]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[60,0,-120],'next unit follows on the same wall');
+  S.redo=need; S.mark(need,[0,-100]); S.mark(need,[72,-100]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[72,0,-100],'after walking, all follow the re-marked unit'); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));

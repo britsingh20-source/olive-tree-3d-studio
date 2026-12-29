@@ -8,7 +8,7 @@ export const ORDER=['back','right','front','left'];
 export function wallAt(rel,now){ const a=(rel+360)%360,k=Math.round(a/90)%4,w=ORDER[k]; if(!now||w===now) return w; return Math.abs(turn(a,k*90))<35?w:now; } // stays on a wall until clearly past the corner
 const PX=8,SW=360*PX,SH=520;
 export class Pan{
-  constructor(o){this.o=o;this.rooms=new Map();this.h=null;this.on=e=>{if(e.alpha==null)return;const h=heading(e.alpha,e.beta,e.gamma);if(h==null)return;this.h=h;this.update();};}
+  constructor(o){this.o=o;this.rooms=new Map();this.h=null;this.on=e=>{if(e.alpha==null)return;this.raw=[e.alpha,e.beta,e.gamma];this.o.move?.();const h=heading(e.alpha,e.beta,e.gamma);if(h==null)return;this.h=h;this.update();};}
   static ask(){try{const D=window.DeviceOrientationEvent;if(!D)return Promise.resolve(false);return D.requestPermission?D.requestPermission().then(x=>x==='granted',()=>false):Promise.resolve(true);}catch{return Promise.resolve(false);}}
   start(){addEventListener('deviceorientation',this.on);} stop(){removeEventListener('deviceorientation',this.on);}
   room(){ const k=this.o.room(); if(!this.rooms.has(k)){ if(k>=0&&this.rooms.has(-1)){this.rooms.set(k,this.rooms.get(-1));this.rooms.delete(-1);} else this.rooms.set(k,{zero:this.h,wall:'back',bins:new Set(),last:null,cv:null}); } const r=this.rooms.get(k); r.zero??=this.h; return r; }

@@ -16,21 +16,22 @@ function label(text,{ghost,small}={}){
   x.fillStyle=ghost?'#7d5010':'#fff';x.textBaseline='middle';x.fillText(text,18,36);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,sizeAttenuation:false,transparent:true}));s.userData.px=[w/68*(small?17:21),small?17:21];s.renderOrder=20;return s;}
 
-export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true}={}){
+export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={}){
   const root=new T.Group(),pick=[],labels=[];const {L,W,H}=lay;
   const line=(pts,m,g)=>{const l=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))),m);if(m===dashM)l.computeLineDistances();l.renderOrder=m.depthTest?1:15;g.add(l);return l;};
   const put=(g,s,p)=>{s.position.set(...p);g.add(s);labels.push(s);};
   // floor always; walls only for sizes that were measured, and one-sided so they never block the view
   const plane=(w,h,col,p,ry,rx=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({color:col,roughness:1}));m.position.set(...p);m.rotation.set(rx,ry,0);root.add(m);};
-  plane(L,W,'#dcd6c8',[L/2,-.15,W/2],0,-Math.PI/2);
+  if(!ar){plane(L,W,'#dcd6c8',[L/2,-.15,W/2],0,-Math.PI/2);
   const grid=[];for(let x=0;x<=L+.01;x+=12)grid.push([x,-.05,0],[x,-.05,W]);for(let z=0;z<=W+.01;z+=12)grid.push([0,-.05,z],[L,-.05,z]);line(grid,new T.LineBasicMaterial({color:'#c4bca9'}),root);
   if(r.l!=null){plane(L,H,'#f1eee5',[L/2,H/2,-.15],0);plane(L,H,'#f1eee5',[L/2,H/2,W+.15],Math.PI);}
   if(r.w!=null){plane(W,H,'#e9e6dc',[-.15,H/2,W/2],Math.PI/2);plane(W,H,'#e9e6dc',[L+.15,H/2,W/2],-Math.PI/2);}
-  if(sizes&&selected==null){if(r.l!=null)put(root,label(fmt(L,u),{small:true}),[L/2,0,W+4]);if(r.w!=null)put(root,label(fmt(W,u),{small:true}),[L+4,0,W/2]);if(r.h!=null)put(root,label(fmt(H,u),{small:true}),[L,H/2,W*.02]);}
+  if(sizes&&selected==null){if(r.l!=null)put(root,label(fmt(L,u),{small:true}),[L/2,0,W+4]);if(r.w!=null)put(root,label(fmt(W,u),{small:true}),[L+4,0,W/2]);if(r.h!=null)put(root,label(fmt(H,u),{small:true}),[L,H/2,W*.02]);}}
 
   for(const g of lay.items){const it=g.it,X=TYPES[it.type],{w,h,d}=g,ghost=g.miss.length>0,G=new T.Group(),sel=it.id===selected;G.userData.id=it.id;
     const wall=it.wall;
-    if(wall==='left'){G.rotation.y=Math.PI/2;G.position.set(0,g.y,g.a+w);}else if(wall==='right'){G.rotation.y=-Math.PI/2;G.position.set(L,g.y,g.a);}else if(wall==='front'){G.rotation.y=Math.PI;G.position.set(L-g.a,g.y,W);}else G.position.set(g.a,g.y,0);
+    if(ar){const t=ar(g);if(!t)continue;G.matrixAutoUpdate=false;G.matrix.makeBasis(new T.Vector3(t.u[0],0,t.u[1]),new T.Vector3(0,1,0),new T.Vector3(t.n[0],0,t.n[1])).setPosition(...t.o);}
+    else if(wall==='left'){G.rotation.y=Math.PI/2;G.position.set(0,g.y,g.a+w);}else if(wall==='right'){G.rotation.y=-Math.PI/2;G.position.set(L,g.y,g.a);}else if(wall==='front'){G.rotation.y=Math.PI;G.position.set(L-g.a,g.y,W);}else G.position.set(g.a,g.y,0);
     const box=(bw,bh,bd,x,y,z,key)=>{const m=new T.Mesh(unit,mat(key,ghost));m.scale.set(Math.max(bw,.05),Math.max(bh,.05),Math.max(bd,.05));m.position.set(x+bw/2,y+bh/2,z+bd/2);m.userData.id=it.id;G.add(m);pick.push(m);return m;};
     const key=it.type==='wardrobe'?'wood':COL[it.type]||'#c3b190',inner='#efe6d4';
     // carcass depth stays exact: front thickness .7 in is taken from inside d
