@@ -9,7 +9,7 @@ Changed 2026-12-29 (Bright): not voice alone. One **Start** button opens the cam
 - The camera does not measure. Every size comes from what he says or types.
 - Video: canvas copy of the camera with captions (what he said, what was understood), room and time burnt in. Saved in IndexedDB on the phone every 3 s; Save/Share/Delete under List & share. No sound by default, because on many phones speech recognition and recording cannot share the mic; "Record sound also" is a choice under Sites.
 - Kitchen sections (`PARTS`) run left to right as he faces the wall. A section without a width takes the balance; several share it equally. If the total was not said, it is the sum of the sections.
-- Shutter count when not said: fewest that keep each at or below `MAX_SHUTTER` (21 in, chosen by Claude, NOT confirmed by Bright). A loft follows the wardrobe's count. Sizes are nominal: no gaps or edge banding deducted, so not a cutting list. Base shutter height is given only after skirting and granite thickness are said.
+- Shutter count when not said: as near to 18 in as the width allows, pairs preferred (`autoCount`). A loft follows the wardrobe's count. Sizes are nominal: no gaps or edge banding deducted, so not a cutting list. Base shutter height is given only after skirting and granite thickness are said.
 - Drawer counts for cutlery/drawers/thali/basket that were not said are only drawn, not measured facts.
 - Lengths in inches; `null` = not measured. Unmeasured sizes use placeholder values only for drawing, are dashed/see-through, labelled "?" and listed as NOT MEASURED. Never copy placeholder values from `TYPES` into a client's design.json.
 - Shutter splits, colours and positions along a wall that were not spoken are only for looks. "From left" is as you face that wall.
@@ -23,10 +23,20 @@ Changed 2026-12-29 (Bright): not voice alone. One **Start** button opens the cam
 - He asked for automatic room and unit sizes from the camera. iPhone browsers have no WebXR AR (caniuse, checked 2026-12-29), so a web page cannot do it there. Apple RoomPlan needs a LiDAR iPhone Pro and a native app, and is centimetres off.
 - Instead: **Measure** (`dist/site/measure.js`). One photo, 4 corners of a flat rectangle of known size on the same face, then two points. It shows a likely error, fills the size being asked for, and marks it "(photo)" until it is said or typed. The likely error covers marking only, not lens distortion. Estimate only; never use photo sizes for a cutting list.
 
+## The conversation (2026-12-29)
+
+Bright asked for an interactive model: he says "here is the wardrobe, 8.5 feet", it suggests door plans and what fits the balance, he answers, the 3D follows. `dist/site/advise.js`: `question(state)` is the next question with numbered choices, `answer()` matches spoken words to a choice, `choose()` applies it, `settle()` returns to unfinished items. Questions are read aloud (mic off meanwhile); can be turned off under Sites.
+
+- Confirmed by Bright: 2 doors = 3 ft, 4 doors = 6 ft (`DOOR` = 18 in, replaces the earlier 21 in guess). His example: 8.5 ft = 4 doors (6 ft) + 2.5 ft for a dressing unit or a once-worn clothes box.
+- Using 18 in for kitchens and lofts, the width ranges for balance units (`REST`), and quick sizes marked "usual" are Claude's suggestions, not confirmed. A quick size counts only after he picks it.
+- Order: width, doors, balance unit, side, height, depth, loft. Kitchen: base unit size, then sections until the balance is used.
+- He has an iPhone 17 and still wants the size itself taken automatically. Not possible from a web page there; he says or types the width.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
 - Local headless Chromium, SwiftShader (not a real GPU), 390x800 touch, with simulated speech results: bedroom and kitchen built live, front/fit, list, edit sheet, drag, reload, undo. Screenshots inspected.
 - Same setup with Chromium's fake camera: filming, captions, kitchen sections, his bedroom sentence, stop, saved MP4 downloaded and its frames checked, section editing, camera refused. 
 - Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
-- Not tested: a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
+- His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
+- Not tested: spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.

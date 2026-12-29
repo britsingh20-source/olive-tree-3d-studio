@@ -14,6 +14,7 @@ export const TYPES = {
   shoe:{label:'Shoe rack',need:'whd',w:36,h:36,d:14,sq:1},
   pooja:{label:'Pooja unit',need:'whd',w:36,h:84,d:18,sq:1},
   study:{label:'Study table',need:'whd',w:48,h:30,d:22,sq:1},
+  worn:{label:'Once-worn clothes box',need:'whd',w:24,h:84,d:24,sq:1},
   dresser:{label:'Dressing unit',need:'whd',w:30,h:72,d:16,sq:1},
   shelf:{label:'Open shelves',need:'whd',w:36,h:36,d:10,lift:48,sq:1},
   seat:{label:'Window seat',need:'whd',w:60,h:18,d:20,sq:1},
@@ -35,8 +36,8 @@ export const PARTS = {
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
   open:{label:'Open',front:'open'},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
-export const MAX_SHUTTER = 21; // inches; when the number of shutters is not said, use as few as keep each one within this
-export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','dresser'];
+export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
+export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
 export const WALLS = {back:'Back wall',left:'Left wall',right:'Right wall',front:'Entrance wall'};
 const DIM = {w:'width',h:'height',d:'depth'};
 
@@ -53,6 +54,7 @@ add('item','crockery','crockery unit|crockery|display unit');
 add('item','shoe','shoe rack|shoe|shoe unit|shoe stand|shoerack');
 add('item','pooja','pooja unit|pooja|puja|puja unit|pooja cabinet|mandir|பூஜை');
 add('item','study','study table|study unit|study|table|office table|work table');
+add('item','worn','once worn|once worn clothes|once worn cloth|once worn clothes box|once worn cloth box|one use cloth box|one use cloth|one time use cloth|one time use cloth box|used cloth box|used clothes box|used clothes|waste cloth box|waste cloth|worn clothes|cloth box|clothes box|laundry box|laundry');
 add('item','dresser','dressing unit|dressing table|dresser|dressing');
 add('item','shelf','open shelves|open shelf|open rack|wall shelf|rack');
 add('item','seat','window seat|bay window|bay seat|bay window seat|bay window seating|bay window sitting|bay window setting|bay window sit out|bay sitting|bay seating|window sitting|window seating|sitting|seating|seat');
@@ -215,7 +217,8 @@ export function tokenize(text){
 export function newState(name=''){ return {v:1,name,unit:'ft',seq:1,rooms:[],cur:-1,target:null,wall:'back',log:[]}; }
 export const clone = s => JSON.parse(JSON.stringify(s));
 function room(s,name){
-  let i=s.rooms.findIndex(r=>r.name===name);
+  let i=s.rooms.findIndex(r=>r.name===name); const c=s.rooms[s.cur];
+  if(i<0&&c&&/^Room \d+$/.test(c.name)&&!c.items.length){ c.name=name; i=s.cur; } // size said first, name after
   if(i<0){ s.rooms.push({name,l:null,w:null,h:null,items:[],notes:[]}); i=s.rooms.length-1; }
   s.cur=i; s.part=null; s.wall='back'; s.target='room'; return s.rooms[i];
 }
@@ -223,7 +226,7 @@ export function curRoom(s){ return s.rooms[s.cur]||room(s,'Room 1'); }
 export const findItem = (s,id) => curRoomRO(s)?.items.find(i=>i.id===id)||null;
 const curRoomRO = s => s.rooms[s.cur]||null;
 export function itemName(r,it){ const same=r.items.filter(x=>x.type===it.type); return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
-function create(s,type){
+export function create(s,type){
   const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};
   if(type==='loft'){ const p=[...r.items].reverse().find(x=>['wardrobe','tall','crockery','top'].includes(x.type)&&!r.items.some(y=>y.on===x.id)); if(p){ it.on=p.id; it.wall=p.wall; } }
   r.items.push(it); s.target=it.id; return it;
@@ -244,6 +247,7 @@ export function apply(state,text,opt={}){
   if(nm){ const r=curRoom(s), it=findItem(s,s.target); (it||r).notes.push(nm[1].trim()); changes.push('Note on '+(it?itemName(r,it):r.name)+': '+nm[1].trim()); return done(); }
   let t=tokenize(text); if(!t.length) return done();
   if(t.some(x=>x.k==='undo')&&!t.some(x=>['dim','num','item'].includes(x.k))){ undo=true; return done(); }
+  { const i=t.findIndex(x=>x.k==='room'||x.k==='roomsize'); if(i>0&&t.slice(0,i).every(x=>['num','dim','by','sep'].includes(x.k))&&!t.slice(i+1).some(x=>x.k==='room')) t.unshift(...t.splice(i,1)); } // "16 by 16 bedroom"
   const bare=v=>{ if(s.unit==='mm') return v/25.4; if(s.unit==='in') return v; if(v>20){ notes.push(v+' taken as inches'); return v; } return v*12; };
   // resolve plain numbers: counts, room numbers, or lengths
   for(let i=0;i<t.length;i++){ if(t[i].k!=='num') continue;
@@ -294,6 +298,7 @@ export function apply(state,text,opt={}){
       const r=curRoom(s), key={w:'l',d:'w',h:'h'}[f]; if(!key) return;
       r[key]=v; r.ph=(r.ph||[]).filter(k=>k!==key); changes.push(r.name+': '+{l:'back wall',w:'side wall',h:'ceiling height'}[key]+' '+fmt(v,s.unit)); return;
     }
+    if(f==='w'){ target.q={...target.q,doors:0,rest:0,side:0}; target.rest=target.space=target.mate=null; if(target.planned){ target.doors=null; target.planned=false; } }
     target[f]=v; target.ph=(target.ph||[]).filter(k=>k!==f); if(f==='x') target.fr=null; if(f==='fr') target.x=null; if(f==='lift') target.on=null;
     changes.push(label(target)+': '+({x:'from left',fr:'from right',lift:'from floor'}[f]||DIM[f])+' '+fmt(v,s.unit));
   };
@@ -399,7 +404,7 @@ export function apply(state,text,opt={}){
 
 // Width of a unit when every section in it was measured but the total was not said.
 export function partSum(it){ return it.parts?.length&&it.parts.every(p=>p.w!=null)?it.parts.reduce((a,p)=>a+p.w,0):null; }
-export const autoCount = w => Math.max(1,Math.ceil(w/MAX_SHUTTER-.02));
+export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;n<60;n++){ const c=Math.abs(w/n-DOOR)+(n%2?2:0); if(c<b-1e-9){b=c;best=n;} } return best; }
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
   const fixed=it.parts.reduce((a,p)=>a+(p.w||0),0), open=it.parts.filter(p=>p.w==null).length, rest=total-fixed; let x=0;
@@ -411,7 +416,7 @@ export function shutterCount(r,g){ const it=g.it; if(!FRONTED.includes(it.type)|
   const p=it.type==='loft'&&g.P?.it; if(p?.doors&&Math.abs(g.w-g.P.w)<.1) return p.doors; return autoCount(g.w); }
 // Shutter sizes in words. A height is given only when everything it depends on was measured.
 export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.includes('w'), out=[];
-  const base=it.type==='base', hh=it.h==null||it.drawers&&!it.parts?.length?null:base?(it.sk!=null&&it.ct!=null?it.h-it.sk-it.ct:null):it.h-(it.sk||0), size=w=>f(w)+(hh?' × '+f(hh):' wide');
+  const base=it.type==='base', H=g.miss.includes('h')?null:g.h, hh=H==null||it.drawers&&!it.parts?.length?null:base?(it.sk!=null&&it.ct!=null?H-it.sk-it.ct:null):H-(it.sk||0), size=w=>f(w)+(hh?' × '+f(hh):' wide');
   if(!W) return out;
   if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], n=P.front==='doors'?q.n:0;
       if(q.w<=0) out.push(P.label+': no width left'); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':''):q.p.n?': '+q.p.n:'')); }
@@ -422,7 +427,7 @@ export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.inc
 
 // What to ask for next, in the order things are measured.
 export function missing(r,it){ const T=TYPES[it.type], p=it.on&&r.items.find(x=>x.id===it.on);
-  return [...(T.order||'whd')].filter(f=>T.need.includes(f)&&it[f]==null&&!(f==='w'&&partSum(it)!=null)&&!(it.type==='loft'&&f==='w'&&p&&(p.w??partSum(p))!=null)); }
+  return [...(T.order||'whd')].filter(f=>T.need.includes(f)&&it[f]==null&&!(it.cover&&f==='d')&&!(it.same!=null&&r.items.find(x=>x.id===it.same)?.[f]!=null)&&!(f==='w'&&partSum(it)!=null)&&!(it.type==='loft'&&f==='w'&&p&&(p.w??partSum(p))!=null)); }
 export function prompt(s){
   const r=curRoomRO(s); if(!r) return 'Say the room first, like “Kitchen”';
   const it=findItem(s,s.target);
@@ -437,7 +442,8 @@ export function layout(r){
   const out=new Map(), warn=[];
   const size=it=>{ const T=TYPES[it.type], p=it.on!=null?r.items.find(x=>x.id===it.on):null, P=p&&out.get(p.id), g={it,miss:missing(r,it)};
     const stack=P&&!['top','shelf','window','mirror','ac','switch','panel'].includes(it.type);
-    g.w=it.w??partSum(it)??(P&&stack?P.w:T.w); g.d=it.d??(P&&stack?P.d:T.d); g.h=it.h??(T.full&&r.h?r.h:T.h);
+    const M=it.same!=null?r.items.find(x=>x.id===it.same):null;
+    g.w=it.w??partSum(it)??(P&&stack?P.w:T.w); g.d=it.d??M?.d??(P&&stack?P.d:T.d); g.h=it.h??M?.h??(T.full&&r.h?r.h:T.h);
     g.y=it.lift??(stack?P.y+P.h:(T.lift??0)); if(it.type==='beam'&&it.lift==null&&r.h) g.y=r.h-g.h; g.P=P||null; return g; };
   const place=(wall,start,len)=>{ // along-wall coordinate; back/right/front measured from the viewer's left, left wall from the back corner
     for(const it of r.items.filter(i=>i.wall===wall)){ const g=size(it); const rev=wall==='left';
@@ -462,16 +468,14 @@ export function layout(r){
     if(r.h!=null&&g.y+g.h>r.h+.13&&g.it.h!=null) warn.push({id:g.it.id,over:g.y+g.h-r.h,what:n+' is above the ceiling by '}); }
   return {L,W,H,items:[...out.values()],warn};
 }
-export const sqft = g => TYPES[g.it.type].sq&&g.it.h!=null&&!g.miss.includes('w') ? g.w*g.h/144 : null;
+export const sqft = g => TYPES[g.it.type].sq&&!g.miss.includes('h')&&!g.miss.includes('w') ? g.w*g.h/144 : null;
 
 export function summary(s){
   const lines=['*'+(s.name||'Site')+' – measurements*'];
   for(const r of s.rooms){ lines.push('','*'+r.name+'*'); const f=v=>fmt(v,s.unit);
     if(r.l!=null||r.w!=null||r.h!=null) lines.push('Room: '+[['l','back wall '],['w','side wall '],['h','ceiling ']].filter(([k])=>r[k]!=null).map(([k,n])=>n+f(r[k])+(r.ph?.includes(k)?' (from photo, check with tape)':'')).join(', '));
     layout(r).items.sort((a,b)=>r.items.indexOf(a.it)-r.items.indexOf(b.it)).forEach((g,i)=>{ const it=g.it, T=TYPES[it.type];
-      const dims=['w','h','d'].filter(k=>it[k]!=null).map(k=>k.toUpperCase()+' '+f(it[k])+(it.ph?.includes(k)?' (from photo, check with tape)':''));
-      if(it.type==='loft'&&it.w==null&&!g.miss.includes('w')) dims.unshift('W '+f(g.w)+' (same as '+itemName(r,g.P.it).toLowerCase()+')');
-      if(it.w==null&&partSum(it)!=null) dims.unshift('W '+f(g.w));
+      const dims=['w','h','d'].filter(k=>it[k]!=null||(T.need.includes(k)&&!g.miss.includes(k)&&!(it.cover&&k==='d'))).map(k=>k.toUpperCase()+' '+f(g[k])+(it.ph?.includes(k)?' (from photo, check with tape)':''));
       const a=sqft(g), x=[...dims,...(it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');

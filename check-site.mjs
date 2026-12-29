@@ -1,5 +1,6 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
+import {settle,question,choose,answer,doorPlans} from './dist/site/advise.js';
 import {length,spread,convex} from './dist/site/measure.js';
 import {setSize,sizeTargets,sections,shutterLines,apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
 const run=(...u)=>u.reduce((s,t)=>apply(s,t).state,newState('Test'));
@@ -52,8 +53,8 @@ for(const u of [['kitchen','base unit 10 feet by 34 inches depth 2 feet','2 feet
  ['kitchen','base unit 10 feet height 34 inches depth 2 feet','cutlery','2 feet','basket','2 feet','oil pull out','1 foot','only shutters'],
  ['kitchen','base unit 10 feet height 34 inches depth 2 feet','2 feet','this should be the cutlery','2 feet','it should be the basket','1 foot','oil pull out','only shutters'],
  ['kitchen base unit 10 feet by 34 inches cutlery 2 feet basket 2 feet oil pull out 1 feet only shutters','depth 2 feet']]){
-  s=run(...u); eq(parts(s),want,u.join(' / ')); eq(dims(it(s,'base')),[120,34,24],u.join(' / ')); g=layout(s.rooms[0]).items[0]; const S=sections(g.it,g.w); eq([S.list[3].x,S.list[3].w,S.list[3].n],[60,60,3],u.join(' / ')); }
-eq(shutterLines(s.rooms[0],g,'ft')[3],'Shutters 5\' 0" (balance width): 3 shutters, each 1\' 8" wide (calculated)');
+  s=run(...u); eq(parts(s),want,u.join(' / ')); eq(dims(it(s,'base')),[120,34,24],u.join(' / ')); g=layout(s.rooms[0]).items[0]; const S=sections(g.it,g.w); eq([S.list[3].x,S.list[3].w,S.list[3].n],[60,60,4],u.join(' / ')); }
+eq(shutterLines(s.rooms[0],g,'ft')[3],'Shutters 5\' 0" (balance width): 4 shutters, each 1\' 3" wide (calculated)');
 s=run('kitchen','base unit 10 feet by 34 inches depth 2 feet','cutlery 2 feet','2 shutters 3 feet','skirting 4 inches','granite 1 inch'); eq(parts(s),[['cutlery',24],['shutters',36]]); eq(shutterLines(s.rooms[0],layout(s.rooms[0]).items[0],'ft'),['Cutlery 2\' 0"','Shutters 3\' 0": 2 shutters, each 1\' 6" × 2\' 5"','Not decided: 5\' 0"']);
 s=run('kitchen','cutlery 2 feet','basket 2 feet','sink 3 feet'); eq(layout(s.rooms[0]).items[0].w,84,'total comes from the sections'); eq(it(s,'base').w,null); eq(prompt(s),'Base unit height?');
 s=run('kitchen','base unit 4 feet','cutlery 2 feet basket 3 feet'); eq(layout(s.rooms[0]).warn[0].over,12);
@@ -69,4 +70,17 @@ s=run('wardrobe 7 by 8 only shutters'); eq(s.rooms[0].items.length,1); eq(it(s,'
   const near=(a,b)=>Math.abs(a-b)<1e-6; eq(near(length(rect(50,40,8.268,11.693),8.268,11.693,cam(0,70),cam(120,70)),120),true,'exact marks give the exact size');
   const e=q=>spread(rect(...q),q[2],q[3],cam(0,70),cam(120,70),2); eq(e([30,0,36,84])<e([50,40,8.268,11.693])/4,true,'a door is a far better reference than A4'); eq(convex([[0,0],[1,1],[1,0],[0,1]]),false); }
 s=run('kitchen','base unit 10 feet'); eq(sizeTargets(s)[0].label,'Base unit height'); r=setSize(s,sizeTargets(s)[0].key,34); eq(it(r,'base').h,34); assert.match(summary(r),/from photo, check with tape/); r=run('kitchen','base unit 10 feet'); r=apply(setSize(r,sizeTargets(r)[0].key,34),'height 33 inches').state; eq(it(r,'base').ph,[]);
+// the conversation: what he says -> what it asks next
+const talk=(...u)=>{let s=newState('T');const asked=[];for(const t of u){const q=question(s),k=answer(q,t),r=(k>=0&&choose(s,q,k))||apply(s,t);s=settle(r.state);asked.push(question(s)?.text);}return {s,asked};};
+s=run('16 by 16 bedroom','wardrobe 8.5 feet'); eq([s.rooms.length,s.rooms[0].name,s.rooms[0].l,s.rooms[0].w],[1,'Bedroom',192,192]); s=run('16 by 16 room','bedroom'); eq([s.rooms.length,s.rooms[0].name],[1,'Bedroom']); s=run('bedroom 12 by 10','16 by 12 kitchen'); eq(s.rooms.map(r=>[r.name,r.l]),[['Bedroom',144],['Kitchen',192]]);
+eq(doorPlans(102).map(p=>[p.n,p.rest]),[[4,30],[2,66],[6,0],[5,0]]); eq(doorPlans(72)[0],{n:4,rest:0}); eq(doorPlans(36).some(p=>p.n===2&&!p.rest),true);
+let k=talk('bedroom 16 by 16','here is the wardrobe','8.5 feet width'); eq(k.asked,['Free on the back wall: 16\' 0". What is next?','Wardrobe width?','Wardrobe is 8\' 6". How many doors?']);
+for(const [d,x] of [['four door','dressing unit'],['4 doors','2'.replace('2','one')],['4','dressing unit we can place'],['option 1','option one']]){
+  k=talk('bedroom 16 by 16','wardrobe 8.5 feet',d,x,'right side'); eq([it(k.s,'wardrobe').w,it(k.s,'wardrobe').doors,it(k.s,'dresser')?.w],[72,4,30],d+' / '+x); eq(k.asked.at(-1),'Wardrobe height?'); }
+k=talk('bedroom 16 by 16 by 10','wardrobe 8.5 feet','4 door','waste one use cloth box','left side','7 feet','2 feet','over both','3 feet');
+eq([it(k.s,'worn').w,it(k.s,'loft').w,it(k.s,'loft').h,it(k.s,'loft').cover],[30,102,36,true]); g=layout(k.s.rooms[0]); eq(g.items.map(x=>[x.it.type,x.a,x.w,x.y,x.h,x.d]),[['worn',0,30,0,84,24],['wardrobe',30,72,0,84,24],['loft',0,102,84,36,24]]); eq(k.asked.at(-1),'Free on the back wall: 7\' 6". What is next?'); eq(g.warn.length,0);
+k=talk('bedroom','wardrobe 8.5 feet','6 doors'); eq([it(k.s,'wardrobe').w,it(k.s,'wardrobe').doors],[102,6]); k=talk('bedroom','wardrobe 8.5 feet','4 door','wardrobe width 7 feet'); eq([it(k.s,'wardrobe').doors,k.asked.at(-1)],[null,'Wardrobe is 7\' 0". How many doors?']);
+k=talk('bedroom','wardrobe 8.5 by 7','4 doors','no','depth 2 feet','no'); eq(k.s.rooms[0].items.length,1); eq(k.asked.slice(-2),['Loft above the wardrobe?','What is next?']);
+k=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet','cutlery','2 feet','2 feet basket','only shutters'); eq(k.asked,['Kitchen size? Or say an item','10\' 0" base unit. What comes first, from the left?','Cutlery width?','8\' 0" balance. What comes next?','6\' 0" balance. What comes next?','What is next?']);
+{ let s=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet').s; for(const l of ['Basket','2\' 0"','Only shutters']){const q=question(s);s=choose(s,q,q.opts.findIndex(o=>o.label===l)).state;} eq(parts(s),[['basket',24],['shutters',null]]); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));
