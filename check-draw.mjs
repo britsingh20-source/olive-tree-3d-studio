@@ -1,8 +1,8 @@
 // Source test for /draw/: stroke -> shape -> questions -> sizes. Not a visual or microphone test.
-import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d8';
-import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d8';
-import {free} from './dist/draw/stretch.js?v=d8';
-import {layout,summary,findItem} from './dist/site/parse.js?v=s16';
+import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d9';
+import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d9';
+import {free} from './dist/draw/stretch.js?v=d9';
+import {layout,summary,findItem} from './dist/site/parse.js?v=s17';
 let n=0,bad=0;const eq=(a,b,m)=>{n++;if(JSON.stringify(a)!==JSON.stringify(b)){bad++;console.log('FAIL',m||new Error().stack.split('\n')[2].trim(),JSON.stringify(a),'expected',JSON.stringify(b));}};
 const wob=(v,i)=>v+Math.sin(i*2.1)*2.2, line=(...c)=>{const o=[];for(let k=1;k<c.length;k++)for(let i=0;i<20;i++){const t=i/20;o.push([wob(c[k-1][0]+(c[k][0]-c[k-1][0])*t,i),wob(c[k-1][1]+(c[k][1]-c[k-1][1])*t,i+3)]);}o.push(c.at(-1));return o;}, r4=r=>[r.x0,r.z0,r.x1,r.z1];
 for(const t of ['10 by 8','10x8','10 feet by 8 feet','10*8','ten by eight']){const s=floor(t,'Kitchen');eq([s?.rooms[0].name,s?.rooms[0].l,s?.rooms[0].w],['Kitchen',120,96],t);} eq(floor('16 by 16 kitchen height 10 feet','Kitchen').rooms[0].h,120); eq(floor('hello','Kitchen'),null);
@@ -69,4 +69,12 @@ const Lf=x=>x.rooms[0].items.filter(i=>i.rc).map(i=>[i.wall,i.x,i.w,i.d,i.lift,i
 [b2,l]=say(k,'fridge'); eq([ask(b2).floor,l[0]],['fridge','Where does the fridge space come? Tap that place on the floor.']); eq(wallFree(b2.rooms[0],'right'),[{a:24,b:96}]); eq(tapFloor(b2,6,40).understood,false,'the slab stands there'); b2=tapFloor(b2,116,88).state; eq(ask(b2).text,'Fridge space: width? 6\' 0" is free here.'); eq(reply(b2,ask(b2),'7 feet').why,'Only 6\' 0" is free here. Say a smaller size.'); [b2]=say(b2,'3 feet','6 feet','30 inches'); const fr=b2.rooms[0].items.at(-1); eq([fr.type,fr.wall,fr.x,fr.w,fr.h,fr.d],['fridge','right',60,36,72,30],'against the end he tapped');
 eq(ask(b2).opts.map(o=>o.label),['Loft on another wall','Tall unit','Crockery unit','Draw another']); [b2]=say(b2,'tall unit','right wall','2 feet','7 feet','2 feet'); eq([b2.rooms[0].items.at(-1).x,b2.rooms[0].items.at(-1).w],[36,24],'beside the fridge'); eq(layout(b2.rooms[0]).warn,[]);
 [b2]=say(k,'crockery'); b2=addShapes(b2,S([117,40],[117,84])); eq([b2.rooms[0].items.at(-1).type,b2.want??null],['crockery',null],'or drawn with the pen');
+// the slab stops 9 inches before the left wall: slab, basin shutters, and top unit go up to the wall
+{ const mk=(x0,at)=>{ let s=addShapes(floor('10 by 8','Kitchen'),S([20,10],[112,11],[111,88])); [s]=say(s,'slab','keep all','all sides 34 inches','both sides 2 feet'); const b=s.rooms[0].items[0]; eq(b.wall,'back'); const e=b.x+b.w; b.x=x0; b.w=e-x0; b.k={}; return s; };
+let g=mk(9); eq(ask(g).text,'0\' 9" is left open here up to the wall. Cover it?'); eq(ask(g).mark,{id:1,a:-9,b:0}); let [y]=say(g,'yes'); eq([y.rooms[0].items[0].x,y.rooms[0].items[0].w],[0,120]); eq(ask(y).fix,'sink');
+// the kitchen in his picture: everything is already placed
+let [o]=say(g,'leave it open'); o=tapPlace(o,{fix:'sink'},30,10).state; [o]=say(o,'ok','no stove','units below','our usual system','top units above','2 feet','1 foot','rest all shutters'); const b0=o.rooms[0].items[0],sk=b0.fix[0].at,tail=b0.parts.filter(p=>!p.s&&p.t!=='shutters').map(p=>[p.t,p.x,p.w]); delete b0.k.gapl;
+const tg=o.target; [y]=say(o,'yes'); const n0=y.rooms[0].items[0],t0=y.rooms[0].items.find(i=>i.above===1); eq(y.target,tg); eq([n0.x,n0.w,n0.fix[0].at],[0,120,sk+9],'the basin itself does not move'); eq(n0.parts.filter(p=>!p.s&&p.t!=='shutters').map(p=>[p.t,p.x,p.w]),tail.map(([t,x,w])=>[t,x+9,w]),'other units stay where they were'); eq([n0.parts[0].t,n0.parts[0].x],['shutters',0]);
+for(const x of y.rooms[0].items){ let at=0,ok=true; for(const p of x.parts){ if(Math.abs(p.x-at)>.7) ok=false; at=p.x+p.w; } eq(ok&&Math.abs(at-x.w)<.7,true,'no open piece in '+x.type+x.id); } eq([t0.x,t0.parts[0].x],[0,0],'top unit too'); eq(layout(y.rooms[0]).warn,[]); eq(ask(y).id.startsWith('next'),true);
+[o]=say(o,'leave it open'); [y]=say(o,'extend the shutter to the wall'); eq(y.rooms[0].items[0].x,0,'said later'); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' draw checks passed');

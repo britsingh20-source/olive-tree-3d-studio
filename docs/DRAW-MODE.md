@@ -73,3 +73,9 @@ Checked: `node check-draw.mjs` (102 passed), `node check-site.mjs` (202 passed),
 Not decided with Bright yet: inside fittings of the tall and crockery units (now plain shutters), and usual masala box width.
 
 Checked: `node check-draw.mjs` (129 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.
+
+## Cover the piece up to the wall (29 Dec 2026)
+
+Bright's picture showed the slab, basin shutters and top unit stopping short of the left wall. When a slab end is less than 2 ft from the wall and nothing stands there, the app highlights the piece and asks to cover it. "Yes" extends the slab, the shutters below and the top unit above; the basin, stove and other units stay where they are. This also works on kitchens saved earlier. "Leave it open" is remembered (`k.gapl`, `k.gapr`); saying "extend the shutter to the wall" later still works.
+
+Checked: `node check-draw.mjs` (146 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run that reopened a saved kitchen. Not tested on a real iPhone.

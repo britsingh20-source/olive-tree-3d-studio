@@ -1,8 +1,8 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s16';
-import {question,choose,answer} from '../site/advise.js?v=s16';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d8';
-import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d8';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s17';
+import {question,choose,answer} from '../site/advise.js?v=s17';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d9';
+import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d9';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -38,7 +38,8 @@ const KIND={kitchen:[['Base unit (slab)','base',/slab|counter|platform|base|bott
 export const kinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIND.other.filter(k=>!KIND.kitchen.some(q=>q[1]===k[1]))]:[...KIND.other,...KIND.kitchen.filter(k=>!KIND.other.some(q=>q[1]===k[1]))];
 const setKind=(s,id,ty)=>{const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
-export function ask(s){
+export function ask(s){ const q=askNext(s); return q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&wallGap(s)||q; }
+function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; const it=findItem(s,s.target); if(s.want) return where(s,r);
   if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':'Take the pen and draw the slab on the floor.',say:r.items.length?'Draw the next one.':'Now draw the slab on the floor.',opts:[]};
   const G=group(r,it),n=name(r,it);
@@ -93,9 +94,19 @@ function loftAsk(s,r,it){ const f=v=>fmt(v,s.unit),L=r.items.filter(x=>x.rc),q=L
   const lift=L[0].lift;
   return one('d','Depth of the loft slab?','Depth',[[24,''],[18,'']])||one('lift','From the floor to the top of the loft slab?','Height from floor',[[84,''],[90,''],[96,'']])||one('h','Loft shutter height? From the loft slab to the ceiling.','Shutter height',[...(r.h!=null&&r.h-lift>6?[[r.h-lift,'up to the ceiling']]:[]),...[24,30,36].filter(v=>r.h==null||v!==r.h-lift).map(v=>[v,''])])
     ||{id:'nextloft'+r.items.length+it.id,kind:'choice',text:'Loft shutters are ready. What next?',say:'Loft is ready. What next?',opts:more(r,it,L)}; }
+// ---------- a slab that stops a little before the wall: cover that piece too ----------
+function gapsAtWall(r,all){ const out=[]; for(const b of r.items){ if(b.type!=='base'||b.off>6||b.x==null||b.w==null||b.h==null||b.d==null) continue; const n=wlen(r,b.wall),used=taken(r,b.wall,b.id);
+    for(const [end,a,e] of [['l',0,b.x],['r',b.x+b.w,n]]){ const g=e-a; if(g<.6||g>=24||(!all&&b.k?.['gap'+end])||used.some(([p,q])=>p<e-.6&&q>a+.6)) continue; out.push({b,end,g}); } } return out; }
+function fillEnd(x,end){ if(!x.parts.length) return; x.parts.sort((p,q)=>(p.x??0)-(q.x??0)); const p=end==='l'?x.parts[0]:x.parts.at(-1),g=end==='l'?p.x:x.w-p.x-p.w; if(!(g>.1)) return; if(p.t==='shutters'&&!p.s&&g<18){ if(end==='l') p.x-=g; p.w+=g; p.n=null; } else x.parts.push({t:g<9?'blank':'shutters',x:end==='l'?0:x.w-g,w:g,n:null}); x.parts.sort((p,q)=>p.x-q.x); }
+function toTheWall(s,id,end,g){ const c=clone(s),r=room(c),b=findItem(c,id),n=wlen(r,b.wall),tops=r.items.filter(t=>t.type==='top'&&t.above===id&&t.w!=null&&Math.abs(end==='l'?t.x-b.x:t.x+t.w-b.x-b.w)<1);
+  for(const x of [b,...tops]){ if(end==='l'){ for(const p of x.parts) if(p.x!=null) p.x+=x.x; for(const y of x.fix||[]) y.at+=x.x; x.w+=x.x; x.x=0; } else x.w=n-x.x; if(x.drawn) x.drawn.w=0; }
+  wet(c); for(const x of [b,...tops]) if(x.parts.some(p=>p.x!=null)) fillEnd(x,end); return done(c,'Slab and shutters extended '+fmt(g,s.unit)+' to the wall'); }
+function wallGap(s){ const r=room(s); if(!r) return null; const z=gapsAtWall(r)[0]; if(!z) return null; const {b,end,g}=z,f=fmt(g,s.unit),back=s.target;
+  return {id:b.id+'gap'+end+Math.round(g),kind:'choice',on:b.id,pop:true,mark:{id:b.id,a:end==='l'?-g:b.w,b:end==='l'?0:b.w+g},text:f+' is left open here up to the wall. Cover it?',say:'This piece up to the wall is open. Cover it?',opts:[act('Yes, extend to the wall','slab and shutters',/^(yes|ok|okay|cover|extend|close)\b|extend|cover/,st=>{const q=toTheWall(st,b.id,end,g);q.state.target=back;return q;}),act('Leave it open','',/^no\b|leave|open|keep/,st=>{const c=clone(st),x=findItem(c,b.id);x.k={...x.k,['gap'+end]:1};c.target=back;return done(c,f+' left open');})]}; }
 // ---------- tall unit, crockery and fridge: tap the place on the floor ----------
 const along=(r,w,x,z)=>({back:x,left:r.w-z,right:z,front:r.l-x}[w]);
-export function wallFree(r,w){ const n=wlen(r,w),used=[]; for(const g of layout(r).items){ if(g.y>30||g.it.type==='window'||TYPES[g.it.type].point||g.it.rc) continue; const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.it.d??g.d),near={back:c.z0,left:c.x0,right:r.l-c.x1,front:r.w-c.z1}[w]; if(near>17) continue; const p=along(r,w,c.x0,c.z0),q=along(r,w,c.x1,c.z1); used.push([Math.min(p,q),Math.max(p,q)]); }
+function taken(r,w,skip){ const used=[]; for(const g of layout(r).items){ if(g.it.id===skip||g.y>30||g.it.type==='window'||TYPES[g.it.type].point||g.it.rc) continue; const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.it.d??g.d),near={back:c.z0,left:c.x0,right:r.l-c.x1,front:r.w-c.z1}[w]; if(near>17) continue; const p=along(r,w,c.x0,c.z0),q=along(r,w,c.x1,c.z1); used.push([Math.min(p,q),Math.max(p,q)]); } return used; }
+export function wallFree(r,w){ const n=wlen(r,w),used=taken(r,w);
   const out=[]; let at=0; for(const [a,b] of used.sort((p,q)=>p[0]-q[0])){ if(a-at>=12) out.push({a:at,b:a}); at=Math.max(at,b); } if(n-at>=12) out.push({a:at,b:n}); return out; }
 export function tapFloor(s,x,z){ const r=room(s),t=s.want; if(!t||x<-12||z<-12||x>r.l+12||z>r.w+12) return null; const d={back:z,left:x,right:r.l-x,front:r.w-z},w=Object.keys(d).sort((a,b)=>d[a]-d[b])[0],p=along(r,w,x,z),g=wallFree(r,w).find(g=>p>=g.a-1&&p<=g.b+1); if(!g) return no(s,'No free place there. Tap an empty part of the floor beside a wall.'); return stand(s,w,g,p>(g.a+g.b)/2); }
 function stand(s,w,g,right){ const c=clone(s),t=c.want; c.want=null; c.wall=w; const it=create(c,t); Object.assign(it,{wall:w,wallSet:true,x:g.a,on:null,fs:{a:g.a,b:g.b,r:right?1:0}}); c.target=it.id; return done(c,TYPES[t].label+' on the '+WALLS[w].toLowerCase()); }
@@ -142,6 +153,7 @@ export function reply(s,q,text){ // spoken or typed
   if(q?.on&&/^(delete|remove)\b/i.test(text)&&findItem(s,q.on)?.pend){ const c=clone(s); findItem(c,q.on).pend=null; return done(c); }
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
   const low=t.trim(), tk=tokenize(t), sizes=tk.some(x=>['dim','num'].includes(x.k)); let st=clone(s); st.loose=null; let it=findItem(st,q?.on??st.target);
+  if(/\b(extend|cover|close)\b/.test(low)&&/\bwall\b|\bshutter|\bslab\b|base unit/.test(low)&&!sizes&&q?.id.indexOf('gap')===-1){ const z=gapsAtWall(r,true)[0]; if(z){ const x=toTheWall(s,z.b.id,z.end,z.g); x.state.target=s.target; relink(x.state,before); return x; } }
   if(q?.floor&&(sizes||!q.opts.some(o=>o.re.test(low)))) return no(s,'Tap the place on the floor first.');
   if(q?.kind==='num'&&sizes){ const v=tk.filter(x=>x.k==='dim'||x.k==='num'); if(v.length===1) return q.set(st,v[0].k==='dim'?v[0].v:v[0].v>12?v[0].v:v[0].v*12); if(it?.rc) return no(s,'Say one size.'); }
   if(q?.cnt){ const m=low.match(/\b(1|2|3|one|two|three)\b/),n=m&&({one:1,two:2,three:3}[m[1]]||+m[1]),i=n?q.opts.findIndex(o=>o.label.startsWith(n+' ')):-1; if(i>=0) return pick(s,q,i); }
