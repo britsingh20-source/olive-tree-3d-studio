@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s19';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack} from './project.js?v=d11';
-import {openHouse,closeHouse,wire} from './house.js?v=d11';
-import {clean} from './plan.js?v=d11';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s19';
-import {recognise,toRect} from './shape.js?v=d11';
-import {tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d11';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s20';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack} from './project.js?v=d12';
+import {openHouse,closeHouse,wire} from './house.js?v=d12';
+import {clean} from './plan.js?v=d12';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s20';
+import {recognise,toRect} from './shape.js?v=d12';
+import {tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d12';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -42,7 +42,7 @@ let stroke=null,rec=null,on=false,quick=0,hush=false;const inkCtx=$('ink').getCo
 function spot(e){const b=$('stage').getBoundingClientRect(),r=new T.Raycaster();r.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=r.ray.direction,o=r.ray.origin;if(Math.abs(d.y)<1e-4)return null;const t=-o.y/d.y;return [o.x+d.x*t,o.z+d.z*t];}
 const wipe=()=>inkCtx.clearRect(0,0,$('ink').width,$('ink').height);
 function inkLine(){wipe();const c=inkCtx;c.lineWidth=11;c.lineCap=c.lineJoin='round';c.strokeStyle='#c8641e';c.beginPath();stroke.px.forEach((p,i)=>i?c.lineTo(p[0]*2,p[1]*2):c.moveTo(p[0]*2,p[1]*2));c.stroke();}
-function liveSize(){const r=state.rooms[0],a=recognise(stroke.pts,r.l,r.w);$('live').hidden=!a.length;$('live').textContent=a.map(q=>{const w=q.x1-q.x0,d=q.z1-q.z0;return q.line?fmt(Math.max(w,d),state.unit):fmt(Math.max(w,d),state.unit)+' × '+fmt(Math.min(w,d),state.unit);}).join('  +  ');}
+function liveSize(){const r=state.rooms[0],a=recognise(stroke.pts,r.l,r.w,state.want==='partition'?4.5:24);$('live').hidden=!a.length;$('live').textContent=a.map(q=>{const w=q.x1-q.x0,d=q.z1-q.z0;return q.line?fmt(Math.max(w,d),state.unit):fmt(Math.max(w,d),state.unit)+' × '+fmt(Math.min(w,d),state.unit);}).join('  +  ');}
 let down=null;const el=renderer?.domElement;
 // ---------- the wash basin and stove follow the finger, in the plan and in 3D ----------
 let held=null,heldT=0;
@@ -54,7 +54,7 @@ $('stage').addEventListener('pointerup',letGo,true);$('stage').addEventListener(
 el?.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=[e.clientX,e.clientY];if(!pen)return;if(tween){cam.position.setFromSpherical(tween.b).add(tween.c1);ctl.target.copy(tween.c1);cam.fov=tween.f1;cam.updateProjectionMatrix();cam.lookAt(tween.c1);tween=null;cam.updateMatrixWorld();}el.setPointerCapture(e.pointerId);const b=$('stage').getBoundingClientRect(),p=spot(e);if(p)stroke={pts:[p],px:[[e.clientX-b.left,e.clientY-b.top]]};});
 el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;const b=$('stage').getBoundingClientRect();for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=spot(m);if(p){stroke.pts.push(p);stroke.px.push([m.clientX-b.left,m.clientY-b.top]);}}inkLine();liveSize();});
 const lift=e=>{if(!e.isPrimary)return;const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>8;
-  if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
+  if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
   if(!moved&&q?.kind==='place'){const it=findItem(state,q.on),b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=c.ray.direction,o=c.ray.origin,t=((q.floor?0:it?.h||0)-o.y)/d.y,res=t>0?(q.floor?tapFloor(state,o.x+d.x*t,o.z+d.z*t):tapPlace(state,q,o.x+d.x*t,o.z+d.z*t)):null;if(res){navigator.vibrate?.(30);answered('',res);}else toast(q.floor?'Tap on the floor':'Tap on the slab itself');return;}
   if(!moved&&model&&['stretch','stretchw','choice'].includes(q?.kind)){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0],id=h?.object.userData.id,it=id!=null&&findItem(state,id);if(it&&['base','top'].includes(it.type)){const s2=tapSection(state,id,alongAt(state,id,h.point.x,h.point.z));if(s2){state=s2;save();show();return;}}} // tap a finished section to change it
   if(moved||!model)return;const b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const id=c.intersectObjects(model.pick,false)[0]?.object.userData.id??null;if(id!==state.target){state.target=id;state.part=null;save();show();}};
@@ -88,7 +88,7 @@ function hear(t){t=t.trim();if(!t||!state)return;if(/^(undo|go back|wrong)$/i.te
 $('say').onsubmit=e=>{e.preventDefault();const v=$('text').value;$('text').value='';$('text').blur();hear(v);};
 function undo(){if(!past.length)return;state=past.pop();save();$('said').textContent='Last step undone';show();}$('undo').onclick=undo;
 function remove(){if(state.want){const s=clone(state);s.want=null;commit(s);return;}const it=findItem(state,state.target);if(!it)return;const s=clone(state),r=s.rooms[0],g=new Set(group(r,findItem(s,it.id)).map(x=>x.id));r.items=r.items.filter(x=>!g.has(x.id)&&!g.has(x.on));for(const x of r.items)for(const k of['on','beside','same','mate','after','above'])if(g.has(x[k]))x[k]=null;s.target=null;commit(s);$('said').textContent='Deleted. Undo brings it back.';}$('del').onclick=remove;
-$('pen').onclick=()=>{setPen(!pen);if(!pen)return;if(state.target!=null){state.target=null;state.part=null;show();}};$('view').onclick=()=>{setPen(false);view(!top);show();};
+$('pen').onclick=()=>{setPen(!pen);if(!pen)return;if(state.target!=null&&!state.want){state.target=null;state.part=null;show();}};$('view').onclick=()=>{setPen(false);view(!top);show();};
 // ---------- speaking ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function mic(v){on=v;$('mic').classList.toggle('on',v);$('mic').setAttribute('aria-pressed',v);$('text').placeholder=v?'Listening…':'Type or speak';if(!v)try{rec?.stop();}catch{}}

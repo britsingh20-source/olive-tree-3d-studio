@@ -24,6 +24,7 @@ export const TYPES = {
   window:{label:'Window',need:'wh',w:48,h:48,d:2,lift:36,open:1},
   door:{label:'Door opening',need:'wh',w:36,h:84,d:2,open:1},
   pillar:{label:'Pillar',need:'wd',w:12,h:108,d:12,full:1},
+  partition:{label:'Partition wall',need:'whd',w:48,h:30,d:4.5},
   fridge:{label:'Fridge space',need:'whd',w:36,h:72,d:30},
   beam:{label:'Beam',need:'whd',w:120,h:12,d:9,lift:96},
   switch:{label:'Switch board',need:'',w:8,h:4,d:1,lift:48,point:1},
@@ -64,6 +65,7 @@ add('item','bed','bed|cot|கட்டில்');
 add('item','mirror','mirror|கண்ணாடி');
 add('item','window','window|windows|jannal|ஜன்னல்');
 add('item','door','door opening|entrance door|main door|room door|door frame|door');
+add('item','partition','partition wall|partition|partitions|half wall|dwarf wall|brick wall|petition wall');
 add('item','pillar','pillar|column|thoon');
 add('item','beam','beam|beem');
 add('item','switch','switch board|switchboard|switch box|switch|socket|plug point|plug|electrical point');

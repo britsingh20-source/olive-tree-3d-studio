@@ -21,11 +21,13 @@ export function recognise(raw,L,W,depth=24){
   const big=runs.filter(r=>r.l>=14); const use=big.length?big:[runs.sort((a,b)=>b.l-a.l)[0]];
   const segs=use.map(r=>{const c=r.pts.map(q=>q[r.h?1:0]),e=r.pts.map(q=>q[r.h?0:1]);return {h:r.h,c:c.reduce((a,b)=>a+b)/c.length,a:Math.min(...e),b:Math.max(...e)};});
   const max=s=>s.h?W:L,across=s=>s.h?L:W; const out=[];
-  for(const s of segs){ let c0=s.c-depth/2,c1=s.c+depth/2; if(s.c<34){c0=0;c1=depth;}else if(s.c>max(s)-34){c0=max(s)-depth;c1=max(s);}else{c0=near(c0,STEP);c1=c0+depth;} const a=snapTo(s.a,across(s),12),b=snapTo(s.b,across(s),12); out.push({...(s.h?{x0:a,x1:b,z0:c0,z1:c1}:{x0:c0,x1:c1,z0:a,z1:b}),line:true}); }
-  return tidy(out,true);
+  for(const s of segs){ let c0=s.c-depth/2,c1=s.c+depth/2; const edge=depth<12?10:34; if(s.c<edge){c0=0;c1=depth;}else if(s.c>max(s)-edge){c0=max(s)-depth;c1=max(s);}else{c0=near(c0,STEP);c1=c0+depth;} const a=snapTo(s.a,across(s),12),b=snapTo(s.b,across(s),12); out.push({...(s.h?{x0:a,x1:b,z0:c0,z1:c1}:{x0:c0,x1:c1,z0:a,z1:b}),line:true}); }
+  return tidy(out,Math.min(6,depth-.1));
 }
-function tidy(rs,line){ // no overlaps: a later part starts where the earlier one ends; parts that meet at a corner are closed up
-  const out=[]; for(const r of rs){ for(const o of out){ if(r.x0<o.x1&&o.x0<r.x1&&r.z0<o.z1&&o.z0<r.z1){ const cut=[['x0',o.x1,(r.x1-o.x1)],['x1',o.x0,(o.x0-r.x0)],['z0',o.z1,(r.z1-o.z1)],['z1',o.z0,(o.z0-r.z0)]].map(([k,v,l])=>({k,v,area:l*(k[0]==='x'?r.z1-r.z0:r.x1-r.x0)})).sort((a,b)=>b.area-a.area)[0]; r[cut.k]=cut.v; r.after=out.indexOf(o); } } if(r.x1-r.x0>=6&&r.z1-r.z0>=6) out.push(r); } return out; }
+function tidy(rs,min=6){ // no overlaps: a later part starts where the earlier one ends; parts that meet at a corner are closed up
+  const out=[]; for(const r of rs){ for(const o of out){ if(r.x0<o.x1&&o.x0<r.x1&&r.z0<o.z1&&o.z0<r.z1){ const cut=[['x0',o.x1,(r.x1-o.x1)],['x1',o.x0,(o.x0-r.x0)],['z0',o.z1,(r.z1-o.z1)],['z1',o.z0,(o.z0-r.z0)]].map(([k,v,l])=>({k,v,area:l*(k[0]==='x'?r.z1-r.z0:r.x1-r.x0)})).sort((a,b)=>b.area-a.area)[0]; r[cut.k]=cut.v; r.after=out.indexOf(o); } } if(r.x1-r.x0>=min&&r.z1-r.z0>=min) out.push(r); } return out; }
+// a thin wall drawn close to a unit stands against it
+export function lean(q,edges,tol=9){ const r={...q}; for(const [a,b,lo,hi] of [['x0','x1','x0','x1'],['z0','z1','z0','z1']]){ const n=r[b]-r[a],thin=n<12; let best=tol,to=null; for(const e of edges) for(const v of [e[lo],e[hi]]) for(const k of [a,b]){ const d=Math.abs(r[k]-v); if(d<best){ best=d; to=[k,v]; } } if(!to) continue; if(thin){ r[a]=to[0]===a?to[1]:to[1]-n; r[b]=r[a]+n; } else r[to[0]]=to[1]; } return r; }
 // Rectangle -> which wall it stands on, distance from the left as you face that wall, width and depth.
 export function toWall(r,L,W){
   const w=r.x1-r.x0,h=r.z1-r.z0,t=1,on=[r.z0<t&&['back',w,h],r.x0<t&&['left',h,w],r.x1>L-t&&['right',h,w],r.z1>W-t&&['front',w,h]].filter(Boolean).sort((a,b)=>b[1]-b[2]-(a[1]-a[2]));

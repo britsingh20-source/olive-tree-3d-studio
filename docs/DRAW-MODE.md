@@ -103,3 +103,9 @@ Bright: place the hall, then dining, then kitchen, as one structure. In a projec
 Next: the walkthrough video, with real finishes and lighting.
 
 Checked: `node check-draw.mjs` (187 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run with four sample rooms. Not tested on a real iPhone.
+
+## Partition wall (29 Dec 2026)
+
+Type `partition`. The button is offered at every question in every room, and "add partition wall" works by voice. Draw the line, then it asks length (as drawn or said), thickness (4.5 or 9 inch) and height (2' 6" to 7' 0", or up to the ceiling when that is known). A wall drawn close to a slab or tall unit stands against it. Afterwards the app returns to the question he was on. It is not counted in sq.ft and shows in the house plan and house 3D.
+
+Checked: `node check-draw.mjs` (205 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
