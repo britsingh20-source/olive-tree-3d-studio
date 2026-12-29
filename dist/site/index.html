@@ -14,6 +14,7 @@ header b{font:22px Georgia,serif;margin-right:auto;white-space:nowrap;overflow:h
 #stage{flex:1;min-height:140px;position:relative;background:radial-gradient(ellipse at 50% 40%,#f7f5ee,#dfe4da);touch-action:none;overflow:hidden}#stage canvas{display:block;position:absolute;inset:0}
 #cam{position:relative;flex:1;min-height:120px;background:#0d1513;overflow:hidden}#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #rec{position:absolute;left:10px;top:10px;background:#0009;color:#fff;border-radius:20px;padding:6px 12px;font-size:14px;font-variant-numeric:tabular-nums;display:flex;gap:7px;align-items:center}#rec i{width:10px;height:10px;border-radius:50%;background:#ff5340}
+#scan{position:absolute;left:10px;right:10px;top:50px}#strip{display:block;width:100%;height:36px;border-radius:8px;border:1px solid #fff8}#face{position:absolute;right:0;top:-44px;min-height:38px;padding:4px 12px;border-radius:20px;background:#0009;border-color:#fff6;color:#fff;font-size:14px}
 #cap{position:absolute;left:10px;right:10px;bottom:10px;margin:0;background:#000b;color:#fff;border-radius:12px;padding:8px 12px;font-size:16px;line-height:1.35;text-align:center}#cap:empty{display:none}
 .filming #rooms{padding:4px 12px}
 #tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}#tools button{min-width:48px;padding:6px 10px;font-size:13px;background:#fffffff0}#tools button[aria-pressed=true]{background:var(--green);color:#fff}
@@ -38,12 +39,12 @@ details{margin-top:18px;font-size:14px;color:var(--muted)}details li{margin:4px 
 </style></head>
 <body><header><b id="title">Olive Tree · Site</b><button id="sites">Sites</button><button id="list">List &amp; share</button></header>
 <nav id="rooms" aria-label="Rooms"></nav>
-<section id="cam" aria-label="Camera" hidden><video id="vid" playsinline muted autoplay></video><div id="rec"><i></i><span id="time">0:00</span></div><p id="cap"></p></section>
+<section id="cam" aria-label="Camera" hidden><video id="vid" playsinline muted autoplay></video><div id="rec"><i></i><span id="time">0:00</span></div><div id="scan" hidden><canvas id="strip" width="720" height="72"></canvas><button id="face" aria-label="Correct the wall I am facing"></button></div><p id="cap"></p></section>
 <main id="stage" aria-label="Live 3D room"><div id="warn" role="status" hidden></div><div id="tools"><button id="measure">Measure</button><button id="fit">Fit</button><button id="front">Front</button><button id="sizes" aria-pressed="true">Sizes</button></div>
-<div id="welcome"><h1>Walk in, film and talk.<br>The 3D builds itself.</h1><p>“Kitchen. Base unit 10 feet by 34 inches”</p><p>“2 feet cutlery, 2 feet basket, 1 foot oil pull-out, here only shutters”</p><p>“Bedroom 16 by 16. Here is the wardrobe, 8.5 feet”. It suggests the doors and you choose.</p></div></main>
+<div id="welcome"><h1>Point at a wall and say the unit.<br>The 3D builds itself.</h1><p>Face the main wall, tap Start camera and say the room.</p><p>“Kitchen. Base unit 10 feet by 34 inches”</p><p>“2 feet cutlery, 2 feet basket, 1 foot oil pull-out, here only shutters”</p><p>“Bedroom 16 by 16. Here is the wardrobe, 8.5 feet”. It suggests the doors and you choose.</p></div></main>
 <section id="heard" aria-live="polite"><p id="ask"></p><p id="said"></p><button id="asnew" hidden></button></section>
 <div id="opts" role="group" aria-label="Choices"></div>
 <form id="type" hidden><input id="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Type a measurement" placeholder="wardrobe 7 by 8, depth 2 feet"><button class="primary">Add</button></form>
 <div id="dock"><button id="undo">Undo</button><button id="mic" class="primary" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg><span>Start camera</span></button><button id="kb" aria-pressed="false">Type</button></div>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog><div id="meas" hidden></div><input id="shot" type="file" accept="image/*" capture="environment" hidden><div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=s4"></script></body></html>
+<script type="module" src="app.js?v=s5"></script></body></html>

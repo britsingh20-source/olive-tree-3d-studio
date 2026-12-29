@@ -3,7 +3,7 @@ import * as T from 'three';
 import {TYPES,PARTS,fmt,sections,shutterCount} from './parse.js?v=s2';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
-const COL={loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',beam:'#d5d2c8',box:'#c3b190'};
+const COL={loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',beam:'#d5d2c8',box:'#c3b190'};
 const cache=new Map();
 function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.get(k);
   const m=new T.MeshStandardMaterial({roughness:.78,...(key==='wood'?{map:wood}:{color:key}),...(ghost?{transparent:true,opacity:.42,depthWrite:false}:{})});m.userData.keep=true;cache.set(k,m);return m;}
@@ -23,7 +23,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true}={}){
   const plane=(w,h,col,p,ry,rx=0)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({color:col,roughness:1}));m.position.set(...p);m.rotation.set(rx,ry,0);root.add(m);};
   plane(L,W,'#dcd6c8',[L/2,-.15,W/2],0,-Math.PI/2);
   const grid=[];for(let x=0;x<=L+.01;x+=12)grid.push([x,-.05,0],[x,-.05,W]);for(let z=0;z<=W+.01;z+=12)grid.push([0,-.05,z],[L,-.05,z]);line(grid,new T.LineBasicMaterial({color:'#c4bca9'}),root);
-  if(r.l!=null)plane(L,H,'#f1eee5',[L/2,H/2,-.15],0);
+  if(r.l!=null){plane(L,H,'#f1eee5',[L/2,H/2,-.15],0);plane(L,H,'#f1eee5',[L/2,H/2,W+.15],Math.PI);}
   if(r.w!=null){plane(W,H,'#e9e6dc',[-.15,H/2,W/2],Math.PI/2);plane(W,H,'#e9e6dc',[L+.15,H/2,W/2],-Math.PI/2);}
   if(sizes&&selected==null){if(r.l!=null)put(root,label(fmt(L,u),{small:true}),[L/2,0,W+4]);if(r.w!=null)put(root,label(fmt(W,u),{small:true}),[L+4,0,W/2]);if(r.h!=null)put(root,label(fmt(H,u),{small:true}),[L,H/2,W*.02]);}
 
@@ -58,7 +58,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true}={}){
         else shelves(x0,y0,fw,fh,z);
         tags.push([PARTS[q.p.t].label+' '+fmt(fw,u),[x0+fw/2,y0+fh*(q.x===0?.5:.5),z+2],fw]);}
       if(S.left>.13)tags.push([fmt(S.left,u)+' left?',[w-S.left/2,y0+fh/2,z+2],S.left,true]);};
-    if(it.type==='panel'){const n=it.doors||Math.max(1,Math.round(w/24));for(let i=0;i<n;i++)box(w/n-.2,h,d,i*w/n+.1,0,0,key);}
+    if(it.type==='panel'||it.type==='entpanel'){const n=it.doors||Math.max(1,Math.round(w/24));for(let i=0;i<n;i++)box(w/n-.2,h,d,i*w/n+.1,0,0,key);}
     else if(it.type==='dresser'){const lo=Math.min(30,h*.4),fd=Math.max(d-.7,d*.5);carcass(0,0,w,lo,fd);const n=it.drawers||3;for(let i=0;i<n;i++){box(w-.36,lo/n-.36,.7,.18,i*lo/n+.18,fd,key);box(5,.35,.4,w/2-2.5,i*lo/n+lo/n*.7,fd+.7,'#3f423f');}box(w,h-lo,1,0,lo,0,key);box(w-5,h-lo-6,.4,2.5,lo+3,1,'#bcd3d6');box(1,h-lo,d*.4,0,lo,0,key);box(1,h-lo,d*.4,w-1,lo,0,key);}
     else if(it.type==='mirror'){box(w,h,d*.6,0,0,0,'#8a6f4a');box(w-2,h-2,d*.4,1,1,d*.6,'#bcd3d6');}
     else if(it.type==='window'){box(w,h,.6,0,0,0,'#cfe3e8');for(const x of[0,w/2-.75,w-1.5])box(1.5,h,d-.6,x,0,.6,'#6b5a45');for(const y of[0,h-1.5])box(w,1.5,d-.7,0,y,.6,'#6b5a45');}

@@ -5,7 +5,8 @@ const tx=async(stores,mode,fn)=>{const d=await db();return new Promise((ok,no)=>
 const range=id=>IDBKeyRange.bound([id,0],[id,Infinity]);
 export const listClips=async()=>(await tx(['clips'],'readonly',t=>t.objectStore('clips').getAll())).filter(c=>c.size>0).sort((a,b)=>b.at-a.at);
 export async function clipFile(id){const c=await tx(['clips'],'readonly',t=>t.objectStore('clips').get(id)),b=await tx(['bits'],'readonly',t=>t.objectStore('bits').getAll(range(id)));
-  const type=c.type.split(';')[0],d=new Date(c.at),p=n=>String(n).padStart(2,'0');return new File(b.map(x=>x.data),`${c.site.replace(/[^\p{L}\p{N}]+/gu,'-')}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${type.includes('mp4')?'mp4':'webm'}`,{type});}
+  const type=c.type.split(';')[0],d=new Date(c.at),p=n=>String(n).padStart(2,'0');return new File(b.map(x=>x.data),`${c.site.replace(/[^\p{L}\p{N}]+/gu,'-')}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${type.includes('jpeg')?'jpg':type.includes('mp4')?'mp4':'webm'}`,{type});}
+export const savePicture=(site,room,blob)=>{const id='p'+Date.now()+Math.random().toString(36).slice(2,6);return tx(['clips','bits'],'readwrite',t=>{t.objectStore('clips').put({id,site,at:Date.now(),type:'image/jpeg',size:blob.size,rooms:[room]});t.objectStore('bits').put({clip:id,n:0,data:blob});});};
 export const deleteClip=id=>tx(['clips','bits'],'readwrite',t=>{t.objectStore('clips').delete(id);t.objectStore('bits').delete(range(id));});
 export async function renameClips(a,b){if(a===b)return;const all=await tx(['clips'],'readonly',t=>t.objectStore('clips').getAll());await tx(['clips'],'readwrite',t=>{for(const c of all)if(c.site===a)t.objectStore('clips').put({...c,site:b});});}
 
@@ -27,7 +28,7 @@ export class Film{
     }catch{this.m=null;this.o.fail();}
   }
   caption(said,got){this.said=said;if(got!==undefined)this.got=got;}
-  paint(){const {x,c,v}=this,W=c.width,H=c.height,s=Math.min(W,H)/720;x.drawImage(v,0,0,W,H);const room=this.o.room();if(room)this.rooms.add(room);
+  paint(){this.o.frame?.(this.v);const {x,c,v}=this,W=c.width,H=c.height,s=Math.min(W,H)/720;x.drawImage(v,0,0,W,H);const room=this.o.room();if(room)this.rooms.add(room);
     const sec=Math.floor((Date.now()-this.t0)/1000),time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(time!==this.time){this.time=time;this.o.tick(time);}
     const line=(t,size,max)=>{x.font=`600 ${size}px system-ui,sans-serif`;const out=[''];for(const w of t.split(' ')){const q=(out[out.length-1]+' '+w).trim();if(x.measureText(q).width>W*.88&&out[out.length-1])out.push(w);else out[out.length-1]=q;}return out.slice(-max);};
     let y=H-26*s;x.textAlign='center';x.textBaseline='bottom';

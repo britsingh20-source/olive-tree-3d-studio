@@ -10,6 +10,7 @@ export const TYPES = {
   top:{label:'Top unit',need:'whd',w:96,h:24,d:12,lift:57,sq:1},
   tvunit:{label:'TV unit',need:'whd',w:72,h:18,d:16,sq:1},
   panel:{label:'Wall panel',need:'wh',w:96,h:96,d:1.5,sq:1},
+  entpanel:{label:'Entrance panelling',need:'wh',w:60,h:96,d:1.5,sq:1},
   crockery:{label:'Crockery unit',need:'whd',w:48,h:84,d:16,sq:1},
   shoe:{label:'Shoe rack',need:'whd',w:36,h:36,d:14,sq:1},
   pooja:{label:'Pooja unit',need:'whd',w:36,h:84,d:18,sq:1},
@@ -50,6 +51,7 @@ add('item','base','base unit|base|bottom unit|base cabinet|base box|bottom box|c
 add('item','top','top unit|upper unit|wall unit|wall cabinet|top box|upper box|upper cabinet|overhead|overhead unit|top cabinet');
 add('item','tvunit','tv unit|tv cabinet|tv box|tv|t v unit|television unit|டிவி யூனிட்');
 add('item','panel','tv panel|panel|paneling|panelling|wall panel|tv paneling|tv panelling|wall paneling|wall panelling|back panel');
+add('item','entpanel','entrance panel|entrance paneling|entrance panelling|entrance wall panel|entrance wall paneling|entrance wall panelling|entry panel|entry paneling|entry panelling|foyer panel|foyer paneling|foyer panelling|entrance partition');
 add('item','crockery','crockery unit|crockery|display unit');
 add('item','shoe','shoe rack|shoe|shoe unit|shoe stand|shoerack');
 add('item','pooja','pooja unit|pooja|puja|puja unit|pooja cabinet|mandir|பூஜை');
@@ -220,15 +222,15 @@ function room(s,name){
   let i=s.rooms.findIndex(r=>r.name===name); const c=s.rooms[s.cur];
   if(i<0&&c&&/^Room \d+$/.test(c.name)&&!c.items.length){ c.name=name; i=s.cur; } // size said first, name after
   if(i<0){ s.rooms.push({name,l:null,w:null,h:null,items:[],notes:[]}); i=s.rooms.length-1; }
-  s.cur=i; s.part=null; s.wall='back'; s.target='room'; return s.rooms[i];
+  s.cur=i; s.part=null; if(!s.facing) s.wall='back'; s.target='room'; return s.rooms[i];
 }
 export function curRoom(s){ return s.rooms[s.cur]||room(s,'Room 1'); }
 export const findItem = (s,id) => curRoomRO(s)?.items.find(i=>i.id===id)||null;
 const curRoomRO = s => s.rooms[s.cur]||null;
 export function itemName(r,it){ const same=r.items.filter(x=>x.type===it.type); return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
 export function create(s,type){
-  const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};
-  if(type==='loft'){ const p=[...r.items].reverse().find(x=>['wardrobe','tall','crockery','top'].includes(x.type)&&!r.items.some(y=>y.on===x.id)); if(p){ it.on=p.id; it.wall=p.wall; } }
+  const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:type==='entpanel'&&!s.facing?'front':s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};
+  if(type==='loft'){ const c=[...r.items].reverse().filter(x=>['wardrobe','tall','crockery','top'].includes(x.type)&&!r.items.some(y=>y.on===x.id)), p=c.find(x=>x.wall===s.wall)||(s.facing?null:c[0]); if(p){ it.on=p.id; it.wall=p.wall; } }
   r.items.push(it); s.target=it.id; return it;
 }
 export function fmt(v,unit='ft'){
@@ -240,8 +242,10 @@ export function fmt(v,unit='ft'){
   const f=Math.floor(q/12), n=q-f*12; return f+"' "+whole(n)+'"';
 }
 
+// opt.facing: the wall the phone points at, so "wardrobe 6 feet" goes there without naming the wall.
 export function apply(state,text,opt={}){
-  const s=clone(state), changes=[], notes=[]; let maybeNew=false, undo=false;
+  const s=clone(state); if(opt.facing){ s.wall=opt.facing; s.facing=1; } else delete s.facing;
+  const changes=[], notes=[]; let maybeNew=false, undo=false;
   const done=()=>({state:s,changes,notes,maybeNew,undo,understood:changes.length>0||undo});
   const nm=String(text).match(/^\s*note[s:,\s]+(.+)$/i);
   if(nm){ const r=curRoom(s), it=findItem(s,s.target); (it||r).notes.push(nm[1].trim()); changes.push('Note on '+(it?itemName(r,it):r.name)+': '+nm[1].trim()); return done(); }
@@ -309,9 +313,10 @@ export function apply(state,text,opt={}){
   const pick=type=>{
     const r=curRoom(s), ex=r.items.filter(i=>i.type===type);
     // "left wall base unit" when the only base unit is on another wall means a further one
-    if(!edit&&!del&&!ref&&wallNow&&!seen&&ex.length&&ex.every(i=>i.wall!==wallNow&&i.w!=null)) isNew=true;
+    const W=(!seen&&wallNow)||(s.facing&&s.wall);
+    if(!edit&&!del&&!ref&&W&&ex.length&&ex.every(i=>i.wall!==W&&(i.w!=null||s.facing))) isNew=true;
     if(isNew||!ex.length){ if(del) return null; target=create(s,type); changes.push(label(target)+' added'); isNew=false; }
-    else { target=ex.find(i=>i.id===s.target)||ex[ex.length-1]; s.target=target.id; if(!edit) target._again=true; }
+    else { const near=s.facing?ex.filter(i=>i.wall===s.wall):[]; target=near.find(i=>i.id===s.target)||near[near.length-1]||ex.find(i=>i.id===s.target)||ex[ex.length-1]; s.target=target.id; if(!edit) target._again=true; }
     if(wallNow){ target.wall=wallNow; target.wallSet=true; if(target.on) target.on=null; wallNow=null; }
     return target;
   };
@@ -324,8 +329,8 @@ export function apply(state,text,opt={}){
   for(let i=0;i<t.length;i++){ const x=t[i];
     if(x.k==='cover'){ if(target&&target!=='room'){ target.cover=true; changes.push(label(target)+': shutter covering only'); } continue; }
     if(x.k==='part'){
-      const R=curRoom(s), want=PARTS[x.v].top?'top':null, ok=target&&target!=='room'&&(want?target.type===want:['base','top'].includes(target.type));
-      if(!ok){ const ex=[...R.items].reverse().find(i=>i.type===(want||'base')&&(!wallNow||i.wall===wallNow)); if(ex) target=ex; else { if(del||edit) continue; target=create(s,want||'base'); if(wallNow) target.wallSet=true; changes.push(label(target)+' added'); } s.target=target.id; }
+      const R=curRoom(s), want=PARTS[x.v].top?'top':null, ok=target&&target!=='room'&&(!s.facing||target.wall===s.wall||i>0||!x.w)&&(want?target.type===want:['base','top'].includes(target.type));
+      if(!ok){ const ex=[...R.items].reverse().find(i=>i.type===(want||'base')&&(wallNow?i.wall===wallNow:!s.facing||i.wall===s.wall)); if(ex) target=ex; else { if(del||edit) continue; target=create(s,want||'base'); if(wallNow) target.wallSet=true; changes.push(label(target)+' added'); } s.target=target.id; }
       const same_=target.parts.map((p,i)=>[p,i]).filter(([p])=>p.t===x.v), last=same_[same_.length-1], nm=PARTS[x.v].label;
       seen=true;
       if(del){ if(last){ target.parts.splice(last[1],1); changes.push(label(target)+': '+nm.toLowerCase()+' removed'); } s.part=null; del=false; continue; }
@@ -364,6 +369,8 @@ export function apply(state,text,opt={}){
           if(same) for(const f of (same.length?same:['w','h','d'])) if(p[f]!=null) setDim(f,p[f]);
         }
         ref=null; same=null; if(p) continue; }
+      // a finished wardrobe is on the list and a full new size is said: that is one more, not a correction
+      if(!edit&&!del&&t[i+1]?.k==='dim'&&t[i+2]?.k==='by'){ const R=curRoom(s), ex=R.items.filter(y=>y.type===x.v); if(ex.length&&ex.every(y=>!missing(R,y).length)) isNew=true; }
       if(!pick(x.v)){ notes.push('No '+TYPES[x.v].label.toLowerCase()+' in this room'); continue; }
       if(del){ const r=curRoom(s), n=label(target); r.items=r.items.filter(y=>y!==target); r.items.forEach(y=>{ if(y.on===target.id)y.on=null; if(y.beside===target.id)y.beside=null; }); changes.push(n+' removed'); target=null; s.target=null; del=false; seen=true; continue; }
       seen=true;
@@ -441,7 +448,7 @@ export function prompt(s){
 export function layout(r){
   const out=new Map(), warn=[];
   const size=it=>{ const T=TYPES[it.type], p=it.on!=null?r.items.find(x=>x.id===it.on):null, P=p&&out.get(p.id), g={it,miss:missing(r,it)};
-    const stack=P&&!['top','shelf','window','mirror','ac','switch','panel'].includes(it.type);
+    const stack=P&&!['top','shelf','window','mirror','ac','switch','panel','entpanel'].includes(it.type);
     const M=it.same!=null?r.items.find(x=>x.id===it.same):null;
     g.w=it.w??partSum(it)??(P&&stack?P.w:T.w); g.d=it.d??M?.d??(P&&stack?P.d:T.d); g.h=it.h??M?.h??(T.full&&r.h?r.h:T.h);
     g.y=it.lift??(stack?P.y+P.h:(T.lift??0)); if(it.type==='beam'&&it.lift==null&&r.h) g.y=r.h-g.h; g.P=P||null; return g; };

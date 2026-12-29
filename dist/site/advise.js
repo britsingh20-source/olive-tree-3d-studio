@@ -1,6 +1,6 @@
 // The conversation: looks at what is known, asks one thing at a time and offers choices that fit the measured width.
 // Bright's rule (2026-12-29): 2 doors = 3 ft, 4 doors = 6 ft, so DOOR = 18 in; offer something useful for the balance.
-import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s4';
+import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s5';
 const words=v=>{const q=Math.round(v*2)/2,f=Math.floor(q/12),i=q-f*12;return [f&&f+(f>1?' feet':' foot'),i&&(i%1?(Math.floor(i)||'')+' and a half':i)+(i>1?' inches':' inch')].filter(Boolean).join(' ')||'0';};
 const DIMW={w:'width',h:'height',d:'depth'};
 const REST=[['dresser',18,48,/dress|mirror/],['worn',15,36,/cloth|worn|waste|laundry|used|use box/],['shelf',9,36,/shel|display|rack|open/],['study',30,72,/study|table|desk/]];
@@ -42,13 +42,17 @@ export function question(s){
     if(m.length){ const k=m[0],on=r.items.find(x=>x.id===it.on),top=on&&on.h!=null&&r.h!=null?r.h-(on.lift||0)-on.h:null;
       const V={wardrobe:{h:[[84,'usual'],[78,''],[96,''],...(r.h!=null?[[r.h,'up to the ceiling']]:[])],d:[[24,'usual'],[22,''],[21,'']]},loft:{h:[...(top>0?[[top,'up to the ceiling']]:[]),[24,''],[30,''],[36,'']],d:[...(on?.d!=null?[[on.d,'same as below']]:[]),[24,'']]},
         base:{h:[[34,''],[33,''],[36,'']],d:[[24,'usual'],[22,'']]},top:{h:[[24,''],[27,''],[30,'']],d:[[12,'usual'],[13,''],[14,'']]},tall:{h:[[84,'']],d:[[24,'usual']]},seat:{h:[[18,'usual'],[16,''],[20,'']],d:[[18,''],[20,''],[24,'']]},dresser:{h:[[84,''],[72,'']],d:[[16,''],[18,''],[24,'']]},worn:{h:[[84,'']],d:[[24,''],[18,'']]},
-        study:{h:[[30,'usual']],d:[[22,''],[24,''],[18,'']]},shelf:{h:[[84,''],[48,'']],d:[[10,''],[12,'']]},shoe:{h:[[36,''],[42,'']],d:[[14,''],[12,'']]}}[it.type]?.[k]||[];
+        study:{h:[[30,'usual']],d:[[22,''],[24,''],[18,'']]},shelf:{h:[[84,''],[48,'']],d:[[10,''],[12,'']]},tvunit:{h:[[18,''],[15,''],[24,'']],d:[[16,''],[15,''],[18,'']]},panel:{h:[...(r.h!=null?[[r.h,'up to the ceiling']]:[]),[84,''],[96,'']]},entpanel:{h:[...(r.h!=null?[[r.h,'up to the ceiling']]:[]),[84,''],[96,'']]},shoe:{h:[[36,''],[42,'']],d:[[14,''],[12,'']]}}[it.type]?.[k]||[];
       const seen=new Set();return size(k,n,V.filter(([v])=>!seen.has(v)&&seen.add(v))); }
     if(it.type==='wardrobe'&&!q.loft&&!r.items.some(x=>x.on===it.id||(mate&&x.on===mate.id))){
       const mk=(both,cover)=>st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,loft:1};const m=both&&R.items.find(x=>x.id===w.mate),first=m&&R.items.indexOf(m)<R.items.indexOf(w)?m:w;const c=create(S,'loft');c.on=first.id;c.wall=w.wall;c.cover=cover;if(m){c.w=w.w+m.w;c.over=[w.id,m.id];}return itemName(R,c)+' above the wardrobe'+(m?' and '+itemName(R,m).toLowerCase():'')+(cover?', shutter covering only':', full box');});
       const both=mate&&['dresser','worn'].includes(mate.type);
       return {id:it.id+'loft',kind:'choice',text:'Loft above the '+n.toLowerCase()+'?',say:'Loft above? '+(both?'Over both, or only the wardrobe?':'Shutter covering, or full box?'),
         opts:[...(both?[act('Over both','shutter covering only',/both(?!.*box)|full width|entire/,mk(1,true)),act('Over both','full loft box',/both.*box/,mk(1,false))]:[]),act('Shutter covering',both?'over wardrobe only':'no box inside',/cover|shutter|^yes\b/,mk(0,true)),act('Full loft box',both?'over wardrobe only':'',/box|full/,mk(0,false)),act('No loft','',/^no\b|without|not need|skip|don't/,st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,loft:1};return 'No loft above the wardrobe';}))]}; }
+    if(it.type==='tvunit'&&!q.panel&&!r.items.some(x=>['panel'].includes(x.type)&&x.wall===it.wall)) return {id:it.id+'tvp',kind:'choice',text:'Panel behind the TV?',say:'Panel behind the T V?',opts:[
+      act('Same width as the TV unit',f(it.w),/yes|same|panel|need|want/,st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,panel:1};S.wall=w.wall;const c=create(S,'panel');c.w=w.w;c.on=w.id;return 'Wall panel behind the TV unit: width '+f(w.w);})),
+      act('Wider panel','you say the width',/wide|big|full/,st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,panel:1};S.wall=w.wall;const c=create(S,'panel');c.on=w.id;return 'Wall panel behind the TV unit';})),
+      act('No panel','',/^no\b|without|skip|not need/,st=>edit(st,it.id,(S,R,w)=>{w.q={...w.q,panel:1};return 'No panel behind the TV';}))]};
     if(['base','top'].includes(it.type)&&it.w!=null){ const S=sections(it,it.w),L=S.left; if(L>.13||!it.parts.length&&it.doors==null){
       const have=new Set(it.parts.map(p=>p.t)),list=it.type==='base'?['cutlery','basket','oil','thali','sink','hob','cylinder','corner','drawers']:['chimney','plate','oven','open'];
       return {id:it.id+'left'+it.parts.length,kind:'part',text:f(it.parts.length?L:it.w)+(it.parts.length?' balance. What comes next?':' '+n.toLowerCase()+'. What comes first, from the left?'),say:it.parts.length?words(L)+' balance. What comes next?':'What comes first, from the left?',opts:[...list.filter(t=>!have.has(t)).slice(0,6).map(t=>({label:PARTS[t].label,detail:'',add:t})),{label:'Only shutters',detail:'in the balance',add:'shutters'}]}; } }
@@ -56,8 +60,8 @@ export function question(s){
   // nothing pending on this item: offer the next one
   if(s.target!=='room'||r.l!=null){
     const lay=layout(r),g=lay.items.filter(x=>x.it.wall===s.wall&&!(x.y>60)),len=['back','front'].includes(s.wall)?r.l:r.w,free=len!=null?len-Math.max(0,...g.map(x=>x.a+x.w)):null,wn={back:'back wall',left:'left wall',right:'right wall',front:'entrance wall'}[s.wall];
-    const K=/kitchen|utility/i.test(r.name),H=/hall|living|foyer/i.test(r.name),list=K?['Base unit','Top unit','Tall unit','Fridge','Window']:H?['TV unit','Wall panel','Crockery unit','Shoe rack','Pooja unit','Window']:['Wardrobe','Bay window seat','Study table','Dressing unit','Bed','Window'];
-    return {id:'next'+r.items.length+s.wall,kind:'cmd',text:(free>6?'Free on the '+wn+': '+f(free)+'. ':'')+'What is next?',say:free>6?words(free)+' free. What is next?':'What is next?',opts:list.map(x=>cmd(x,'new '+x.toLowerCase()))};
+    const K=/kitchen|utility/i.test(r.name),H=/hall|living|foyer/i.test(r.name),list=K?['Base unit','Top unit','Tall unit','Fridge','Window']:H?['TV unit','Wall panel','Crockery unit','Shoe rack','Pooja unit','Entrance panelling','Window']:['Wardrobe','TV unit','Dressing unit','Entrance panelling','Bay window seat','Study table','Bed','Window'];
+    return {id:'next'+r.items.length+s.wall,kind:'cmd',text:(free>6?'Free on the '+wn+': '+f(free)+'. ':s.facing?wn[0].toUpperCase()+wn.slice(1)+'. ':'')+'What is next?',say:free>6?words(free)+' free. What is next?':'What is next?',opts:list.map(x=>cmd(x,'new '+x.toLowerCase()))};
   }
   return {id:'size'+r.name+(r.l==null?'l':r.w==null?'w':'h'),kind:'text',text:prompt(s),say:'',opts:[]};
 }

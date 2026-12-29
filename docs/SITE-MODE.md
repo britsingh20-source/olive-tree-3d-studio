@@ -32,6 +32,15 @@ Bright asked for an interactive model: he says "here is the wardrobe, 8.5 feet",
 - Order: width, doors, balance unit, side, height, depth, loft. Kitchen: base unit size, then sections until the balance is used.
 - He has an iPhone 17 and still wants the size itself taken automatically. Not possible from a web page there; he says or types the width.
 
+## Panning the room (2026-12-29)
+
+Bright put automatic measuring on hold. He points at a wall, says the unit and size, and pans over the whole room (wardrobe, TV unit, dressing unit, entrance panelling).
+
+- `dist/site/pan.js` reads the phone's motion sensor (iPhone asks once, inside the Start tap). The direction he faces when he says the room name becomes the back wall; each quarter turn is the next wall. The wall button over the video, or saying "this is the left wall", corrects it. Without motion he names the wall.
+- A unit goes on the wall faced when he began that sentence. Position along the wall is still in order from the left, not from where he points.
+- The room scan is a picture strip painted while panning, saved as a JPG per room. It carries no sizes and does not detect furniture or windows.
+- The same type with a full new size, once the earlier one is complete, is taken as one more unit; "change wardrobe ..." corrects.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
@@ -39,4 +48,5 @@ Bright asked for an interactive model: he says "here is the wardrobe, 8.5 feet",
 - Same setup with Chromium's fake camera: filming, captions, kitchen sections, his bedroom sentence, stop, saved MP4 downloaded and its frames checked, section editing, camera refused. 
 - Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
 - His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
-- Not tested: spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
+- Panning with simulated motion events: four walls, a unit on each, scan strip saved. The strip's picture joins could not be judged with the fake camera.
+- Not tested: motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.

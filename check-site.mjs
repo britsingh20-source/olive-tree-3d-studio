@@ -1,5 +1,6 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
+import {heading,turn,wallAt} from './dist/site/pan.js';
 import {settle,question,choose,answer,doorPlans} from './dist/site/advise.js';
 import {length,spread,convex} from './dist/site/measure.js';
 import {setSize,sizeTargets,sections,shutterLines,apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
@@ -83,4 +84,11 @@ k=talk('bedroom','wardrobe 8.5 feet','6 doors'); eq([it(k.s,'wardrobe').w,it(k.s
 k=talk('bedroom','wardrobe 8.5 by 7','4 doors','no','depth 2 feet','no'); eq(k.s.rooms[0].items.length,1); eq(k.asked.slice(-2),['Loft above the wardrobe?','What is next?']);
 k=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet','cutlery','2 feet','2 feet basket','only shutters'); eq(k.asked,['Kitchen size? Or say an item','10\' 0" base unit. What comes first, from the left?','Cutlery width?','8\' 0" balance. What comes next?','6\' 0" balance. What comes next?','What is next?']);
 { let s=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet').s; for(const l of ['Basket','2\' 0"','Only shutters']){const q=question(s);s=choose(s,q,q.opts.findIndex(o=>o.label===l)).state;} eq(parts(s),[['basket',24],['shutters',null]]); }
+// panning: upright phone, turning right = next wall; units land on the wall being pointed at
+eq([0,90,180,270].map(a=>Math.round(heading(a,90,0))%360),[0,270,180,90]); eq(Math.round(heading(40,75,8))>=305&&Math.round(heading(40,75,8))<=325,true); eq(heading(0,2,0),null);
+eq([0,50,60,90,179,265,-90,-40].reduce((l,a)=>[...l,wallAt(a,l.at(-1))],[]),['back','back','right','right','front','left','left','left']);
+{ let s=newState('T'); for(const [w,t] of [['back','bedroom 16 by 16'],['back','wardrobe 6 by 7 depth 2 feet 4 doors'],['back','loft 2 feet'],['right','tv unit 5 feet by 18 inches depth 16 inches'],['front','entrance paneling 4 by 7'],['left','dressing unit 2.5 by 7 depth 18 inches'],['left','wardrobe 4 by 7 depth 2 feet']]) s=apply(s,t,{facing:w}).state;
+  eq(s.rooms[0].items.map(i=>[i.type,i.wall]),[['wardrobe','back'],['loft','back'],['tvunit','right'],['entpanel','front'],['dresser','left'],['wardrobe','left']]); eq(layout(s.rooms[0]).warn.length,0); }
+s=run('bedroom','entrance panelling 4 by 7'); eq(it(s,'entpanel').wall,'front'); k=talk('bedroom','tv unit 5 feet by 18 inches depth 16 inches','yes','7 feet'); eq([it(k.s,'panel').w,it(k.s,'panel').h],[60,84]); eq(layout(k.s.rooms[0]).items.find(x=>x.it.type==='panel').a,0);
+s=run('bedroom','wardrobe 7 by 8 depth 2 feet','wardrobe 5 by 8'); eq(s.rooms[0].items.length,2); s=run('bedroom','wardrobe 7 by 8 depth 2 feet','change wardrobe 5 by 8'); eq(s.rooms[0].items.length,1);
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));
