@@ -12,7 +12,7 @@ export async function renameClips(a,b){if(a===b)return;const all=await tx(['clip
 export class Film{
   constructor(video,o){this.v=video;this.o=o;this.said='';this.got='';this.rooms=new Set();}
   async start(){
-    const st=this.stream=await navigator.mediaDevices.getUserMedia({audio:this.o.sound,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}}});
+    const st=this.stream=await navigator.mediaDevices.getUserMedia({audio:this.o.sound,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:24}}});
     const v=this.v;v.srcObject=st;v.muted=true;await v.play();
     const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=this.c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;this.x=c.getContext('2d');
     this.t0=Date.now();this.paint();this.timer=setInterval(()=>this.paint(),1000/20);

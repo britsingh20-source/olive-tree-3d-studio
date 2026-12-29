@@ -17,9 +17,16 @@ Changed 2026-12-29 (Bright): not voice alone. One **Start** button opens the cam
 - To turn a visit into a client project: take the shared text or link, create the client record as usual, and use only measured values.
 - Keep every phrase that was misheard on a real visit as a new case in `check-site.mjs`, then fix `parse.js`. Bump `?v=` in index.html, app.js imports and sw.js together.
 
+## Phone and automatic measuring (2026-12-29)
+
+- Bright uses an iPhone: give him Safari steps, not Chrome. He reported the camera option was not showing; cause not confirmed (most likely the older page was still cached, the button also only said "Start"). Now it says "Start camera", errors stay on screen with what to do, the service worker always asks the server for a new version, and voice starts inside the tap before the camera.
+- He asked for automatic room and unit sizes from the camera. iPhone browsers have no WebXR AR (caniuse, checked 2026-12-29), so a web page cannot do it there. Apple RoomPlan needs a LiDAR iPhone Pro and a native app, and is centimetres off.
+- Instead: **Measure** (`dist/site/measure.js`). One photo, 4 corners of a flat rectangle of known size on the same face, then two points. It shows a likely error, fills the size being asked for, and marks it "(photo)" until it is said or typed. The likely error covers marking only, not lens distortion. Estimate only; never use photo sizes for a cutting list.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
 - Local headless Chromium, SwiftShader (not a real GPU), 390x800 touch, with simulated speech results: bedroom and kitchen built live, front/fit, list, edit sheet, drag, reload, undo. Screenshots inspected.
 - Same setup with Chromium's fake camera: filming, captions, kitchen sections, his bedroom sentence, stop, saved MP4 downloaded and its frames checked, section editing, camera refused. 
+- Photo measuring: maths check on a simulated angled wall, and a drawn test photo marked in the browser (10 ft read as 10 ft with exact marks). No real photo yet.
 - Not tested: a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.

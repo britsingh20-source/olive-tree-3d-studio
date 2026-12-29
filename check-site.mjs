@@ -1,6 +1,7 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
-import {sections,shutterLines,apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
+import {length,spread,convex} from './dist/site/measure.js';
+import {setSize,sizeTargets,sections,shutterLines,apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
 const run=(...u)=>u.reduce((s,t)=>apply(s,t).state,newState('Test'));
 const it=(s,type,n=0)=>s.rooms[s.cur].items.filter(i=>i.type===type)[n];
 const dims=i=>[i.w,i.h,i.d];
@@ -63,4 +64,9 @@ s=run('kitchen','base unit 10 feet','cutlery 2 feet','left wall base unit 6 feet
 s=run('bedroom','here it is a 6.5 into 7 wardrobe then a top with a loft covering then bay window sitting'); eq(dims(it(s,'wardrobe')),[78,84,null]); eq(it(s,'loft').cover,true); eq(it(s,'loft').on,it(s,'wardrobe').id); eq(!!it(s,'seat'),true); eq(s.rooms[0].items.length,3);
 g=layout(s.rooms[0]).items; eq(shutterLines(s.rooms[0],g[0],'ft'),['4 shutters, each 1\' 7½" × 7\' 0" (calculated)']);
 s=run('wardrobe 7 by 8 only shutters'); eq(s.rooms[0].items.length,1); eq(it(s,'wardrobe').parts,[]);
+// photo measuring: a wall seen at an angle through a simple camera; known A4 or door on it, unknown 10 ft counter
+{ const cam=(X,Y)=>{const a=.35,x=X-60,y=48-Y,z=120+x*Math.sin(a);return [1200+1500*x*Math.cos(a)/z,900-1500*y/z];}, rect=(x,y,w,h)=>[cam(x,y),cam(x+w,y),cam(x+w,y+h),cam(x,y+h)];
+  const near=(a,b)=>Math.abs(a-b)<1e-6; eq(near(length(rect(50,40,8.268,11.693),8.268,11.693,cam(0,70),cam(120,70)),120),true,'exact marks give the exact size');
+  const e=q=>spread(rect(...q),q[2],q[3],cam(0,70),cam(120,70),2); eq(e([30,0,36,84])<e([50,40,8.268,11.693])/4,true,'a door is a far better reference than A4'); eq(convex([[0,0],[1,1],[1,0],[0,1]]),false); }
+s=run('kitchen','base unit 10 feet'); eq(sizeTargets(s)[0].label,'Base unit height'); r=setSize(s,sizeTargets(s)[0].key,34); eq(it(r,'base').h,34); assert.match(summary(r),/from photo, check with tape/); r=run('kitchen','base unit 10 feet'); r=apply(setSize(r,sizeTargets(r)[0].key,34),'height 33 inches').state; eq(it(r,'base').ph,[]);
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));

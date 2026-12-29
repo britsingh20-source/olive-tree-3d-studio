@@ -292,9 +292,9 @@ export function apply(state,text,opt={}){
     if(target==='room'||!target){
       if(!target){ if(['x','fr','lift'].includes(f)) return; target=s.target='room'; }
       const r=curRoom(s), key={w:'l',d:'w',h:'h'}[f]; if(!key) return;
-      r[key]=v; changes.push(r.name+': '+{l:'back wall',w:'side wall',h:'ceiling height'}[key]+' '+fmt(v,s.unit)); return;
+      r[key]=v; r.ph=(r.ph||[]).filter(k=>k!==key); changes.push(r.name+': '+{l:'back wall',w:'side wall',h:'ceiling height'}[key]+' '+fmt(v,s.unit)); return;
     }
-    target[f]=v; if(f==='x') target.fr=null; if(f==='fr') target.x=null; if(f==='lift') target.on=null;
+    target[f]=v; target.ph=(target.ph||[]).filter(k=>k!==f); if(f==='x') target.fr=null; if(f==='fr') target.x=null; if(f==='lift') target.on=null;
     changes.push(label(target)+': '+({x:'from left',fr:'from right',lift:'from floor'}[f]||DIM[f])+' '+fmt(v,s.unit));
   };
   const nextField=()=>{ // for a length said without a label
@@ -424,7 +424,7 @@ export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.inc
 export function missing(r,it){ const T=TYPES[it.type], p=it.on&&r.items.find(x=>x.id===it.on);
   return [...(T.order||'whd')].filter(f=>T.need.includes(f)&&it[f]==null&&!(f==='w'&&partSum(it)!=null)&&!(it.type==='loft'&&f==='w'&&p&&(p.w??partSum(p))!=null)); }
 export function prompt(s){
-  const r=curRoomRO(s); if(!r) return 'Say the room first, like “Bedroom 12 by 10”';
+  const r=curRoomRO(s); if(!r) return 'Say the room first, like “Kitchen”';
   const it=findItem(s,s.target);
   if(it){ const m=missing(r,it), q=s.part?.id===it.id?it.parts[s.part.i]:null; if(q&&q.w==null&&q.t!=='shutters') return PARTS[q.t].label+' width?'; if(m.length) return itemName(r,it)+' '+DIM[m[0]]+'?'; if(it.parts?.length&&it.w!=null){ const l=sections(it,it.w).left; if(l>.13) return fmt(l,s.unit)+' left. What comes there?'; } }
   if(s.target==='room'){ if(r.l==null) return r.name+' size? Or say an item'; if(r.w==null) return 'Side wall length?'; if(r.h==null) return 'Ceiling height?'; }
@@ -467,9 +467,9 @@ export const sqft = g => TYPES[g.it.type].sq&&g.it.h!=null&&!g.miss.includes('w'
 export function summary(s){
   const lines=['*'+(s.name||'Site')+' – measurements*'];
   for(const r of s.rooms){ lines.push('','*'+r.name+'*'); const f=v=>fmt(v,s.unit);
-    if(r.l!=null||r.w!=null||r.h!=null) lines.push('Room: '+[r.l!=null&&'back wall '+f(r.l),r.w!=null&&'side wall '+f(r.w),r.h!=null&&'ceiling '+f(r.h)].filter(Boolean).join(', '));
+    if(r.l!=null||r.w!=null||r.h!=null) lines.push('Room: '+[['l','back wall '],['w','side wall '],['h','ceiling ']].filter(([k])=>r[k]!=null).map(([k,n])=>n+f(r[k])+(r.ph?.includes(k)?' (from photo, check with tape)':'')).join(', '));
     layout(r).items.sort((a,b)=>r.items.indexOf(a.it)-r.items.indexOf(b.it)).forEach((g,i)=>{ const it=g.it, T=TYPES[it.type];
-      const dims=['w','h','d'].filter(k=>it[k]!=null).map(k=>k.toUpperCase()+' '+f(it[k]));
+      const dims=['w','h','d'].filter(k=>it[k]!=null).map(k=>k.toUpperCase()+' '+f(it[k])+(it.ph?.includes(k)?' (from photo, check with tape)':''));
       if(it.type==='loft'&&it.w==null&&!g.miss.includes('w')) dims.unshift('W '+f(g.w)+' (same as '+itemName(r,g.P.it).toLowerCase()+')');
       if(it.w==null&&partSum(it)!=null) dims.unshift('W '+f(g.w));
       const a=sqft(g), x=[...dims,...(it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
@@ -479,3 +479,10 @@ export function summary(s){
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }
+
+// Sizes that can take a photo measurement, the one being asked for first.
+export function sizeTargets(s){ const r=curRoomRO(s), out=[], R=r?.name||'Room';
+  const it=findItem(s,s.target), its=r?[...(it?[it]:[]),...r.items.filter(i=>i!==it).reverse()]:[], room=[['l','back wall'],['w','side wall'],['h','ceiling height']].map(([k,n])=>({key:'r:'+k,label:R+' '+n,done:r?.[k]!=null}));
+  const list=its.flatMap(i=>['w','h','d'].filter(k=>!TYPES[i.type].point).map(k=>({key:i.id+':'+k,label:itemName(r,i)+' '+DIM[k],done:i[k]!=null||!missing(r,i).includes(k)})));
+  const all=it?[...list,...room]:[...room,...list]; return [...all.filter(x=>!x.done),...all.filter(x=>x.done)]; }
+export function setSize(state,key,v){ const s=clone(state), [a,k]=key.split(':'), o=a==='r'?curRoom(s):findItem(s,+a); if(!o) return state; o[k]=v; o.ph=[...new Set([...(o.ph||[]),k])]; s.target=a==='r'?'room':o.id; s.part=null; s.loose=null; return s; }
