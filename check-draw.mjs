@@ -1,8 +1,8 @@
 // Source test for /draw/: stroke -> shape -> questions -> sizes. Not a visual or microphone test.
-import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d10';
-import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d10';
-import {free} from './dist/draw/stretch.js?v=d10';
-import {layout,summary,findItem} from './dist/site/parse.js?v=s18';
+import {recognise,toWall,toRect,shapeName} from './dist/draw/shape.js?v=d11';
+import {floor,addShapes,ask,reply,pick,relink,tapPlace,fixAt,reopen,sides,tapSection,tapFloor,wallFree} from './dist/draw/talk.js?v=d11';
+import {free} from './dist/draw/stretch.js?v=d11';
+import {layout,summary,findItem} from './dist/site/parse.js?v=s19';
 let n=0,bad=0;const eq=(a,b,m)=>{n++;if(JSON.stringify(a)!==JSON.stringify(b)){bad++;console.log('FAIL',m||new Error().stack.split('\n')[2].trim(),JSON.stringify(a),'expected',JSON.stringify(b));}};
 const wob=(v,i)=>v+Math.sin(i*2.1)*2.2, line=(...c)=>{const o=[];for(let k=1;k<c.length;k++)for(let i=0;i<20;i++){const t=i/20;o.push([wob(c[k-1][0]+(c[k][0]-c[k-1][0])*t,i),wob(c[k-1][1]+(c[k][1]-c[k-1][1])*t,i+3)]);}o.push(c.at(-1));return o;}, r4=r=>[r.x0,r.z0,r.x1,r.z1];
 for(const t of ['10 by 8','10x8','10 feet by 8 feet','10*8','ten by eight']){const s=floor(t,'Kitchen');eq([s?.rooms[0].name,s?.rooms[0].l,s?.rooms[0].w],['Kitchen',120,96],t);} eq(floor('16 by 16 kitchen height 10 feet','Kitchen').rooms[0].h,120); eq(floor('hello','Kitchen'),null);
@@ -78,7 +78,14 @@ const tg=o.target; [y]=say(o,'yes'); const n0=y.rooms[0].items[0],t0=y.rooms[0].
 for(const x of y.rooms[0].items){ let at=0,ok=true; for(const p of x.parts){ if(Math.abs(p.x-at)>.7) ok=false; at=p.x+p.w; } eq(ok&&Math.abs(at-x.w)<.7,true,'no open piece in '+x.type+x.id); } eq([t0.x,t0.parts[0].x],[0,0],'top unit too'); eq(layout(y.rooms[0]).warn,[]); eq(ask(y).id.startsWith('next'),true);
 [o]=say(o,'leave it open'); [y]=say(o,'extend the shutter to the wall'); eq(y.rooms[0].items[0].x,0,'said later'); }
 // projects
-{ const P=await import('./dist/draw/project.js?v=d10'); const mkr=(n,p,k)=>Object.assign(floor('10 by 8',n),{proj:p,key:k,made:+k}); let D=[mkr('Bedroom','a','1'),mkr('Kitchen','a','2'),mkr('Bedroom','b','3')];
+{ const P=await import('./dist/draw/project.js?v=d11'); const mkr=(n,p,k)=>Object.assign(floor('10 by 8',n),{proj:p,key:k,made:+k}); let D=[mkr('Bedroom','a','1'),mkr('Kitchen','a','2'),mkr('Bedroom','b','3')];
 eq([P.freeName(D,'a','Bedroom'),P.freeName(D,'b','Kitchen'),P.freeName(D,'a','Kitchen',D[1])],['Bedroom 2','Kitchen','Kitchen']); D[0].ok=1; eq(P.progress(P.roomsIn(D,'a')),{all:2,done:1});
 const many=[...Array(50)].map((_,i)=>({key:'x'+i})); eq(P.keep([...many,...D]).length,33,'project rooms are kept'); const z=await P.packProject({name:'Sample Home'},P.roomsIn(D,'a')),u=await P.unpackProject(z,x=>({name:x.name,rooms:x.rooms})); eq([u.name,u.rooms.map(r=>[r.name,r.ok,r.rooms[0].l])],['Sample Home',[['Bedroom',1,120],['Kitchen',0,120]]]); eq(/^\*Sample Home\*\n\n\*Bedroom\*/.test(P.projectText({name:'Sample Home'},P.roomsIn(D,'a'))),true); }
+// house plan
+{ const H=await import('./dist/draw/plan.js?v=d11'),J=await import('./dist/draw/project.js?v=d11'),mk=(n,t,k)=>Object.assign(floor(t,n),{key:k}),rs=[mk('Hall','15 by 12','h'),mk('Dining','10 by 12','d'),mk('Kitchen','10 by 8','k')]; let p=H.fresh(); p.rooms.h={x:0,z:0,r:0};
+let sp=H.spots(p,rs,rs[1]); eq(sp.map(x=>x.side),['back','right','front','left']); p.rooms.d=sp[1].p; eq(p.rooms.d,{x:184.5,z:0,r:0},'one wall away'); sp=H.spots(p,rs,rs[2],1); eq(H.size(rs[2],1),[96,120]); p.rooms.k=sp.find(x=>x.near==='d'&&x.side==='back').p; eq(H.clashes(p,rs).size,0);
+eq(H.snap(p,rs,rs[1],{x:190,z:5,r:0}),{x:184.5,z:0,r:0}); eq(H.settle(p,rs,rs[1],{x:160,z:0,r:0}),{x:184.5,z:0,r:0},'dropped over the hall'); eq(H.clashes({...p,rooms:{...p.rooms,d:{x:100,z:0,r:0}}},rs).has('h'),true);
+for(const r of [0,1,2,3]){ const q=H.rect(rs[2],{x:7,z:9,r}),c=[[0,0],[120,0],[0,96],[120,96]].map(a=>H.toWorld(rs[2],{x:7,z:9,r},...a)); eq([Math.min(...c.map(a=>a[0])),Math.max(...c.map(a=>a[0])),Math.min(...c.map(a=>a[1])),Math.max(...c.map(a=>a[1]))],[q.x0,q.x1,q.z0,q.z1]); for(const sd of H.SIDES){ p.rooms.t=0; delete p.rooms.t; const L=H.line(rs[2],{x:7,z:9,r},sd,10,46); eq(L.b-L.a,36); } }
+let d=H.doorAt(p,rs,182,60); eq([d.side,Math.round(d.at),d.w],[d.k==='h'?'right':'left',60,36]); eq(/Hall/.test(H.doorName(p,rs,d))&&/Dining/.test(H.doorName(p,rs,d)),true); p.doors.push(H.setDoor(p,rs,d,42)); eq(H.walls(p,rs).filter(w=>!w.flat&&w.a<60&&w.b>60&&Math.abs(w.c-182)<5).length,0,'both rooms open at the door'); eq(H.openUp(p,rs,d).w,144); eq(H.doorAt(p,rs,60,146).side,'front'); eq(H.openUp(p,rs,H.doorAt(p,rs,60,146)),null); eq(H.doorAt(p,rs,90,70),null);
+{ const u=await J.unpackProject(await J.packProject({name:'Home',plan:p},rs),x=>({name:x.name,rooms:x.rooms})); u.rooms.forEach((r,i)=>r.key='n'+i); const b=H.clean(J.planBack(u.plan,u.rooms),u.rooms); eq([b.rooms.n1,b.doors.length],[{x:184.5,z:0,r:0},1],'the link carries the arrangement'); } eq(Object.keys(H.clean(p,rs.slice(0,1)).rooms),['h'],'a deleted room leaves the plan'); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' draw checks passed');

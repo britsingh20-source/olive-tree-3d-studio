@@ -90,3 +90,16 @@ Checked: `node check-draw.mjs` (146 passed), `node check-site.mjs` (202 passed),
 Next: placing the finished rooms on one house plan with doors between them, then the walkthrough video with finished materials and lighting. Neither is built yet.
 
 Checked: `node check-draw.mjs` (151 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of the project screens, including the project link. Not tested on a real iPhone.
+
+## House plan (29 Dec 2026)
+
+Bright: place the hall, then dining, then kitchen, as one structure. In a project, **Arrange the rooms** opens the plan (`house.js`; rules in `plan.js`).
+
+- Choose the first room near the main door. For each next room, tap a + beside a placed room. Slide with the finger; it locks to walls and corners, and a room dropped over another moves beside it. **Turn** rotates it 90°.
+- Mark a door by tapping the wall. Width 2' 6" to 4' 0", or **Fully open** between two rooms. A door cuts the wall of both rooms.
+- **3D view** shows the whole house with its units and low walls. Saved in the project as `plan`; the project link carries it.
+- Assumption: 4.5" is drawn between rooms. Room sizes are inside sizes. Real wall thickness is not asked.
+
+Next: the walkthrough video, with real finishes and lighting.
+
+Checked: `node check-draw.mjs` (187 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run with four sample rooms. Not tested on a real iPhone.

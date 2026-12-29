@@ -1,0 +1,51 @@
+// The arranging screen: choose a room, tap a + beside another room, slide with the finger, mark the doors, see the house in 3D.
+import * as T from 'three';
+import {OrbitControls} from '../vendor/OrbitControls.js';
+import {layout,fmt} from '../site/parse.js?v=s19';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s19';
+import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d11';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=v=>fmt(v,'ft'),nm=s=>s.rooms[0].name;
+let P=null,rs=[],plan=fresh(),sel=null,want=null,mode='',door=null,past=[],save=()=>{},three=null,view=null,held=null;
+export function openHouse(home,rooms,onSave){ P=home;rs=rooms;plan=clean(home.plan,rs);save=()=>{P.plan=plan;onSave();};sel=want=door=null;mode='';past=[];if(three)close3D();draw(); }
+export function closeHouse(){ close3D(); }
+const step=()=>{past.push(JSON.stringify(plan));if(past.length>60)past.shift();};
+const left=()=>rs.filter(s=>!plan.rooms[s.key]),by=k=>rs.find(s=>s.key===k);
+function ask(){ const L=left(),n=placed(plan,rs).length,o=[],b=(t,d,fn,main)=>o.push({t,d,fn,main});
+  if(door!=null){const d=plan.doors[door];for(const w of[30,36,42,48])b(f(w),'door',()=>{step();plan.doors[door]=setDoor(plan,rs,d,w);door=null;});if(openUp(plan,rs,d))b('Fully open','no door, one space',()=>{step();plan.doors[door]=openUp(plan,rs,d);door=null;});b('Remove','',()=>{step();plan.doors.splice(door,1);door=null;});return {q:doorName(plan,rs,d)+': door width?',o};}
+  if(mode==='door'){b('Finished with doors','',()=>{mode='';},1);return {q:'Tap the wall where the door comes.',o};}
+  if(want){const s=by(want.k);b('Turn it',size(s,want.r).map(f).join(' × '),()=>{want.r=(want.r+1)%4;});b('Cancel','',()=>{want=null;});return {q:'Where does '+nm(s)+' come? Tap a + on the plan.',o};}
+  if(sel){const s=by(sel);b('Turn','',()=>{step();plan.rooms[sel]=turn(plan,rs,s);});b('Take it out','',()=>{step();delete plan.rooms[sel];plan.doors=plan.doors.filter(d=>d.k!==sel);sel=null;});b('OK','',()=>{sel=null;},1);return {q:nm(s)+': slide it with your finger.',o};}
+  if(L.length){for(const s of L)b(nm(s),f(s.rooms[0].l)+' × '+f(s.rooms[0].w),()=>{if(!n){step();plan.rooms[s.key]={x:0,z:0,r:0};}else want={k:s.key,r:0};});return {q:n?'Which room is next?':'Which room comes first, near the main door?',o};}
+  b(plan.doors.length?'Mark another door':'Mark the doors','',()=>{mode='door';},!plan.doors.length);b('See it in 3D','',()=>{open3D();},!!plan.doors.length);return {q:plan.doors.length?'The house plan is ready.':'All rooms are placed. Now mark the doors.',o}; }
+function draw(){ const svg=$('hplan');$('h3d').textContent=three?'Plan':'3D view';$('hundo').disabled=!past.length;$('h3d').disabled=!placed(plan,rs).length;$('hwrap').classList.toggle('is3d',!!three);
+  const a=ask();$('hask').textContent=three?'Turn the house with your finger.':a.q;$('hopts').innerHTML=three?'':a.o.map((o,i)=>`<button data-i="${i}"${o.main?' class="primary"':''}>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('');$('hopts').onclick=e=>{const b=e.target.closest('button');if(!b)return;a.o[+b.dataset.i].fn();save();draw();};
+  if(three){$('hwarn').hidden=true;return;}const bad=clashes(plan,rs);$('hwarn').hidden=!bad.size;$('hwarn').textContent=bad.size?'Red rooms are over each other. Slide one away.':'';
+  const W=svg.clientWidth||360,H=svg.clientHeight||360;if(!held||!view){const b=box(plan,rs),m=want?70:34,bw=b.x1-b.x0+2*m,bh=b.z1-b.z0+2*m,k=Math.max(bw/W,bh/H);view={k,x:(b.x0+b.x1)/2-W*k/2,z:(b.z0+b.z1)/2-H*k/2,w:W*k,h:H*k};}
+  svg.setAttribute('viewBox',[view.x,view.z,view.w,view.h].join(' '));const k=view.k,out=[];
+  for(const s of placed(plan,rs)){const p=plan.rooms[s.key],q=rect(s,p),w=q.x1-q.x0,h=q.z1-q.z0,on=s.key===sel,cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2,fs=Math.min(17*k,w/(nm(s).length*.6),h/3.4);
+    out.push(`<g data-k="${esc(s.key)}" class="hr${bad.has(s.key)?' bad':''}${on?' on':''}"><rect class="fl" x="${q.x0-WALL/2}" y="${q.z0-WALL/2}" width="${w+WALL}" height="${h+WALL}" stroke-width="${WALL}"/>`);
+    for(const g of pieces(s)){const A=toWorld(s,p,g.q.x0,g.q.z0),B=toWorld(s,p,g.q.x1,g.q.z1);out.push(`<rect class="un" x="${Math.min(A[0],B[0])}" y="${Math.min(A[1],B[1])}" width="${Math.abs(A[0]-B[0])}" height="${Math.abs(A[1]-B[1])}" stroke-width="${k}"/>`);}
+    out.push(`<text x="${cx}" y="${cz}" font-size="${fs}">${esc(nm(s))}</text><text class="sz" x="${cx}" y="${cz+fs*1.15}" font-size="${fs*.76}">${esc(size(s,p.r).map(f).join(' × '))}</text></g>`);}
+  plan.doors.forEach((d,i)=>{const L=doorLine(plan,rs,d),n=L.b-L.a,on=i===door,t=WALL+2.4,o=L.c+(L.out>0?-1.2:-WALL-1.2);out.push(L.flat?`<rect class="dr${on?' on':''}" x="${L.a}" y="${o}" width="${n}" height="${t}"/>`:`<rect class="dr${on?' on':''}" x="${o}" y="${L.a}" width="${t}" height="${n}"/>`);
+    if(d.t==='door'){const i0=-L.out;out.push(L.flat?`<path class="lf" stroke-width="${1.6*k}" d="M${L.a} ${L.c}V${L.c+i0*n}A${n} ${n} 0 0 ${i0>0?0:1} ${L.b} ${L.c}"/>`:`<path class="lf" stroke-width="${1.6*k}" d="M${L.c} ${L.a}H${L.c+i0*n}A${n} ${n} 0 0 ${i0>0?1:0} ${L.c} ${L.b}"/>`);}});
+  if(want)for(const[i,p]of(want.sp=spots(plan,rs,by(want.k),want.r)).entries())out.push(`<g class="plus" data-p="${i}" role="button" aria-label="Place here"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${22*k}"/><path d="M${p.at[0]-9*k} ${p.at[1]}h${18*k}M${p.at[0]} ${p.at[1]-9*k}v${18*k}" stroke-width="${3*k}"/></g>`);
+  svg.innerHTML=out.join(''); }
+const at=e=>{const b=$('hplan').getBoundingClientRect();return [view.x+(e.clientX-b.left)*view.k,view.z+(e.clientY-b.top)*view.k];};
+export function wire(back){ const svg=$('hplan');$('hback').onclick=()=>{closeHouse();back();};$('h3d').onclick=()=>{three?close3D():open3D();draw();};$('hundo').onclick=()=>{if(!past.length)return;plan=clean(JSON.parse(past.pop()),rs);sel=want=door=null;save();draw();if(three){close3D();open3D();}};
+  svg.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;const p=e.target.closest?.('[data-p]');if(p){step();const s=want.sp[+p.dataset.p];plan.rooms[want.k]=s.p;sel=null;want=null;save();draw();navigator.vibrate?.(20);return;}
+    if(want)return;const [x,z]=at(e);if(mode==='door'||door!=null){const h=plan.doors.findIndex(d=>{const L=doorLine(plan,rs,d);return Math.abs((L.flat?z:x)-L.c)<16*view.k+4&&(L.flat?x:z)>L.a-4&&(L.flat?x:z)<L.b+4;});if(h>=0)door=h;else{const d=doorAt(plan,rs,x,z,Math.max(14,26*view.k));if(!d){$('hask').textContent='Tap on a wall line.';return;}step();plan.doors.push(d);door=plan.doors.length-1;}save();draw();return;}
+    const h=plan.doors.findIndex(d=>{const L=doorLine(plan,rs,d);return Math.abs((L.flat?z:x)-L.c)<12*view.k&&(L.flat?x:z)>L.a&&(L.flat?x:z)<L.b;});if(h>=0){door=h;sel=null;draw();return;}
+    const g=e.target.closest?.('[data-k]');if(!g){if(sel){sel=null;draw();}return;}held={k:g.dataset.k,x,z,p:{...plan.rooms[g.dataset.k]},was:JSON.stringify(plan),moved:false};try{svg.setPointerCapture(e.pointerId);}catch{}});
+  svg.addEventListener('pointermove',e=>{if(!held||!e.isPrimary)return;const [x,z]=at(e);if(!held.moved&&Math.hypot(x-held.x,z-held.z)<7*view.k)return;held.moved=true;sel=held.k;plan.rooms[held.k]=snap(plan,rs,by(held.k),{...held.p,x:held.p.x+x-held.x,z:held.p.z+z-held.z},Math.min(16,14*view.k));draw();});
+  const up=e=>{if(!held||!e.isPrimary)return;const h=held;held=null;if(h.moved){plan.rooms[h.k]=settle(plan,rs,by(h.k),plan.rooms[h.k]);past.push(h.was);save();}else sel=sel===h.k?null:h.k;draw();};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);new ResizeObserver(()=>{if(!$('house').hidden){if(three)three.size();else draw();}}).observe($('hwrap')); }
+// ---------- the whole house in 3D, walls cut low so every room can be seen ----------
+function open3D(){ let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:true});}catch{return;}
+  const el=ren.domElement,scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,10,40000),roots=[],labels=[];ren.setPixelRatio(Math.min(devicePixelRatio,2));$('hwrap').append(el);
+  scene.add(new T.HemisphereLight('#ffffff','#b9b09b',2.1));const s1=new T.DirectionalLight('#fff6e6',1.9);s1.position.set(200,500,400);scene.add(s1);
+  const ps=placed(plan,rs);for(const s of ps){const p=plan.rooms[s.key],r=s.rooms[0],m=buildRoom(r,layout(r),{sizes:false}),g=new T.Group();for(const o of m.root.children)if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&!o.rotation.x)o.visible=false;g.add(m.root);g.rotation.y=-p.r*Math.PI/2;const [x,z]=toWorld(s,p,0,0);g.position.set(x,0,z);scene.add(g);roots.push(m);const q=rect(s,p),l=label(nm(s),{small:true});l.position.set((q.x0+q.x1)/2,58,(q.z0+q.z1)/2);scene.add(l);labels.push(l);}
+  const wm=new T.MeshStandardMaterial({color:'#efe9dc',roughness:1}),geo=new T.BoxGeometry(1,1,1),HT=42;for(const w of walls(plan,rs)){const m=new T.Mesh(geo,wm),c=w.c+w.out*WALL/2;m.scale.set(w.flat?w.b-w.a:WALL,HT,w.flat?WALL:w.b-w.a);m.position.set(w.flat?(w.a+w.b)/2:c,HT/2-.2,w.flat?c:(w.a+w.b)/2);scene.add(m);}
+  const b=box(plan,rs),c=new T.Vector3((b.x0+b.x1)/2,20,(b.z0+b.z1)/2),ctl=new OrbitControls(cam,el);ctl.enableDamping=false;ctl.maxPolarAngle=Math.PI*.49;ctl.target.copy(c);
+  let q=false;const paint=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;if(!three)return;const px=2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,$('hwrap').clientHeight);for(const l of labels)l.scale.set(l.userData.px[0]*px,l.userData.px[1]*px,1);ren.render(scene,cam);});},
+  sizeIt=()=>{const w=$('hwrap').clientWidth,h=$('hwrap').clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();paint();};three={size:sizeIt,end(){ctl.dispose();for(const m of roots)disposeRoom(m);geo.dispose();wm.dispose();ren.dispose();ren.forceContextLoss?.();el.remove();}};sizeIt();
+  const w=b.x1-b.x0,d=b.z1-b.z0,t=Math.tan(17*Math.PI/180),dist=Math.max((w*.95+d*.35)/2/(t*cam.aspect),(d+w*.2)/2/t)+d*.2;cam.position.copy(c).add(new T.Vector3().setFromSpherical(new T.Spherical(dist,.72,.32)));ctl.maxDistance=dist*3;ctl.minDistance=60;ctl.addEventListener('change',paint);ctl.update();paint(); }
+function close3D(){ if(!three)return;const t=three;three=null;t.end(); }

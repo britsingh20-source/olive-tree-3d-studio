@@ -1,8 +1,8 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s18';
-import {question,choose,answer} from '../site/advise.js?v=s18';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d10';
-import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d10';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s19';
+import {question,choose,answer} from '../site/advise.js?v=s19';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d11';
+import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d11';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
