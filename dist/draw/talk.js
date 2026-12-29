@@ -1,8 +1,9 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s21';
-import {question,choose,answer} from '../site/advise.js?v=s21';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d13';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d13';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s22';
+import {question,choose,answer} from '../site/advise.js?v=s22';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d14';
+import {moveAsk,moveReply} from './move.js?v=d14';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d14';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -41,8 +42,8 @@ export const kinds=r=>[...allKinds(r).slice(0,8),KIND.part,...allKinds(r).slice(
 const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIND.other.filter(k=>!KIND.kitchen.some(q=>q[1]===k[1]))]:[...KIND.other,...KIND.kitchen.filter(k=>!KIND.other.some(q=>q[1]===k[1]))];
 const setKind=(s,id,ty,thin)=>{const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
-const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';return {...done(c,'Partition wall'),pen:true};});
-export function ask(s){ let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&wallGap(s)||q; // a partition wall can be added at any question
+const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;return {...done(c,'Partition wall'),pen:true};});
+export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&wallGap(s)||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; const it=findItem(s,s.target); if(s.want) return where(s,r);
@@ -166,6 +167,7 @@ export function tapPlace(s,q,x,z,drag){ // a tap on the floor plan or the slab t
   const r=room(s); let best=null; for(const b of r.items.filter(i=>i.type==='base')){ const c=toRect(b,r.l,r.w,24),dx=Math.max(c.x0-x,0,x-c.x1),dz=Math.max(c.z0-z,0,z-c.z1),d=Math.hypot(dx,dz); if(d<(drag?60:10)&&(!best||d<best.d)) best={d,b,c}; } if(!best) return null; const {b,c}=best;
   return place(s,b.id,q.fix,{back:x-c.x0,left:c.z1-z,right:z-c.z0,front:c.x1-x}[b.wall]); }
 export function reply(s,q,text){ // spoken or typed
+  if(s.mv!=null&&!/partition|half wall/i.test(text)) return moveReply(s,q,tokenize(text.toLowerCase()),text.toLowerCase().trim());
   if(q?.on&&/^(delete|remove)\b/i.test(text)&&findItem(s,q.on)?.pend){ const c=clone(s); findItem(c,q.on).pend=null; return done(c); }
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
   const low=t.trim(), tk=tokenize(t), sizes=tk.some(x=>['dim','num'].includes(x.k)); let st=clone(s); st.loose=null; let it=findItem(st,q?.on??st.target);
@@ -208,7 +210,7 @@ export function reply(s,q,text){ // spoken or typed
   if(N?.type==='base'&&N.grp&&/\b(all|both|every|each)\b/.test(low)) for(const x of group(room(res.state),N)) for(const k of ['h','d']) if(N[k]!==it[k]) x[k]=N[k]; // "height 34 inches on all sides"
   if(N?.drawn){ for(const k of ['w','d','h']) if(N[k]!==it[k]||new RegExp({w:'length|width|long|wide',d:'depth|deep',h:'height'}[k]).test(low)) N.drawn[k]=0; }
   res.state.target=res.state.target==='room'?s.target:res.state.target; relink(res.state,before); res.changes=res.changes.map(c=>c.replace('width','length')); return res; }
-export function pick(s,q,i){ const o=q.opts[i]; if(!o) return null; const st=clone(s); if(q.on) st.target=q.on; const before=clone(room(st)),res=o.fn?o.fn(st):choose(st,q,i); if(res?.state) relink(res.state,before); return res; }
+export function pick(s,q,i){ const o=q.opts[i]; if(!o) return null; if(s.mv!=null) return o.fn(clone(s)); const st=clone(s); if(q.on) st.target=q.on; const before=clone(room(st)),res=o.fn?o.fn(st):choose(st,q,i); if(res?.state) relink(res.state,before); return res; }
 
 // The basin or stove under a finger, and the question to show when it is only tapped.
 export function fixAt(s,x,z,slack=5){ const r=room(s); for(const b of r.items) for(const y of b.fix||[]){ const c=toRect(b,r.l,r.w,24),a={back:x-c.x0,left:c.z1-z,right:z-c.z0,front:c.x1-x}[b.wall]; if(Math.abs(a-y.at)<=FIX[y.t].w/2+slack&&x>c.x0-slack&&x<c.x1+slack&&z>c.z0-slack&&z<c.z1+slack) return {t:y.t,id:b.id,grab:{x,z}}; } return null; }

@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s21';
+import {TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s22';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const COL={loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tall:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',crockery:'#b9a98d',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',beam:'#d5d2c8',box:'#c3b190'};
@@ -10,9 +10,9 @@ function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.
 const edgeM=new T.LineBasicMaterial({color:'#3b4a42',transparent:true,opacity:.55}),dashM=new T.LineDashedMaterial({color:'#b5802a',dashSize:3,gapSize:2}),selM=new T.LineBasicMaterial({color:'#0f6b4f'}),dimM=new T.LineBasicMaterial({color:'#0f4637',depthTest:false,transparent:true}),dimGhost=new T.LineBasicMaterial({color:'#a86f14',depthTest:false,transparent:true});
 const faint=new T.MeshBasicMaterial({color:'#e9c98a',transparent:true,opacity:.13,depthWrite:false});faint.userData.keep=true;
 const unit=new T.BoxGeometry(1,1,1);
-export function label(text,{ghost,small}={}){
+export function label(text,{ghost,small,hot}={}){
   const fs=44,c=document.createElement('canvas'),x=c.getContext('2d'),f='600 '+fs+'px system-ui,-apple-system,Roboto,sans-serif';x.font=f;const w=Math.ceil(x.measureText(text).width)+36;c.width=w;c.height=68;x.font=f;
-  x.fillStyle=ghost?'#fff4dc':'#173d32';x.beginPath();x.roundRect(2,2,w-4,64,20);x.fill();if(ghost){x.strokeStyle='#b5802a';x.lineWidth=3;x.stroke();}
+  x.fillStyle=hot?'#e85d00':ghost?'#fff4dc':'#173d32';x.beginPath();x.roundRect(2,2,w-4,64,20);x.fill();if(ghost){x.strokeStyle='#b5802a';x.lineWidth=3;x.stroke();}
   x.fillStyle=ghost?'#7d5010':'#fff';x.textBaseline='middle';x.fillText(text,18,36);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,sizeAttenuation:false,transparent:true}));s.userData.px=[w/68*(small?17:21),small?17:21];s.renderOrder=20;return s;}
 

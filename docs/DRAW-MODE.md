@@ -122,3 +122,9 @@ Checked: `node check-draw.mjs` (205 passed), `node check-site.mjs` (202 passed),
 Assumption: base unit height is the slab height less 4 inches unless skirting and granite thickness are given.
 
 Checked: `node check-draw.mjs` (221 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run with a sample home. Not tested on a real iPhone.
+
+## Move (30 Dec 2026)
+
+**Move** in the toolbar: tap a unit and slide it, in the plan or in 3D (`move.js`). The free length on each side is drawn beside it. The orange one is the active side: typing or saying "2 feet" sets it exactly; **Other side**, **Touch here** and **Middle** are one tap. Units lock to neighbours and corners and never go through each other. A wall unit can be taken to another wall; a partition or island moves both ways. A top unit, basin, stove or loft goes with the unit that carries it. A slab joined at a corner does not move. The question he was on is kept.
+
+Checked: `node check-draw.mjs` (244 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
