@@ -86,7 +86,7 @@ eq([it(k.s,'worn').w,it(k.s,'loft').w,it(k.s,'loft').h,it(k.s,'loft').cover],[30
 k=talk('bedroom','wardrobe 8.5 feet','6 doors'); eq([it(k.s,'wardrobe').w,it(k.s,'wardrobe').doors],[102,6]); k=talk('bedroom','wardrobe 8.5 feet','4 door','wardrobe width 7 feet'); eq([it(k.s,'wardrobe').doors,k.asked.at(-1)],[null,'Wardrobe is 7\' 0". How many doors?']);
 k=talk('bedroom','wardrobe 8.5 by 7','4 doors','no','depth 2 feet','no'); eq(k.s.rooms[0].items.length,1); eq(k.asked.slice(-2),['Loft above the wardrobe?','What is next?']);
 k=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet','cutlery','2 feet','2 feet basket','only shutters'); eq(k.asked,['Kitchen size? Or say an item','10\' 0" base unit. What comes first, from the left?','Cutlery width?','8\' 0" balance. What comes next?','6\' 0" balance. What comes next?','What is next?']);
-{ let s=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet').s; for(const l of ['Basket','2\' 0"','Only shutters']){const q=question(s);s=choose(s,q,q.opts.findIndex(o=>o.label===l)).state;} eq(parts(s),[['basket',24],['shutters',null]]); }
+{ let s=talk('kitchen','base unit 10 feet by 34 inches depth 2 feet').s; for(const l of ['Wicker basket','2\' 0"','Only shutters']){const q=question(s);s=choose(s,q,q.opts.findIndex(o=>o.label===l)).state;} eq(parts(s),[['basket',24],['shutters',null]]); }
 // panning: upright phone, turning right = next wall; units land on the wall being pointed at
 eq([0,90,180,270].map(a=>Math.round(heading(a,90,0))%360),[0,270,180,90]); eq(Math.round(heading(40,75,8))>=305&&Math.round(heading(40,75,8))<=325,true); eq(heading(0,2,0),null);
 eq([0,50,60,90,179,265,-90,-40].reduce((l,a)=>[...l,wallAt(a,l.at(-1))],[]),['back','back','right','right','front','left','left','left']);

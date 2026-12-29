@@ -56,6 +56,12 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={
           const n=q.n,first=n>1?fh/(n+.6)*.8:fh,rest=n>1?(fh-first)/(n-1):0;let yy=y0+fh;for(let i=0;i<n;i++){const hh=i?rest:first;yy-=hh;face(yy,hh);bar(yy+hh*.72);}}
         else if(P.front==='basket'){const n=q.n;box(fw-.8,.6,z-.6,x0+.4,y0,.4,'#efe6d4');for(let i=0;i<n;i++){const hh=fh/n;box(fw-2.4,hh*.62,z-2,x0+1.2,y0+i*hh+hh*.12,1.2,'#a9773f');for(let k=1;k<4;k++)box(fw-2.2,.25,.2,x0+1.1,y0+i*hh+hh*(.12+.62*k/4),z-.8,'#6f4a22');}}
         else if(P.front==='blank')face(y0,fh);
+        else if(P.front==='scorner'){ // a door beside the corner stands open and the S trays swing out of the corner through it
+          const dw=Math.min(q.p.dw||fw,fw),A=q.p.side!=='b',dx=A?x0:x0+fw-dw,bx=A?x0+dw:x0,bl=fw-dw,sg=A?1:-1;if(bl>1)box(bl-2*gp,fh-2*gp,.7,bx+gp,y0+gp,z,key);
+          const hx=A?dx+gp:dx+dw-gp,door=box(dw-2*gp,fh-2*gp,.7,0,y0+gp,0,key),an=1.75;if(!ghost){door.material=mat(key,ghost).clone();Object.assign(door.material,{transparent:true,opacity:.32,depthWrite:false});door.material.userData={};}door.rotation.y=-sg*an;door.position.set(hx+sg*Math.cos(an)*dw/2,y0+fh/2,z+Math.sin(an)*dw/2);
+          const mx=dx+dw/2,r=Math.max(3,Math.min(6.5,dw/2-1.8)),C=new T.CatmullRomCurve3([[bl>8?bx+(A?bl*.55:bl*.45):mx,z*.42],[mx+sg*dw*.3,z*.45],[mx-sg*1,z*.8],[mx+sg*.8,z+7]].map(([a,b])=>new T.Vector3(a,0,b))),L=[],Rr=[];for(let i=0;i<=16;i++){const t=i/16,p=C.getPoint(t),v=C.getTangent(t),e=r*Math.sqrt(Math.max(.02,1-Math.pow(Math.abs(2*t-1),5)));L.push([p.x+v.z*e,p.z-v.x*e]);Rr.unshift([p.x-v.z*e,p.z+v.x*e]);}
+          for(const k of[.2,.6]){const S=new T.Shape([...L,...Rr].map(([a,b])=>new T.Vector2(a,-b))),m=new T.Mesh(new T.ExtrudeGeometry(S,{depth:2.4,bevelEnabled:false}),mat('#d9dcdc',ghost));m.rotation.x=-Math.PI/2;m.position.y=y0+fh*k;m.userData.id=it.id;G.add(m);pick.push(m);}
+          box(.8,fh*.9,.8,mx+sg*dw*.3-.4,y0+fh*.05,z*.45-.4,'#8d9693');}
         else if(P.front==='pull'){face(y0,fh);box(.45,Math.min(12,fh*.5),.55,x0+fw/2-.22,y0+fh*.45,z+.7,dark);}
         else if(P.front==='machine'){face(y0,fh,q.p.t==='chimney'?'#aeb4b5':'#c2c7c8');box(fw-3,fh*.55,.15,x0+1.5,y0+fh*.16,z+.7,'#23282a');box(fw-3,.5,.5,x0+1.5,y0+fh*.85,z+.7,dark);}
         else shelves(x0,y0,fw,fh,z);

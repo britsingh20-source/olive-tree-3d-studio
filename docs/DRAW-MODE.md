@@ -38,3 +38,18 @@ Bright: on an L slab he could not tell what "from left" meant, so the question m
 - Tapping a finished section highlights it and offers Change or Keep.
 
 Checked: `node check-draw.mjs` (85 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.
+
+## Olivetree's own kitchen system (29 Dec 2026)
+
+Rules Bright gave for units below the slab:
+
+- **Wash basin:** only shutters below it, never a pull-out. They are placed automatically (`s:1` on the section) and follow the basin when it moves; a unit the basin now stands over is removed and that place is asked again. Less than 1' 6" between the basin and a wall, corner or slab end joins the basin shutters.
+- **3 ft planning:** everything else is offered in places of about 3 ft (a run up to 4 ft stays whole), counted from the S corner door outwards.
+- **Tandem:** cutlery and thali share one tandem unit of 2 boxes, or 3 when needed. The oil pull-out stands beside it; together they fill the 3 ft. The tandem is next to the S corner.
+- **S corner:** a 1' 6" door on the slab that runs into the corner; the S trays come out of the corner through that door. Section type `scorner`, with `dw` (door width) and `side`. Drawn open with a see-through door.
+- **Wicker basket:** open, 2 or 3 baskets; the app asks which.
+- **Our usual system:** one tap fills every free place this way.
+
+Assumptions still to confirm with Bright: oil pull-out 1' 0" and tandem 2' 0" inside the 3 ft; which units go in the other 3 ft places (one wicker basket, then shutters).
+
+Checked: `node check-draw.mjs` (97 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.
