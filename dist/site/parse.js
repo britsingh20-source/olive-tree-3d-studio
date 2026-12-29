@@ -35,7 +35,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Basket',front:'basket',n:2},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -421,7 +421,7 @@ export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
   const fixed=it.parts.reduce((a,p)=>a+(p.w||0),0), open=it.parts.filter(p=>p.w==null).length, rest=total-fixed; let x=0;
-  const list=it.parts.map(p=>{ const w=p.w??Math.max(0,rest/open), P=PARTS[p.t], q={p,x,w,auto:p.w==null,n:p.n??(P.front==='doors'?autoCount(w):P.n??1),counted:p.n==null}; x+=w; return q; });
+  const list=it.parts.map(p=>{ const w=p.w??Math.max(0,rest/open), P=PARTS[p.t], q={p,x:p.x??x,w,auto:p.w==null,n:p.n??(P.front==='doors'?autoCount(w):P.n??1),counted:p.n==null}; x+=w; return q; });
   return {list,left:open?0:Math.max(0,rest),over:rest<-.13?-rest:(open&&rest<=.13?Math.max(.01,-rest):0)};
 }
 // Shutters of a unit without sections: the number said, else the same as the unit below a loft, else calculated.

@@ -26,3 +26,15 @@ Bright: ask "What is this for?" as soon as the line is drawn, understand the kit
 - Kitchen basics, same setup: L slab, basin and stove by tapping, straight slab joined into a T by a second line, spoken questions (stand-in voice). Screenshots inspected.
 - Dragging the basin round the corner in the plan and along the slab in 3D, undo, 18 in and 24 in sides: same setup.
 - Not tested: a real phone, a real finger, a real microphone.
+
+## One highlighted place at a time (29 Dec 2026)
+
+Bright: on an L slab he could not tell what "from left" meant, so the question must point at the place. Every question about a slab side or a place on it now carries `mark` (`{id,a,b}`, inches along the unit): the app paints that stretch orange, a finger points at it, and the bubble asks "For this 3' 0", what should be placed?".
+
+- `dist/draw/stretch.js` splits each slab into places: below the basin, below the stove, the corner covered by another side, and the spaces between. Top units also get a place above the stove.
+- Sections in draw mode store their own place (`x`). The camera turns to the side being asked about.
+- A pull-out, basket or drawer asks how much of the place it takes; the rest is asked next. A stated size larger than the place may grow into free space beside it, including below the basin; beyond that it says how much is free.
+- Gaps under 6 in left after a unit become a closed panel.
+- Tapping a finished section highlights it and offers Change or Keep.
+
+Checked: `node check-draw.mjs` (85 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.

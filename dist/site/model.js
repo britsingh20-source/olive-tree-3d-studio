@@ -55,11 +55,12 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={
         else if(P.front==='drawers'){ // first drawer shallower, as drawn only
           const n=q.n,first=n>1?fh/(n+.6)*.8:fh,rest=n>1?(fh-first)/(n-1):0;let yy=y0+fh;for(let i=0;i<n;i++){const hh=i?rest:first;yy-=hh;face(yy,hh);bar(yy+hh*.72);}}
         else if(P.front==='basket'){const n=q.n;box(fw-.8,.6,z-.6,x0+.4,y0,.4,'#efe6d4');for(let i=0;i<n;i++){const hh=fh/n;box(fw-2.4,hh*.62,z-2,x0+1.2,y0+i*hh+hh*.12,1.2,'#a9773f');for(let k=1;k<4;k++)box(fw-2.2,.25,.2,x0+1.1,y0+i*hh+hh*(.12+.62*k/4),z-.8,'#6f4a22');}}
+        else if(P.front==='blank')face(y0,fh);
         else if(P.front==='pull'){face(y0,fh);box(.45,Math.min(12,fh*.5),.55,x0+fw/2-.22,y0+fh*.45,z+.7,dark);}
         else if(P.front==='machine'){face(y0,fh,q.p.t==='chimney'?'#aeb4b5':'#c2c7c8');box(fw-3,fh*.55,.15,x0+1.5,y0+fh*.16,z+.7,'#23282a');box(fw-3,.5,.5,x0+1.5,y0+fh*.85,z+.7,dark);}
         else shelves(x0,y0,fw,fh,z);
-        tags.push([PARTS[q.p.t].label+' '+fmt(fw,u),[x0+fw/2,y0+fh*(q.x===0?.5:.5),z+2],fw]);}
-      if(S.left>.13)tags.push([fmt(S.left,u)+' left?',[w-S.left/2,y0+fh/2,z+2],S.left,true]);};
+        tags.push([(q.p.x!=null?'':PARTS[q.p.t].label+' ')+fmt(fw,u),[x0+fw/2,y0+fh*(q.x===0?.5:.5),z+2],fw]);}
+      if(S.left>.13&&!it.parts.some(p=>p.x!=null))tags.push([fmt(S.left,u)+' left?',[w-S.left/2,y0+fh/2,z+2],S.left,true]);};
     if(g.miss.includes('w')){const m=box(w,h,d,0,0,0,'#e9d7ae');m.material=faint;} // no width yet: only an empty outline, not a ready-made unit
     else if(it.type==='panel'||it.type==='entpanel'){const n=it.doors||Math.max(1,Math.round(w/24));for(let i=0;i<n;i++)box(w/n-.2,h,d,i*w/n+.1,0,0,key);}
     else if(it.type==='dresser'){const lo=Math.min(30,h*.4),fd=Math.max(d-.7,d*.5);carcass(0,0,w,lo,fd);const n=it.drawers||3;for(let i=0;i<n;i++){box(w-.36,lo/n-.36,.7,.18,i*lo/n+.18,fd,key);box(5,.35,.4,w/2-2.5,i*lo/n+lo/n*.7,fd+.7,'#3f423f');}box(w,h-lo,1,0,lo,0,key);box(w-5,h-lo-6,.4,2.5,lo+3,1,'#bcd3d6');box(1,h-lo,d*.4,0,lo,0,key);box(1,h-lo,d*.4,w-1,lo,0,key);}
@@ -80,7 +81,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,ar=null}={
     // outline of the exact measured envelope
     const e=.06,c=[[-e,-e,0],[w+e,-e,0],[w+e,h+e,0],[-e,h+e,0],[-e,-e,d+e],[w+e,-e,d+e],[w+e,h+e,d+e],[-e,h+e,d+e]],P=[];for(const[a,b]of[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])P.push(c[a],c[b]);
     line(P,sel?selM:ghost?dashM:edgeM,G);
-    if(sizes)tags.forEach(([t,p,fw,gh],i)=>{const q=[...p];q[1]+=((i%3)-1)*h*.27;put(G,label(t,{small:true,ghost:gh}),q);});
+    if(sizes)tags.forEach(([t,p,fw,gh],i)=>{const q=[...p];q[1]+=(it.parts.some(p=>p.x!=null)?(i%2?-.16:.16):((i%3)-1)*.27)*h;put(G,label(t,{small:true,ghost:gh}),q);});
     if(sel){const o=3,z=d+.5,dl=(f,a,b,p)=>{const known=it[f]!=null||(X.need.includes(f)&&!g.miss.includes(f));line([a,b],known?dimM:dimGhost,G);put(G,label(known?fmt(g[f],u):({w:'width',h:'height',d:'depth'}[f]+'?'),{ghost:!known}),p);};
       dl('w',[0,h+o,z],[w,h+o,z],[w/2,h+o,z]);dl('h',[w+o,0,z],[w+o,h,z],[w+o,h/2,z]);if(!it.cover&&(X.need.includes('d')||it.d!=null))dl('d',[-o,0,0],[-o,0,d],[-o,0,d/2]);}
     else if(sizes&&!X.point&&!tags.length){const t=[!g.miss.includes('w')?fmt(w,u):'?',!g.miss.includes('h')?fmt(h,u):'?'];put(G,label(t.join(' × '),{small:true,ghost}),[w/2,h/2,d+1]);}
