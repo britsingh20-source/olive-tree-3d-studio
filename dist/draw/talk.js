@@ -1,7 +1,7 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
 import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s12';
 import {question,choose,answer} from '../site/advise.js?v=s12';
-import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d3';
+import {toWall,toRect,shapeName,touches,flush} from './shape.js?v=d4';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -82,10 +82,11 @@ export function reply(s,q,text){ // spoken or typed
     if(it.type==='box'&&!it.q?.kind){ const k=kinds(room(st)).find(([, ,re])=>re.test(text.toLowerCase()))?.[1]||tk.find(x=>x.k==='item'&&x.v!=='box')?.v; if(k){ st=setKind(st,it.id,k); it=findItem(st,it.id); if(!sizes) return done(st,TYPES[k].label); } }
     if(sizes){ // plain numbers in his order: length, depth, height
       const lab=tk.some(x=>x.k==='lab'),part=tk.some(x=>x.k==='part'||x.k==='noun'||x.k==='count'),item=tk.find(x=>x.k==='item'&&x.v!==it.type);
-      if(!lab&&!part&&!item&&q?.kind==='sizes'){ const c=tk.filter(x=>x.k==='dim'||x.k==='num').map(x=>x.k==='dim'?x.v:x.v>20?x.v:x.v*12),o=['w','d','h']; c.slice(0,3).forEach((v,i)=>it[o[i]]=v); if(c.length){ const ch=c.slice(0,3).map((v,i)=>name(room(st),it)+': '+['length','depth','height'][i]+' '+fmt(v,s.unit)); if(it.drawn) o.slice(0,c.length).forEach(k=>it.drawn[k]=0); return done(relink(st,before),...ch); } }
+      if(!lab&&!part&&!item&&q?.kind==='sizes'){ const c=tk.filter(x=>x.k==='dim'||x.k==='num').map(x=>x.k==='dim'?x.v:x.v>20?x.v:x.v*12),o=['w','d','h']; c.slice(0,3).forEach((v,i)=>it[o[i]]=v); if(c.length){ it.fit=0; const ch=c.slice(0,3).map((v,i)=>name(room(st),it)+': '+['length','depth','height'][i]+' '+fmt(v,s.unit)); if(it.drawn) o.slice(0,c.length).forEach(k=>it.drawn[k]=0); return done(relink(st,before),...ch); } }
       t=t.replace(/\bbase unit\b|\bthis is (?:for )?(?:the )?/g,m=>m.startsWith('base')&&it.type==='base'?'':m.startsWith('this')?'':m); } }
   const res=apply(st,(tk.some(x=>x.k==='item'&&x.v===it?.type)&&!/change/.test(t)?'change ':'')+t); if(res.undo||!res.understood) return res;
-  const N=findItem(res.state,it?.id); if(N?.drawn){ for(const k of ['w','d','h']) if(N[k]!==it[k]||new RegExp({w:'length|width|long|wide',d:'depth|deep',h:'height'}[k]).test(low)) N.drawn[k]=0; }
+  const N=findItem(res.state,it?.id); if(N&&/length|width|long|wide/.test(low)) N.fit=0; // a length he said is never stretched
+  if(N?.drawn){ for(const k of ['w','d','h']) if(N[k]!==it[k]||new RegExp({w:'length|width|long|wide',d:'depth|deep',h:'height'}[k]).test(low)) N.drawn[k]=0; }
   res.state.target=res.state.target==='room'?s.target:res.state.target; relink(res.state,before); res.changes=res.changes.map(c=>c.replace('width','length')); return res; }
 export function pick(s,q,i){ const o=q.opts[i]; if(!o) return null; const st=clone(s); if(q.on) st.target=q.on; const before=clone(room(st)),res=o.fn?o.fn(st):choose(st,q,i); if(res?.state) relink(res.state,before); return res; }
 
