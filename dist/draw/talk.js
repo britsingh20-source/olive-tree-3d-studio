@@ -1,8 +1,8 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s20';
-import {question,choose,answer} from '../site/advise.js?v=s20';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d12';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d12';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s21';
+import {question,choose,answer} from '../site/advise.js?v=s21';
+import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d13';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d13';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -75,6 +75,8 @@ function askNext(s){
     return {id:x.id+'dish'+i,kind:'num',on:x.id,mark:{id:x.id,a:p.x,b:p.x+p.w},pop:true,text:'Dishwasher here. Slab height on this side? Now it is '+f(x.h)+'.',say:'Dishwasher here. What is the slab height on this side?',set,opts:[act('Keep '+f(x.h),'',/keep|same|ok|yes|no/,st=>set(st,x.h)),...[34,35,36].filter(v=>v!==x.h).map(v=>act(f(v),'',/^$/,st=>set(st,v)))]}; }
   if(['base','top'].includes(it.type)&&!m) return stretch(s,r,G,it)||{id:'next'+r.items.length+it.id,kind:'choice',text:(it.type==='top'?'Top units are':'Units below the slab are')+' ready. What next?',say:'Ready. What next?',opts:more(r,it,G)};
   let q=question({...s,target:(m||it).id,facing:undefined});
+  if(it.type==='wardrobe'&&q?.id===it.id+'loft'){ const seen=st=>{const c=clone(st),w=findItem(c,it.id);w.q={...w.q,loft:1};return [c,w];}; // bedrooms: is the concrete slab already there?
+    return {id:q.id,kind:'choice',on:it.id,pop:true,text:'Loft above? Is the concrete slab already there?',say:'Loft above? Is the concrete slab already there?',opts:[act('Yes, concrete slab','only shutters',/^yes\b|concrete|cement|slab|only shutter|cover/,st=>{const [c,w]=seen(st);room(c).loftq=[w.wall];nextLoft(c);return done(c,'Concrete loft: only shutters');}),act('No slab, full loft box','plywood box and shutters',/box|full|no slab|no concrete/,st=>{const [c,w]=seen(st);c.wall=w.wall;const t=create(c,'loft');t.on=w.id;t.wall=w.wall;t.cover=false;c.target=t.id;return done(c,'Full loft box above the wardrobe');}),act('No loft','',/^no\b|without|not need|skip/,st=>done(seen(st)[0],'No loft'))]}; }
   if(q?.say) q={...q,say:q.say.replace(/base unit( \d+)?/i,'Slab')};
   if(q&&!q.id.startsWith('next')){ if(it.type==='base') q={...q,text:q.text.replace(/base unit/i,x=>x[0]==='B'?'Kitchen slab':'kitchen slab').replace('Base unit 1','Kitchen slab')}; if(m&&G.length>1) q={...q,text:q.text.replace(/ \d+(?= (height|depth))/,'')}; return {...q,on:(m||it).id}; }
   const opts=more(r,it,G);
@@ -86,7 +88,8 @@ function more(r,it,G){
   if(isKitchen(r)){ const has=r.items.filter(x=>x.rc),left=['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)),first=[...new Set(B.map(b=>b.wall))],ws=has.length?left:[...first,...(first.length?[]:left)];
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');}));
     for(const [t,l,re] of [['tall','Tall unit',/tall|pantry/],['crockery','Crockery unit',/crockery/],['fridge','Fridge space',/fridge|refrig/]]) if(!r.items.some(x=>x.type===t)) K.push(act(l,'',re,st=>{const c=clone(st);c.want=t;return done(c,l);})); }
-  else if(['wardrobe','tall','crockery'].includes(it.type)&&!r.items.some(x=>x.on===it.id)) K.push(act('Loft above','',/loft/,st=>{const c=clone(st);c.wall=it.wall;const t=create(c,'loft');t.on=it.id;t.wall=it.wall;return done(c,'Loft above');}));
+  else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
+    if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
   return [...K,partOpt(),...opts]; }
 const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // ---------- partition wall: length as drawn or said, then thickness and height ----------
@@ -98,7 +101,7 @@ function partAsk(s,r,G){ const f=v=>fmt(v,s.unit),mk=(x,k,text,opts,all,inch)=>{
 // ---------- loft: the concrete slab is already there, he puts only shutters on it ----------
 const RIGHT={back:'right',right:'front',front:'left',left:'back'}, wlen=(r,w)=>['back','front'].includes(w)?r.l:r.w;
 function span(r,wall){ let a=0,b=wlen(r,wall); for(const o of r.items) if(o.rc&&!o.ask&&o.wall!==wall){ const d=o.d??24; if(o.wall===RIGHT[wall]&&o.x<1) b-=d; if(RIGHT[o.wall]===wall&&o.x+o.w>wlen(r,o.wall)-1) a+=d; } return {a,b}; }
-function nextLoft(c){ const r=room(c),L=r.items.filter(x=>x.rc); while(r.loftq?.length){ const w=r.loftq.shift(),{a,b}=span(r,w); if(b-a<12) continue; c.wall=w; const t=create(c,'loft'); Object.assign(t,{wall:w,wallSet:true,on:null,rc:1,ask:1,cover:true,x:a,w:b-a,d:L[0]?.d??null,h:L[0]?.h??null,lift:L[0]?.lift??null,grp:L[0]?.grp||c.seq}); c.target=t.id; return; } const t=r.items.find(x=>x.rc)||r.items.find(x=>x.type==='top')||r.items.find(x=>x.type==='base'); c.target=t?.id??null; }
+function nextLoft(c){ const r=room(c),L=r.items.filter(x=>x.rc); while(r.loftq?.length){ const w=r.loftq.shift(),{a,b}=span(r,w); if(b-a<12) continue; c.wall=w; const t=create(c,'loft'); Object.assign(t,{wall:w,wallSet:true,on:null,rc:1,ask:1,cover:true,x:a,w:b-a,d:L[0]?.d??null,h:L[0]?.h??null,lift:L[0]?.lift??null,grp:L[0]?.grp||c.seq}); c.target=t.id; return; } const t=r.items.find(x=>x.rc)||r.items.find(x=>x.type==='top')||r.items.find(x=>x.type==='base')||r.items.at(-1); c.target=t?.id??null; }
 function loftAsk(s,r,it){ const f=v=>fmt(v,s.unit),L=r.items.filter(x=>x.rc),q=L.find(x=>x.ask);
   if(q){ const S=span(r,q.wall),b=r.items.find(x=>x.type==='base'&&x.wall===q.wall&&!(x.off>6)),set=(st,v,x)=>{ if(v>S.b-S.a+.6) return no(st,'This wall has only '+f(S.b-S.a)+'.'); const c=clone(st),y=findItem(c,q.id); y.ask=0; y.w=v; y.x=x??S.a; c.target=y.id; if(y.d!=null) nextLoft(c); return done(c,'Loft on the '+WALLS[q.wall].toLowerCase()+': length '+f(v)); };
     return {id:q.id+'loftw',kind:'num',on:q.id,mark:{id:q.id},pop:true,text:'Is there a loft slab on this wall? What length?',say:'Loft slab on this wall? What length?',set,opts:[act('Yes, full '+f(S.b-S.a),'wall to wall',/^(yes|ok|okay|full)\b|whole|wall to wall/,st=>set(st,S.b-S.a)),...(b&&b.x>=S.a-.1&&b.x+b.w<=S.b+.1&&S.b-S.a-b.w>2?[act('Yes, '+f(b.w),'same as the slab below',/same|below/,st=>set(st,b.w,b.x))]:[]),act('No loft here','',/^no\b|not|skip/,st=>{const c=clone(st),R=room(c);R.items=R.items.filter(x=>x.id!==q.id);nextLoft(c);return done(c,'No loft on the '+WALLS[q.wall].toLowerCase());})]}; }

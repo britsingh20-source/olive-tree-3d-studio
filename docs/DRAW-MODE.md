@@ -109,3 +109,16 @@ Checked: `node check-draw.mjs` (187 passed), `node check-site.mjs` (202 passed),
 Type `partition`. The button is offered at every question in every room, and "add partition wall" works by voice. Draw the line, then it asks length (as drawn or said), thickness (4.5 or 9 inch) and height (2' 6" to 7' 0", or up to the ceiling when that is known). A wall drawn close to a slab or tall unit stands against it. Afterwards the app returns to the question he was on. It is not counted in sq.ft and shows in the house plan and house 3D.
 
 Checked: `node check-draw.mjs` (205 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
+
+## Quotation from the project (29 Dec 2026)
+
+- **Quotation** in a project lists every unit room by room with size, sq.ft and Option A (plywood) / Option B (prelam). `quote.js` turns units into lines, `quote-view.js` is the screen.
+- **No rate or billing factor is in this repo.** The site is public. They arrive once through a private link (`#r=`), stay in the phone's storage (`olive-draw-rates-v1`), and are never put in the project link.
+- Box units are charged on panel area, so their sq.ft is an estimate marked **check** until he confirms or corrects it. The correction is kept with the project (`quote`) and asked again if the size changes. Shutter-only items are charged on the front area.
+- Below the wash basin is charged as shutters only. Dishwasher and chimney widths are left out. A concrete loft is shutters only. Fridge space, partition walls, doors and windows are listed as not charged.
+- **Bedroom loft:** after a wardrobe it asks if the concrete slab is already there. Yes: only shutters, wall to wall. No: full loft box above the wardrobe. "Loft shutters" is offered in every room.
+- The customer PDF is made by Claude from the project link with the quotation skill.
+
+Assumption: base unit height is the slab height less 4 inches unless skirting and granite thickness are given.
+
+Checked: `node check-draw.mjs` (221 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run with a sample home. Not tested on a real iPhone.
