@@ -1,22 +1,29 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s14';
-import {toRect} from './shape.js?v=d6';
-export const SDOOR=18,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
+import {FIX} from '../site/parse.js?v=s15';
+import {toRect} from './shape.js?v=d7';
+export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
 export function zones(r,b){ const L=b.w,c=toRect(b,r.l,r.w,b.type==='top'?12:24),out=[];
   for(const o of r.items){ if(o===b||o.type!==b.type||o.w==null) continue; const q=toRect(o,r.l,r.w,b.type==='top'?12:24); // another side standing against this one's front: that is the corner
     const front={back:Math.abs(q.z0-c.z1),left:Math.abs(q.x0-c.x1),right:Math.abs(q.x1-c.x0),front:Math.abs(q.z1-c.z0)}[b.wall]; if(front>1.5) continue; const [a,e]=local(b,c,q),x=Math.max(0,a),y=Math.min(L,e); if(y-x>=MIN) out.push({a:x,b:y,zone:'corner'}); }
+  if(b.type!=='top') for(const o of r.items){ if(o===b||o.type!==b.type||o.w==null) continue; const bk=['back','front'].includes(b.wall); if(bk===['back','front'].includes(o.wall)) continue; const q=toRect(o,r.l,r.w,24); if(bk?Math.min(c.z1,q.z1)-Math.max(c.z0,q.z0)<3:Math.min(c.x1,q.x1)-Math.max(c.x0,q.x0)<3) continue; // this slab starts at the front of the other one: a dummy there
+    const [a,e]=local(b,c,q); if(Math.abs(e)<1.5) out.push({a:0,b:DUMMY,zone:'dummy'}); else if(Math.abs(a-L)<1.5) out.push({a:L-DUMMY,b:L,zone:'dummy'}); }
   const src=b.type==='top'?r.items.find(i=>i.id===b.above):b,top=b.type==='top',fx=(src?.fix||[]).find(f=>f.t===(top?'hob':'sink')); let foot=null;
   if(fx){ const w=Math.min(FIX[fx.t].w,L)/2; let a=Math.max(0,fx.at-w),e=Math.min(L,fx.at+w); for(const z of out) if(a<z.b&&e>z.a){ if((a+e)/2<(z.a+z.b)/2) e=Math.min(e,z.a); else a=Math.max(a,z.b); } if(e-a>=MIN) foot={a,b:e,zone:fx.t}; }
-  if(!top) for(const z of [...out]){ const atEnd=z.b>L-1,atStart=z.a<1; if(atEnd===atStart) continue; const d=atEnd?[z.a-SDOOR,z.a]:[z.b,z.b+SDOOR]; if(d[0]<-.1||d[1]>L+.1||[foot,...out].some(o=>o&&o!==z&&o.a<d[1]-.1&&o.b>d[0]+.1)) continue; z.side=atEnd?'a':'b'; z.dw=SDOOR; if(atEnd) z.a=d[0]; else z.b=d[1]; }
+  if(!top) for(const z of out.filter(z=>z.zone==='corner')){ const atEnd=z.b>L-1,atStart=z.a<1; if(atEnd===atStart) continue; const D=SDOOR+DUMMY,d=atEnd?[z.a-D,z.a]:[z.b,z.b+D]; if(d[0]<-.1||d[1]>L+.1||[foot,...out].some(o=>o&&o!==z&&o.a<d[1]-.1&&o.b>d[0]+.1)) continue; z.side=atEnd?'a':'b'; z.dw=SDOOR; z.dm=DUMMY; if(atEnd) z.a=d[0]; else z.b=d[1]; }
   if(foot){ if(!top){ const lo=Math.max(0,...out.filter(z=>z.b<=foot.a+.1).map(z=>z.b)),hi=Math.min(L,...out.filter(z=>z.a>=foot.b-.1).map(z=>z.a)); if(foot.a-lo<SDOOR) foot.a=lo; if(hi-foot.b<SDOOR) foot.b=hi; } out.push(foot); } // the few inches beside the basin go with its shutters, never a unit alone
   return out.sort((x,y)=>x.a-y.a); }
 export function gaps(b){ let at=0; const out=[]; for(const p of [...b.parts].filter(p=>p.x!=null).sort((x,y)=>x.x-y.x)){ if(p.x-at>.6) out.push({a:at,b:p.x}); at=Math.max(at,p.x+p.w); } if(b.w-at>.6) out.push({a:at,b:b.w}); return out; }
-export function free(r,b){ if(b.w==null) return []; const Z=zones(r,b),out=[];
-  for(const g of gaps(b)){ let at=g.a; const cutList=[]; for(const z of Z){ const a=Math.max(z.a,g.a),e=Math.min(z.b,g.b); if(e-a<MIN||a<at-.1) continue; if(a>at) cutList.push({a:at,b:a,zone:'plain'}); cutList.push({...z,a,b:e,...(z.dw&&e-a<z.b-z.a-.1?{dw:0}:{})}); at=e; } if(g.b>at) cutList.push({a:at,b:g.b,zone:'plain'});
-    for(let i=0;i<cutList.length;i++){ const c=cutList[i]; if(c.zone==='plain'&&c.b-c.a<MIN&&cutList.length>1){ const n=cutList[i-1]&&cutList[i-1].zone!=='corner'?cutList[i-1]:cutList[i+1]&&cutList[i+1].zone!=='corner'?cutList[i+1]:null; if(n){ n.a=Math.min(n.a,c.a); n.b=Math.max(n.b,c.b); cutList.splice(i--,1); } } }
-    for(const c of cutList.filter(c=>c.b-c.a>=3)){ const own=[],end=Z.some(z=>z.dw&&Math.abs(z.a-c.b)<.1); // full 3 ft modules start beside the S corner door
-      while(c.zone==='plain'&&c.b-c.a>MOD+12){ if(end){ own.unshift({a:c.b-MOD,b:c.b,zone:'plain'}); c.b-=MOD; } else { own.push({a:c.a,b:c.a+MOD,zone:'plain'}); c.a+=MOD; } } out.push(...(end?[c,...own]:[...own,c])); } }
-  return out; }
-export const run=(r,b,z)=>{ if(z.zone&&z.zone!=='plain') return z; let {a,b:e}=z; const P=free(r,b).filter(p=>p.zone==='plain'); for(let i=0;i<2;i++) for(const p of P){ if(Math.abs(p.a-e)<.1) e=p.b; if(Math.abs(p.b-a)<.1) a=p.a; if(p.a<=a+.1&&p.b>=e-.1){ a=p.a; e=p.b; } } return {a,b:e}; };
+// Free places in the order he plans: outward from the wash basin, else outward from the corner. rev: that starting point is on the right.
+function cuts(r,b){ if(b.w==null) return []; const Z=zones(r,b),out=[],sink=Z.find(z=>z.zone==='sink'),door=Z.find(z=>z.dw),dum=Z.find(z=>z.zone==='dummy');
+  const back=c=>sink?c.b<=sink.a+.1:door?c.b<=door.a+.1:!!dum&&dum.a>1;
+  for(const g of gaps(b)){ let at=g.a; const cutList=[]; for(const z of Z){ const a=Math.max(z.a,g.a),e=Math.min(z.b,g.b); if(e-a<(z.zone==='dummy'?1:MIN)||a<at-.1) continue; if(a>at) cutList.push({a:at,b:a,zone:'plain'}); cutList.push({...z,a,b:e,...(z.dw&&e-a<z.b-z.a-.1?{dw:0}:{})}); at=e; } if(g.b>at) cutList.push({a:at,b:g.b,zone:'plain'});
+    for(let i=0;i<cutList.length;i++){ const c=cutList[i]; if(c.zone==='plain'&&c.b-c.a<MIN&&cutList.length>1){ const ok=n=>n&&!['corner','dummy'].includes(n.zone)?n:null,n=ok(cutList[i-1])||ok(cutList[i+1]); if(n){ n.a=Math.min(n.a,c.a); n.b=Math.max(n.b,c.b); cutList.splice(i--,1); } } }
+    out.push(...cutList.filter(c=>c.zone!=='dummy'&&c.b-c.a>=3).map(c=>({...c,rev:back(c)}))); }
+  if(sink){ const L=out.filter(c=>c.rev).reverse(),Q=out.filter(c=>!c.rev),n=x=>x.reduce((a,c)=>a+c.b-c.a,0); return n(L)>n(Q)?[...L,...Q]:[...Q,...L]; }
+  return (door&&door.a>1)||(dum&&dum.a>1&&!door)?out.reverse():out; }
+export const runs=cuts;
+export function free(r,b){ const out=[]; for(const c of cuts(r,b)){ while(c.zone==='plain'&&c.b-c.a>MOD+11.9){ if(c.rev){ out.push({...c,a:c.b-MOD}); c.b-=MOD; } else { out.push({...c,b:c.a+MOD}); c.a+=MOD; } } out.push(c); } return out; }
+export const basinFirst=(r,G)=>[...G].sort((a,b)=>(b.fix?.some(f=>f.t==='sink')?1:0)-(a.fix?.some(f=>f.t==='sink')?1:0));
+export const run=(r,b,z)=>{ if(z.zone&&z.zone!=='plain') return z; let {a,b:e}=z; const P=free(r,b).filter(p=>p.zone==='plain'); for(let i=0;i<P.length;i++) for(const p of P){ if(Math.abs(p.a-e)<.1) e=p.b; if(Math.abs(p.b-a)<.1) a=p.a; if(p.a<=a+.1&&p.b>=e-.1){ a=p.a; e=p.b; } } return {a,b:e}; };

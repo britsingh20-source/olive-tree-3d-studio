@@ -41,15 +41,22 @@ Checked: `node check-draw.mjs` (85 passed), `node check-site.mjs` (202 passed), 
 
 ## Olivetree's own kitchen system (29 Dec 2026)
 
-Rules Bright gave for units below the slab:
+Measurements and rules Bright gave for units below the slab:
 
-- **Wash basin:** only shutters below it, never a pull-out. They are placed automatically (`s:1` on the section) and follow the basin when it moves; a unit the basin now stands over is removed and that place is asked again. Less than 1' 6" between the basin and a wall, corner or slab end joins the basin shutters.
-- **3 ft planning:** everything else is offered in places of about 3 ft (a run up to 4 ft stays whole), counted from the S corner door outwards.
-- **Tandem:** cutlery and thali share one tandem unit of 2 boxes, or 3 when needed. The oil pull-out stands beside it; together they fill the 3 ft. The tandem is next to the S corner.
-- **S corner:** a 1' 6" door on the slab that runs into the corner; the S trays come out of the corner through that door. Section type `scorner`, with `dw` (door width) and `side`. Drawn open with a see-through door.
-- **Wicker basket:** open, 2 or 3 baskets; the app asks which.
-- **Our usual system:** one tap fills every free place this way.
+| Unit | Width |
+|---|---|
+| Cutlery + thali, one tandem of 2 boxes (3 when needed) | 2' 0" |
+| Oil pull-out, beside the tandem | 1' 0" (3' 0" together) |
+| Open wicker basket, 2 or 3 baskets | 2' 0" |
+| S corner door | 1' 6", plus a dummy of 2" = about 20" |
+| Balance | shutters of 3' 0" or 1' 6" |
 
-Assumptions still to confirm with Bright: oil pull-out 1' 0" and tandem 2' 0" inside the 3 ft; which units go in the other 3 ft places (one wicker basket, then shutters).
+- **Order:** planned outward from the wash basin, along the whole slab and round the corner. The stove does not divide the units below. First the tandem and oil, then the wicker basket, then the balance. A slab without the basin is planned outward from the corner.
+- **Wash basin:** only shutters below it, placed automatically (`s:1`). They follow the basin; a unit it now stands over is removed and that place is asked again. Less than 1' 6" between the basin and a wall, corner or slab end joins the basin shutters.
+- **S corner:** section type `scorner` with `dw` (door), `dm` (dummy) and `side`. The S trays come out of the corner through the door. Drawn open with a see-through door.
+- **Dummy:** 2" on both sides of a corner. On the other slab it is placed automatically (`s:2`).
+- **Our usual system:** one tap fills every free place this way. Leftovers under 9" become a closed panel.
 
-Checked: `node check-draw.mjs` (97 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.
+Limit: the S corner door is offered only on the slab that runs into the corner, and only when the 20" beside the corner is free of basin shutters.
+
+Checked: `node check-draw.mjs` (102 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone or with a real microphone.

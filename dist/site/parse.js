@@ -73,7 +73,7 @@ add('item','fridge','fridge|refrigerator|fridge space');
 add('part','cutlery','cutlery|cutleries|cutlery drawer|cutlery drawers|cutlery box|cutlery basket|cutlery unit|cutlery tray|cuttlery|cutlary|கட்லரி');
 add('part','basket','basket|baskets|wicker basket|wicker baskets|wire basket|vegetable basket|onion basket|bascket|பாஸ்கெட்');
 add('part','thali','thali|thali basket|plate basket|thali drawer');
-add('part','oil','oil pull out|oil pullout|oil pull|oil full out|oil bottle pull out|bottle pull out|bottle pullout|oil unit|oil rack|oil');
+add('part','oil','oil pull out|oil pullout|oil float|oil product|oil pull our|oil pull|oil full out|oil bottle pull out|bottle pull out|bottle pullout|oil unit|oil rack|oil');
 add('part','pullout','pull out|pullout|pan pull out|pan pullout|pull out unit|masala pull out|masala pullout');
 add('part','drawers','drawer unit|drawers unit|drawer section');
 add('part','sink','sink|sink unit|under sink|sync|wash basin');
@@ -434,7 +434,7 @@ export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.inc
   const base=it.type==='base', H=g.miss.includes('h')?null:g.h, hh=H==null||it.drawers&&!it.parts?.length?null:base?(it.sk!=null&&it.ct!=null?H-it.sk-it.ct:null):H-(it.sk||0), size=w=>f(w)+(hh?' × '+f(hh):' wide');
   if(!W) return out;
   if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], n=P.front==='doors'?q.n:0;
-      if(q.w<=0) out.push(P.label+': no width left'); else if(q.p.t==='scorner') out.push('S corner '+f(q.w)+': door '+size(q.p.dw||q.w)+', S trays inside come out from this door'); else if(q.p.t==='tandem') out.push('Tandem '+f(q.w)+': '+q.n+' boxes (cutlery, thali'+(q.n>2?', +'+(q.n-2):'')+')'); else if(q.p.t==='basket'&&q.p.n) out.push('Open wicker basket '+f(q.w)+': '+q.n+' baskets'); else if(q.p.s) out.push('Below wash basin '+f(q.w)+': '+q.n+(q.n>1?' shutters, each ':' shutter, ')+size(q.w/q.n)+(q.counted?' (calculated)':'')); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':''):q.p.n?': '+q.p.n:'')); }
+      if(q.w<=0) out.push(P.label+': no width left'); else if(q.p.t==='scorner') out.push('S corner '+f(q.w)+': door '+size(q.p.dw||q.w)+(q.p.dm?', dummy '+f(q.p.dm):'')+', S trays inside the corner come out from this door'); else if(q.p.s===2) out.push('Dummy '+f(q.w)+' at the corner'); else if(q.p.t==='tandem') out.push('Tandem '+f(q.w)+': '+q.n+' boxes (cutlery, thali'+(q.n>2?', +'+(q.n-2):'')+')'); else if(q.p.t==='basket'&&q.p.n) out.push('Open wicker basket '+f(q.w)+': '+q.n+' baskets'); else if(q.p.s) out.push('Below wash basin '+f(q.w)+': '+q.n+(q.n>1?' shutters, each ':' shutter, ')+size(q.w/q.n)+(q.counted?' (calculated)':'')); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':''):q.p.n?': '+q.p.n:'')); }
     if(S.left>.13) out.push('Not decided: '+f(S.left)); }
   else { const n=shutterCount(r,g); if(n) out.push(n+(n>1?' shutters, each ':' shutter, ')+size(g.w/n)+(it.doors?'':' (calculated)')); }
   if(base&&it.h!=null&&hh==null&&out.length) out.push('Say skirting and granite thickness to get the shutter height');
