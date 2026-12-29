@@ -1,0 +1,45 @@
+// Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
+import assert from 'node:assert/strict';
+import {apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
+const run=(...u)=>u.reduce((s,t)=>apply(s,t).state,newState('Test'));
+const it=(s,type,n=0)=>s.rooms[s.cur].items.filter(i=>i.type===type)[n];
+const dims=i=>[i.w,i.h,i.d];
+let n=0; let bad=0; const eq=(a,b,m)=>{n++;try{assert.deepEqual(a,b)}catch{bad++;console.log('FAIL',m||new Error().stack.split('\n')[2].trim(),JSON.stringify(a),'expected',JSON.stringify(b))}};
+// phrasing variants of the same size
+for(const t of ['wardrobe 7 by 8 depth 2 feet','wardrobe 7 feet by 8 feet by 2 feet','wardrobe width 7 feet height 8 feet depth 2 feet','wardrobe 7 feet width 8 feet height 2 feet depth','Wardrobe seven feet by eight feet by two feet.','wardrobe 84 inches by 96 inches by 24 inches','wardrobe 84 by 96 by 24 inches',"wardrobe 7' x 8' x 2'",'wardrobe 7x8x2','7 by 8 wardrobe depth 2 feet','wardrobe agalam 7 adi uyaram 8 adi aazham 2 adi','வார்ட்ரோப் ஏழு அடி அகலம் எட்டு அடி உயரம் இரண்டு அடி ஆழம்','wardrobe 7 into 8 into 2','wardrobe 7 fit by 8 fit death to feet'])
+  eq(dims(it(run(t),'wardrobe')),[84,96,24],t);
+for(const [t,v] of [['7 feet 6 inches',90],['7 and a half feet',90],['7 1/2 feet',90],['7½ feet',90],['7.5 feet',90],['7 point 5 feet',90],['seven feet six inch',90],["7'6\"",90],['7 feet 6',90],['ezhara adi',90],['7 feet 6 and a half inches',90.5],['7 ft 3/4 inch',84.75],['90 inches',90],['90',90],['2286 mm',90],['eighty four inches',84],['7 foot and 6 inches',90],['7 feet and a half',90]])
+  eq(Math.round(it(run('wardrobe width '+t),'wardrobe').w*100)/100,v,t);
+// one size at a time, answering the prompt
+let s=run('bedroom 12 by 10','height 10 feet','wardrobe','7 feet','8 feet','2 feet','loft 2 feet','4 shutters');
+eq([s.rooms[0].l,s.rooms[0].w,s.rooms[0].h],[144,120,120]); eq(dims(it(s,'wardrobe')),[84,96,24]); eq(it(s,'loft').h,24); eq(it(s,'loft').doors,4);
+let g=layout(s.rooms[0]); const L=g.items.find(x=>x.it.type==='loft'); eq([L.a,L.y,L.w,L.d],[0,96,84,24]); eq(g.warn.length,0); eq(sqft(L),14);
+eq(prompt(run('bedroom 12 by 10 by 10','wardrobe 7 feet')),'Wardrobe height?');
+// several items in one breath
+s=run('master bedroom wardrobe 7 by 7 depth 2 feet 4 doors 2 drawers loft 3 feet dressing unit 2 by 7');
+eq(s.rooms[0].name,'Master bedroom'); eq(dims(it(s,'wardrobe')),[84,84,24]); eq([it(s,'wardrobe').doors,it(s,'wardrobe').drawers],[4,2]); eq(it(s,'loft').h,36); eq(dims(it(s,'dresser')),[24,84,null]);
+eq(layout(s.rooms[0]).items.find(x=>x.it.type==='dresser').a,84,'next item sits beside the last');
+s=run('four door wardrobe 6 by 7'); eq(it(s,'wardrobe').doors,4); eq(dims(it(s,'wardrobe')),[72,84,null]);
+s=run('wardrobe with 4 doors with 7 feet'); eq([it(s,'wardrobe').doors,it(s,'wardrobe').w],[4,84]);
+s=run('wardrobe 7 feet','8 feet loft 2 feet'); eq([it(s,'wardrobe').h,it(s,'loft').h],[96,24]);
+// corrections, second item, delete, undo
+s=run('wardrobe 7 by 8','wardrobe height 7 and a half feet'); eq(dims(it(s,'wardrobe')),[84,90,null]); eq(s.rooms[0].items.length,1);
+s=run('wardrobe 7 by 8','another wardrobe 5 by 8'); eq([it(s,'wardrobe').w,it(s,'wardrobe',1).w],[84,60]);
+let r=apply(run('wardrobe 7 by 8'),'wardrobe 5 by 8'); eq(r.maybeNew,true); r=apply(run('wardrobe 7 by 8'),'wardrobe 5 by 8',{forceNew:true}); eq(r.state.rooms[0].items.length,2);
+s=run('wardrobe 7 by 8','loft 2 feet','delete loft'); eq(s.rooms[0].items.length,1); eq(apply(s,'undo').undo,true); eq(apply(s,'hello good morning').understood,false);
+// walls and positions
+s=run('kitchen','back wall 12 feet','left wall 10 feet','base unit 12 feet by 34 inches depth 2 feet','top unit 12 by 2 depth 1 feet','left wall base unit'); eq([s.rooms[0].l,s.rooms[0].w],[144,120]); eq(it(s,'top').wall,'back');
+s=run('hall 14 by 12','window 4 by 4 from left 3 feet from floor 3 feet'); eq([it(s,'window').x,it(s,'window').lift],[36,36]);
+s=run('hall 14 by 12','window 4 by 4, 3 feet from left, 2 feet from floor'); eq([it(s,'window').x,it(s,'window').lift],[36,24]);
+s=run('bedroom 12 by 10','left wall wardrobe 7 by 8 depth 2 feet'); g=layout(s.rooms[0]).items[0]; eq(g.it.wall,'left'); eq(g.a,0);
+s=run('bedroom 12 by 10','wardrobe 7 by 8 depth 2 feet','new wardrobe 5 by 8 depth 2 feet left wall'); eq(layout(s.rooms[0]).items.find(x=>x.it.wall==='left').a,24,'clears the corner');
+s=run('bedroom 2','wardrobe 7 by 8','bedroom 3','wardrobe 6 by 8','bedroom 2'); eq(s.rooms.length,2); eq(it(s,'wardrobe').w,84);
+s=run('wardrobe 7 by 8 depth 2 feet','shoe rack beside wardrobe same depth'); eq(it(s,'shoe').d,24);
+s=run('kitchen','base unit 12 feet','left wall base unit 6 feet'); eq([it(s,'base').wall,it(s,'base',1).wall],['back','left']);
+s=run('kitchen left wall 9 feet','base unit 6 feet'); eq([s.rooms[0].l,s.rooms[0].w,it(s,'base').wall],[null,108,'back']);
+s=run('left wall wardrobe 6 by 7 loft 2 feet right wall window 4 by 4'); eq([it(s,'wardrobe').wall,it(s,'loft').wall,it(s,'window').wall],['left','left','right']);
+// checks against the room, and unmeasured sizes stay marked
+s=run('bedroom 6 by 10 by 9','wardrobe 7 by 8','loft 2 feet'); eq(layout(s.rooms[0]).warn.length>=2,true); assert.match(summary(s),/NOT MEASURED: depth/);
+s=run('wardrobe 7 by 8','note beam above the door'); eq(it(s,'wardrobe').notes,['beam above the door']);
+eq([fmt(90),fmt(90.5),fmt(6),fmt(90,'mm'),fmt(90,'in')],[`7' 6"`,`7' 6½"`,`0' 6"`,'2286 mm','90"']);
+if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));

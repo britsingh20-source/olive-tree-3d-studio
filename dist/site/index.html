@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="theme-color" content="#244e43"><title>Site mode · Olive Tree Interiors</title><meta name="description" content="Say the measurements on site and see the room in 3D as you speak."><script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<style>
+:root{--ink:#24483e;--muted:#5f7068;--green:#244e43;--paper:#f4f3ed;--line:#d9dfd5;--gold:#8a5a12;--goldbg:#fff4dc;font-family:system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overscroll-behavior:none}
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:12px;min-height:44px;padding:8px 14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b59559;outline-offset:2px}
+.primary{background:var(--green);border-color:var(--green);color:#fff}
+header{display:flex;align-items:center;gap:8px;background:var(--green);color:#fff;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+header b{font:22px Georgia,serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header button{background:#ffffff1c;border-color:#ffffff40;color:#fff;white-space:nowrap}
+#rooms{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}#rooms:empty{display:none}
+#rooms button{flex:none;min-height:38px;border-radius:20px;font-size:14px}#rooms button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+#stage{flex:1;min-height:140px;position:relative;background:radial-gradient(ellipse at 50% 40%,#f7f5ee,#dfe4da);touch-action:none;overflow:hidden}#stage canvas{display:block;position:absolute;inset:0}
+#tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}#tools button{min-width:48px;padding:6px 10px;font-size:13px;background:#fffffff0}#tools button[aria-pressed=true]{background:var(--green);color:#fff}
+#warn{position:absolute;left:10px;right:80px;top:10px;z-index:2;background:#fbe4dc;color:#7b2413;border:1px solid #e3ae9f;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35}
+#welcome{position:absolute;inset:0;display:grid;place-content:center;padding:24px;text-align:center;pointer-events:none}#welcome h1{font:28px/1.15 Georgia,serif;margin:0 0 10px;text-wrap:balance}#welcome p{margin:4px 0;color:var(--muted);line-height:1.5}
+#heard{background:#fff;border-top:1px solid var(--line);padding:10px 14px 4px;min-height:74px}
+#ask{font-size:18px;font-weight:650;margin:0}#said{margin:4px 0 0;font-size:14px;color:var(--muted);line-height:1.35;max-height:3.9em;overflow:auto}#said b{color:var(--ink)}#said .q{color:var(--gold)}#asnew{margin-top:6px;background:var(--goldbg);border-color:#dcb873;color:var(--gold)}
+#dock{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#fff;padding:8px 14px calc(12px + env(safe-area-inset-bottom))}
+#mic{min-width:148px;height:64px;border-radius:32px;font-size:18px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:9px}#mic svg{width:24px;height:24px}#mic.on{background:#a5341d;border-color:#a5341d}#mic.on svg{animation:p 1.2s infinite}@keyframes p{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){#mic.on svg{animation:none}}
+form#type{display:flex;gap:8px;background:#fff;padding:4px 14px 0}#type input{flex:1;min-width:0;border:1px solid #aab8ae;border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px}
+dialog{border:0;padding:0;margin:auto 0 0;width:100%;max-width:100%;max-height:86dvh;border-radius:20px 20px 0 0;color:var(--ink);background:var(--paper)}dialog::backdrop{background:#10261f66}
+.sheet{padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:auto}.sheet h2{font:24px Georgia,serif;margin:0}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f{font-size:14px;color:var(--muted)}.f>span:not(.pair){display:block;margin-bottom:4px}.f.miss>span:not(.pair){color:var(--gold);font-weight:600}.pair{display:flex;gap:6px;align-items:center}.pair input{width:100%;min-width:0}
+.sheet input,.sheet select{border:1px solid #aab8ae;border-radius:10px;min-height:46px;padding:8px 10px;font-size:16px;background:#fff;width:100%;color:var(--ink)}.f.miss input{border-color:#cf9c40;background:var(--goldbg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.danger{color:#9b2c16;border-color:#dfb0a4}
+.room h3{font:20px Georgia,serif;margin:20px 0 2px}.room p{margin:0 0 6px;color:var(--muted);font-size:14px}.it{display:block;width:100%;text-align:left;margin-top:8px;line-height:1.4}.it small{color:var(--muted);font-size:14px}.it em{font-style:normal;color:var(--gold);font-size:14px}
+details{margin-top:18px;font-size:14px;color:var(--muted)}details li{margin:4px 0}#toast{position:fixed;left:16px;right:16px;bottom:160px;margin:auto;max-width:360px;background:#173d32;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;z-index:9}
+@media(orientation:landscape) and (max-height:520px){#heard{min-height:0;padding:6px 14px}#mic{height:46px}#rooms{padding:4px 12px}#dock{padding-top:4px;padding-bottom:6px}#said{max-height:1.4em}}
+</style></head>
+<body><header><b id="title">Olive Tree · Site</b><button id="sites">Sites</button><button id="list">List &amp; share</button></header>
+<nav id="rooms" aria-label="Rooms"></nav>
+<main id="stage" aria-label="Live 3D room"><div id="warn" role="status" hidden></div><div id="tools"><button id="fit">Fit</button><button id="front">Front</button><button id="sizes" aria-pressed="true">Sizes</button></div>
+<div id="welcome"><h1>Say the size.<br>See it in 3D.</h1><p>“Bedroom 12 by 10, height 10 feet”</p><p>“Wardrobe 7 by 8, depth 2 feet, 4 doors”</p><p>“Loft 2 feet”</p></div></main>
+<section id="heard" aria-live="polite"><p id="ask"></p><p id="said"></p><button id="asnew" hidden></button></section>
+<form id="type" hidden><input id="text" autocomplete="off" autocapitalize="off" enterkeyhint="done" aria-label="Type a measurement" placeholder="wardrobe 7 by 8, depth 2 feet"><button class="primary">Add</button></form>
+<div id="dock"><button id="undo">Undo</button><button id="mic" class="primary" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span>Speak</span></button><button id="kb" aria-pressed="false">Type</button></div>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog><div id="toast" role="status" hidden></div>
+<script type="module" src="app.js?v=s1"></script></body></html>

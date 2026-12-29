@@ -4,6 +4,10 @@
 
 Read AGENTS.md, customers/index.json and the selected customer's design.json and STATUS.md. Then inspect current code, repository head and relevant assets. Do not ask the user to repeat confirmed choices. If records disagree with the latest instruction, follow the latest instruction, flag the discrepancy briefly and correct the record.
 
+## Site visits
+
+Measurements are spoken into site mode (`/site/`), which builds the 3D live. Read docs/SITE-MODE.md before changing it or importing a visit.
+
 ## Model and reference intake
 
 Use the existing studio architecture and stylesheet. Inspect the source model, images and existing extraction scripts first. The bounded extractor scripts/extract-prem-skp.py has worked for the Suresh source; this is not a universal SketchUp converter. Try the established method before asking for exports. Verify extraction counts, axes, units, bounds, topology and source hash. Preserve verifiable geometry; label rendering approximations separately.
