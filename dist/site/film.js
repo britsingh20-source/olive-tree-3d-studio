@@ -17,6 +17,7 @@ export class Film{
     const v=this.v;v.srcObject=st;v.muted=true;v.onpause=()=>{if(v.srcObject)v.play().catch(()=>{});};await v.play();
     const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=this.c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;this.x=c.getContext('2d');
     this.t0=Date.now();this.paint();this.timer=setInterval(()=>this.paint(),1000/15);
+    if(this.o.quiet)return;
     if(!window.MediaRecorder||!c.captureStream){this.o.fail();return;}
     const type=['video/mp4;codecs=avc1.42E01F'+(this.o.sound?',mp4a.40.2':''),'video/mp4','video/webm;codecs=vp8'+(this.o.sound?',opus':''),'video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
     try{

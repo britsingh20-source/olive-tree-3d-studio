@@ -1,5 +1,6 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
+import {act,clean,RULES} from './dist/site/brain.js';
 import {look,floorHit,frame,Spots} from './dist/site/ar.js';
 import {heading,turn,wallAt} from './dist/site/pan.js';
 import {settle,question,choose,answer,doorPlans} from './dist/site/advise.js';
@@ -102,4 +103,9 @@ for(const t of ['here 1 TV unit','here one tv unit means','here is one TV unit']
   eq(S.mark(need,floorHit(aim(-12,-120),60)),null); S.mark(need,floorHit(aim(60,-120),60)); eq(S.need(0,room(),tv()),null); eq(Math.round(S.est.get('0:'+tv().id)),77);
   tv().w=72; S.real('0:'+tv().id,72); eq(Math.round(S.H),56,'the said width corrects the holding height'); const lay=()=>layout(room()); eq(r3(S.place(0,room(),lay(),lay().items[0]).o),[-12,0,-120]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[60,0,-120],'next unit follows on the same wall');
   S.redo=need; S.mark(need,[0,-100]); S.mark(need,[72,-100]); eq(r3(S.place(0,room(),lay(),lay().items[1]).o),[72,0,-100],'after walking, all follow the re-marked unit'); }
+// Claude's commands: every form promised in the rules must run
+{ const cmds=['bedroom','room 16 feet by 14 feet','ceiling height 10 feet','new tv unit','change tv unit width 6 feet','change tv unit height 18 inches depth 16 inches','new wardrobe 8.5 feet by 7 feet depth 2 feet','change wardrobe width 6 feet','wardrobe 4 doors','new dressing unit 2.5 feet','dressing unit beside wardrobe','loft covering 2 feet','loft above wardrobe','new window 4 feet by 4 feet','window from left 3 feet from floor 3 feet','left wall study table 4 feet','note beam above the window','delete dressing unit','kitchen','new base unit 10 feet by 34 inches depth 2 feet','cutlery 2 feet','basket 2 feet','oil pull out 1 foot','thali basket 1 foot','cylinder 1.5 feet','only shutters','new once worn clothes box 2 feet','new entrance panelling 5 feet by 8 feet','new switch board','hall','new tv unit 6 feet','new wall panel 8 feet by 7 feet','wall panel above tv unit','new pillar 1 foot'];
+  const r=act(newState('T'),cmds,{facing:'back'}); eq(r.failed,[]); const b=r.state.rooms[0]; eq([b.l,b.w,b.h],[192,168,120]); const f=t=>b.items.find(i=>i.type===t); eq(dims(f('tvunit')),[72,18,16]); eq([f('wardrobe').w,f('wardrobe').doors,f('dresser')],[72,4,undefined]); eq([f('window').x,f('study').wall,b.items.length],[36,'left',5]); eq(parts({rooms:r.state.rooms,cur:1}).length,6);
+  { const h=r.state.rooms[2], L=layout(h).items; eq(L.map(x=>[x.it.type,x.a,x.y]).slice(0,2),[['tvunit',0,0],['panel',0,0]]); }
+  eq(clean({say:5,do:'x',options:[1,'ok']}),{say:'I did not get that. Please say it again.',do:[],options:['ok']}); }
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));

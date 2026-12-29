@@ -55,6 +55,14 @@ Bright tried it on his iPhone: it got stuck, the TV unit was only roughly drawn 
 - "here 1 TV unit" had been read as 1 foot wide; a small number straight before a unit is now a count.
 - For the sticking (cause not confirmed): lighter camera and recording, previews limited to 5 a second, spoken questions off by default on iPhone, camera and microphone reopened if they go quiet.
 
+## Claude as the designer (2026-12-29)
+
+Bright's verdict on the rules-only page: nice, but it will not become an interactive model; Claude itself should watch and listen. `dist/site/brain.js` does that when the page runs as a Claude artifact: each time he speaks, the words, one camera picture, the measured state and the recent talk go to Claude, which answers with words, choices and commands run by parse.js. The GitHub page keeps the rules-only behaviour.
+
+- Build: `python3 scripts/build-claude-site.py OUTDIR`, then publish those files to the private artifact "Site designer". It must declare camera, motion, speech, tts, ui and sample with images.
+- Claude may not put a guessed size in a command. Every command form listed in RULES is run by check-site.mjs; add new forms in both places.
+- Limits: camera, motion and mic do not open inside the Claude phone app, so use Safari signed in to claude.ai; in the app, Photo and Type still work. It sees single pictures, not continuous video. It uses Bright's Claude plan.
+
 ## Verified 2026-12-29
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
@@ -64,4 +72,5 @@ Bright tried it on his iPhone: it got stuck, the TV unit was only roughly drawn 
 - His 8.5 ft wardrobe conversation, simulated speech and simulated spoken questions, 393x720.
 - Panning with simulated motion events: four walls, a unit on each, scan strip saved. The strip's picture joins could not be judged with the fake camera.
 - Units on the wall: simulated room video with known sizes and motion events, 393x720. A 6 ft TV unit marked by its two ends read 6 ft and stood on its drawn outline while turning; held at a wrong height it read 5 ft 5 in, and the said width corrected it.
+- Claude page: with a stand-in for Claude's answers (pictures sent, commands run, failures shown). Claude's real answers inside the page not tested.
 - Not tested: units on a real wall, motion sensor and scan strip on a real iPhone, spoken questions on a real iPhone, a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
