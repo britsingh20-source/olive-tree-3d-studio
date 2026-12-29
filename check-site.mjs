@@ -1,6 +1,6 @@
 // Source test for /site/ (spoken measurements -> state -> positions). Not a visual or microphone test.
 import assert from 'node:assert/strict';
-import {apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
+import {sections,shutterLines,apply,newState,layout,summary,fmt,prompt,sqft} from './dist/site/parse.js';
 const run=(...u)=>u.reduce((s,t)=>apply(s,t).state,newState('Test'));
 const it=(s,type,n=0)=>s.rooms[s.cur].items.filter(i=>i.type===type)[n];
 const dims=i=>[i.w,i.h,i.d];
@@ -42,4 +42,25 @@ s=run('left wall wardrobe 6 by 7 loft 2 feet right wall window 4 by 4'); eq([it(
 s=run('bedroom 6 by 10 by 9','wardrobe 7 by 8','loft 2 feet'); eq(layout(s.rooms[0]).warn.length>=2,true); assert.match(summary(s),/NOT MEASURED: depth/);
 s=run('wardrobe 7 by 8','note beam above the door'); eq(it(s,'wardrobe').notes,['beam above the door']);
 eq([fmt(90),fmt(90.5),fmt(6),fmt(90,'mm'),fmt(90,'in')],[`7' 6"`,`7' 6½"`,`0' 6"`,'2286 mm','90"']);
+// kitchen walk-through: sections, balance width, calculated shutters
+const parts=(s,k='base',n=0)=>it(s,k,n)?.parts.map(p=>[p.t,p.w]);
+const want=[['cutlery',24],['basket',24],['oil',12],['shutters',null]];
+for(const u of [['kitchen','base unit 10 feet by 34 inches depth 2 feet','2 feet cutlery 2 feet basket 1 feet oil pull out and here only shutters'],
+ ['kitchen','counter 10 feet by 34 inches depth 2 feet','cutlery 2 feet basket 2 feet oil pullout 1 foot here is only the shutters'],
+ ['kitchen','base unit 10 feet height 34 inches depth 2 feet','this size is 2 feet it should be the cutlery','2 feet it should be the basket','1 feet it should be the oil pull out','and here is only the shutters'],
+ ['kitchen','base unit 10 feet height 34 inches depth 2 feet','cutlery','2 feet','basket','2 feet','oil pull out','1 foot','only shutters'],
+ ['kitchen','base unit 10 feet height 34 inches depth 2 feet','2 feet','this should be the cutlery','2 feet','it should be the basket','1 foot','oil pull out','only shutters'],
+ ['kitchen base unit 10 feet by 34 inches cutlery 2 feet basket 2 feet oil pull out 1 feet only shutters','depth 2 feet']]){
+  s=run(...u); eq(parts(s),want,u.join(' / ')); eq(dims(it(s,'base')),[120,34,24],u.join(' / ')); g=layout(s.rooms[0]).items[0]; const S=sections(g.it,g.w); eq([S.list[3].x,S.list[3].w,S.list[3].n],[60,60,3],u.join(' / ')); }
+eq(shutterLines(s.rooms[0],g,'ft')[3],'Shutters 5\' 0" (balance width): 3 shutters, each 1\' 8" wide (calculated)');
+s=run('kitchen','base unit 10 feet by 34 inches depth 2 feet','cutlery 2 feet','2 shutters 3 feet','skirting 4 inches','granite 1 inch'); eq(parts(s),[['cutlery',24],['shutters',36]]); eq(shutterLines(s.rooms[0],layout(s.rooms[0]).items[0],'ft'),['Cutlery 2\' 0"','Shutters 3\' 0": 2 shutters, each 1\' 6" × 2\' 5"','Not decided: 5\' 0"']);
+s=run('kitchen','cutlery 2 feet','basket 2 feet','sink 3 feet'); eq(layout(s.rooms[0]).items[0].w,84,'total comes from the sections'); eq(it(s,'base').w,null); eq(prompt(s),'Base unit height?');
+s=run('kitchen','base unit 4 feet','cutlery 2 feet basket 3 feet'); eq(layout(s.rooms[0]).warn[0].over,12);
+s=run('kitchen','base unit 10 feet','cutlery 2 feet','basket 2 feet','change cutlery 2 and a half feet','delete basket','cutlery 3 drawers'); eq(it(s,'base').parts[0].w,30); eq(parts(s).some(p=>p[0]==='basket'),false);
+s=run('kitchen','base unit 10 feet','cutlery 2 feet','top 10 feet by 2 feet only shutters','loft 2 feet'); eq(parts(s),[['cutlery',24]]); eq(parts(s,'top'),[['shutters',null]]); eq(dims(it(s,'top')),[120,24,null]); eq(it(s,'loft').on,it(s,'top').id);
+s=run('kitchen','base unit 10 feet','cutlery 2 feet','left wall base unit 6 feet','sink 3 feet only shutters'); eq(parts(s,'base',1),[['sink',36],['shutters',null]]); eq(parts(s),[['cutlery',24]]);
+// bedroom walk-through in his words
+s=run('bedroom','here it is a 6.5 into 7 wardrobe then a top with a loft covering then bay window sitting'); eq(dims(it(s,'wardrobe')),[78,84,null]); eq(it(s,'loft').cover,true); eq(it(s,'loft').on,it(s,'wardrobe').id); eq(!!it(s,'seat'),true); eq(s.rooms[0].items.length,3);
+g=layout(s.rooms[0]).items; eq(shutterLines(s.rooms[0],g[0],'ft'),['4 shutters, each 1\' 7½" × 7\' 0" (calculated)']);
+s=run('wardrobe 7 by 8 only shutters'); eq(s.rooms[0].items.length,1); eq(it(s,'wardrobe').parts,[]);
 if(bad){console.log(bad+' of '+n+' failed');process.exit(1);} console.log(n+' site-mode checks passed'); if(process.argv[2]) console.log(summary(run(...process.argv.slice(2))));

@@ -4,6 +4,13 @@ Live: https://britsingh20-source.github.io/olive-tree-3d-studio/site/
 
 Bright asked (2026-12-29): on every site visit he says the measurements and the 3D must be made live. This page does that on his phone: speech (browser speech recognition, en-IN or ta-IN) or typing -> `dist/site/parse.js` -> room state -> `dist/site/model.js` redraws while he is still speaking.
 
+Changed 2026-12-29 (Bright): not voice alone. One **Start** button opens the camera, records the video and listens together; the camera is on top and the 3D below. In the kitchen he names what goes where (cutlery, basket, oil pull-out, "here only shutters") and the units and shutter sizes are worked out. `dist/site/film.js` records.
+
+- The camera does not measure. Every size comes from what he says or types.
+- Video: canvas copy of the camera with captions (what he said, what was understood), room and time burnt in. Saved in IndexedDB on the phone every 3 s; Save/Share/Delete under List & share. No sound by default, because on many phones speech recognition and recording cannot share the mic; "Record sound also" is a choice under Sites.
+- Kitchen sections (`PARTS`) run left to right as he faces the wall. A section without a width takes the balance; several share it equally. If the total was not said, it is the sum of the sections.
+- Shutter count when not said: fewest that keep each at or below `MAX_SHUTTER` (21 in, chosen by Claude, NOT confirmed by Bright). A loft follows the wardrobe's count. Sizes are nominal: no gaps or edge banding deducted, so not a cutting list. Base shutter height is given only after skirting and granite thickness are said.
+- Drawer counts for cutlery/drawers/thali/basket that were not said are only drawn, not measured facts.
 - Lengths in inches; `null` = not measured. Unmeasured sizes use placeholder values only for drawing, are dashed/see-through, labelled "?" and listed as NOT MEASURED. Never copy placeholder values from `TYPES` into a client's design.json.
 - Shutter splits, colours and positions along a wall that were not spoken are only for looks. "From left" is as you face that wall.
 - Sites are saved in localStorage on that phone. Nothing is uploaded; this repo holds no site data. "Share 3D link" carries the data in the URL after `#s=`; "Share measurements" gives WhatsApp-ready text.
@@ -14,4 +21,5 @@ Bright asked (2026-12-29): on every site visit he says the measurements and the 
 
 - `node check-site.mjs` passes (phrasing, units, Tamil/Tanglish words, corrections, walls, positions, over-size warnings).
 - Local headless Chromium, SwiftShader (not a real GPU), 390x800 touch, with simulated speech results: bedroom and kitchen built live, front/fit, list, edit sheet, drag, reload, undo. Screenshots inspected.
-- Not tested: a real microphone, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
+- Same setup with Chromium's fake camera: filming, captions, kitchen sections, his bedroom sentence, stop, saved MP4 downloaded and its frames checked, section editing, camera refused. 
+- Not tested: a real microphone and camera, recording with sound, a real phone or GPU, noise on site, iPhone, offline use, real Tamil recognition.
