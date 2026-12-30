@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s49';
-import {question,choose,answer} from '../site/advise.js?v=s49';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d41';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d41';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d41';
-import {addAsk,wallboxAsk,wallboxMore,OPEN} from './add.js?v=d41';
-import {slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d41';
-import {moveAsk,moveReply} from './move.js?v=d41';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d41';
+import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s50';
+import {question,choose,answer} from '../site/advise.js?v=s50';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d42';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d42';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d42';
+import {addAsk,wallboxAsk,wallboxMore,OPEN} from './add.js?v=d42';
+import {slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d42';
+import {moveAsk,moveReply} from './move.js?v=d42';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d42';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');

@@ -1,6 +1,6 @@
 // "What do you want to add?" and the wall box with its two types: closed shutters, or 1 ft open below with the closed box above it.
-import {fmt,TYPES,findItem,clone} from '../site/parse.js?v=s49';
-import {toRect} from './shape.js?v=d41';
+import {fmt,TYPES,findItem,clone} from '../site/parse.js?v=s50';
+import {toRect} from './shape.js?v=d42';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12,CLOSED=24;
 const HEAD={wallbox:['Wall box','two types',/wall ?box|hanging|side box|\bbox\b(?! unit)/],pantry:['Pantry unit','only shelves',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};

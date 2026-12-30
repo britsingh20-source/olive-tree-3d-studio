@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s49';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d41';
-import {selectSlab} from './slab.js?v=d41';
-import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d41';
-import {MICA,COLOURS} from './mica.js?v=d41';
-import {build as buildTV} from './tv.js?v=d41';
-import {openHouse,closeHouse,wire} from './house.js?v=d41';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d41';
-import {clean} from './plan.js?v=d41';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s49';
-import {recognise,toRect,wallsShown} from './shape.js?v=d41';
-import {bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d41';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s50';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d42';
+import {selectSlab} from './slab.js?v=d42';
+import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d42';
+import {MICA,COLOURS} from './mica.js?v=d42';
+import {build as buildTV} from './tv.js?v=d42';
+import {openHouse,closeHouse,wire} from './house.js?v=d42';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d42';
+import {clean} from './plan.js?v=d42';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s50';
+import {recognise,toRect,wallsShown} from './shape.js?v=d42';
+import {bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d42';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -39,7 +39,7 @@ function draw(){if(!renderer||queued)return;queued=true;requestAnimationFrame(no
   if(model){const px=2*Math.tan(cam.fov*Math.PI/360)/$('stage').clientHeight;for(const l of model.labels)l.scale.set(l.userData.px[0]*px,l.userData.px[1]*px,1);}renderer.render(scene,cam);popAt();if(more)draw();});}
 function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const c=$('ink');c.width=w*2;c.height=h*2;if(top)view(true,0);draw();}
 // one finger: turns the 3D; slides the whole floor when Slide is on, in the top view, and beside the units while moving
-let hand=false;function fingers(){if(!ctl)return;const s=hand||top||state?.mv!=null;ctl.touches.ONE=s?T.TOUCH.PAN:T.TOUCH.ROTATE;ctl.mouseButtons.LEFT=s?T.MOUSE.PAN:T.MOUSE.ROTATE;$('slide').setAttribute('aria-pressed',hand);}
+let hand=false;function fingers(){if(!ctl)return;const s=hand||top;ctl.touches.ONE=s?T.TOUCH.PAN:T.TOUCH.ROTATE;ctl.mouseButtons.LEFT=s?T.MOUSE.PAN:T.MOUSE.ROTATE;$('slide').setAttribute('aria-pressed',hand);}
 function setHand(v){hand=v;if(v&&pen)setPen(false);fingers();if(v)toast('Slide the floor with one finger. Pinch with two to zoom.');}
 // Turn: the whole floor goes round on the screen, 45 degrees a tap in 3D and a quarter in the top view, also while the pen is on. Nothing in the room moves.
 let spin=0;function turnFloor(k=1){if(!state||!ctl)return;if(hand)setHand(false);if(top){spin+=k*Math.PI/2;view(true,450);}else view(false,450,true,k*Math.PI/4);}
@@ -60,14 +60,19 @@ function liveSize(){const r=state.rooms[0],a=recognise(stroke.pts,r.l,r.w,state.
 let down=null;const el=renderer?.domElement;
 // ---------- the wash basin and stove follow the finger, in the plan and in 3D ----------
 let held=null,heldT=0;
-function onSlab(e){const b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=Math.max(0,...state.rooms[0].items.filter(i=>i.fix?.length||i.type==='base').map(i=>(i.h||0)+(i.sl||0))),d=c.ray.direction,o=c.ray.origin,t=(h-o.y)/d.y;return t>0?[o.x+d.x*t,o.z+d.z*t]:null;}
-$('stage').addEventListener('pointerdown',e=>{if(hand||!state||!e.isPrimary||e.target!==el||tween)return;const p=onSlab(e),h=p&&fixAt(state,p[0],p[1]);if(!h)return;e.stopPropagation();e.preventDefault();held={...h,from:state,moved:false,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId);}catch{}},true);
-$('stage').addEventListener('pointermove',e=>{if(!held||!e.isPrimary)return;e.stopPropagation();if(!held.moved&&Math.hypot(e.clientX-held.x,e.clientY-held.y)<6)return;held.moved=true;const n=performance.now();if(n-heldT<30)return;heldT=n;const p=onSlab(e),res=p&&tapPlace(state,{fix:held.t},p[0],p[1],true);if(!res)return;res.state.target=held.from.target;state=res.state;show();const s=sides(state,held.t);$('live').hidden=false;$('live').textContent=fmt(s.left,state.unit)+' left · '+fmt(s.right,state.unit)+' right';},true);
+// A finger turns the view. It moves something only when that one thing was chosen first: the wash basin or stove while it is being asked,
+// a unit after Move and a tap on it. A second finger lets go, so a pinch never moves anything.
+const mine=h=>state.mv==null&&q?.kind==='place'&&q.fix===h.t;
+$('stage').addEventListener('pointerdown',e=>{if(e.isPrimary||!(drag||held))return;const f=(drag||held).from;drag=held=null;$('live').hidden=true;state=f;show();},true);
+// the wash basin or stove really under the finger: each slab has its own height, and what stands in front of it is not touched through
+function fixUnder(e){if(!state||!model)return null;const R=ray(e);for(const b of state.rooms[0].items){if(!b.fix?.length)continue;const y=(b.h||0)+(b.sl||0),p=onPlane(e,y),h=p&&fixAt(state,p[0],p[1]);if(!h||h.id!==b.id)continue;if(!top){const n=R.intersectObjects(model.pick,false)[0];if(n&&n.distance<R.ray.origin.distanceTo(new T.Vector3(p[0],y,p[1]))-6)continue;}return {...h,hy:y};}return null;}
+$('stage').addEventListener('pointerdown',e=>{if(hand||!state||!e.isPrimary||e.target!==el||tween)return;const h=fixUnder(e);if(!h||!mine(h))return;e.stopPropagation();e.preventDefault();held={...h,from:state,moved:false,x:e.clientX,y:e.clientY};try{el.setPointerCapture(e.pointerId);}catch{}},true);
+$('stage').addEventListener('pointermove',e=>{if(!held||!e.isPrimary)return;e.stopPropagation();if(!held.moved&&Math.hypot(e.clientX-held.x,e.clientY-held.y)<6)return;held.moved=true;const n=performance.now();if(n-heldT<30)return;heldT=n;const p=onPlane(e,held.hy),res=p&&tapPlace(state,{fix:held.t},p[0],p[1],true);if(!res)return;res.state.target=held.from.target;state=res.state;show();const s=sides(state,held.t);$('live').hidden=false;$('live').textContent=fmt(s.left,state.unit)+' left · '+fmt(s.right,state.unit)+' right';},true);
 // ---------- Move: any unit follows the finger, in the plan and in 3D ----------
 let drag=null,dragT=0;const ray=e=>{const b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);return c;},onPlane=(e,y)=>{const {direction:d,origin:o}=ray(e).ray,t=(y-o.y)/d.y;return t>0&&t<9000?[o.x+d.x*t,o.z+d.z*t]:null;};
 function unitAt(e){if(!model)return null;if(top){const p=onPlane(e,0),r=state.rooms[0];if(!p)return null;const near=lay.items.filter(g=>g.y<=50&&g.it.type!=='top'&&!g.miss.includes('w')).map(g=>{const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.d),d=Math.hypot(Math.max(c.x0-p[0],0,p[0]-c.x1),Math.max(c.z0-p[1],0,p[1]-c.z1));return {id:g.it.id,d,s:(c.x1-c.x0)*(c.z1-c.z0)};}).filter(o=>o.d<9).sort((a,b)=>a.d-b.d||a.s-b.s)[0];return near?{id:carrier(state,near.id),y:0,p}:null;}
   const h=ray(e).intersectObjects(model.pick,false).find(h=>h.object.visible);return h?{id:carrier(state,h.object.userData.id),y:h.point.y,p:[h.point.x,h.point.z]}:null;}
-$('stage').addEventListener('pointerdown',e=>{if(hand||!state||state.mv==null||held||!e.isPrimary||e.target!==el||tween)return;const u=unitAt(e);if(!u)return;e.stopPropagation();e.preventDefault();drag={...u,from:state,c:cornerOf(state,u.id),x:e.clientX,y0:e.clientY,moved:false,no:canMove(state,u.id)};try{el.setPointerCapture(e.pointerId);}catch{}},true);
+$('stage').addEventListener('pointerdown',e=>{if(hand||!state||state.mv==null||held||!e.isPrimary||e.target!==el||tween)return;const u=unitAt(e);if(!u||u.id!==state.mv)return;e.stopPropagation();e.preventDefault();drag={...u,from:state,c:cornerOf(state,u.id),x:e.clientX,y0:e.clientY,moved:false,no:canMove(state,u.id)};try{el.setPointerCapture(e.pointerId);}catch{}},true);
 $('stage').addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y0)<6)return;drag.moved=true;if(drag.no||!drag.c)return;const n=performance.now();if(n-dragT<30)return;dragT=n;const p=onPlane(e,drag.y);if(!p)return;const s=toOther(state,drag.id,p[0],p[1]);if(s){drag.c=cornerOf(s,drag.id);drag.p=p;}const o=s||slide(drag.wall?drag.wall:drag.from,drag.id,drag.c.x0+p[0]-drag.p[0],drag.c.z0+p[1]-drag.p[1]);if(s)drag.wall=s;if(!o)return;o.mv=drag.id;o.ms=state.mv===drag.id?state.ms:0;state=o;show();},true);
 const dropUnit=e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();const d=drag;drag=null;$('said').textContent='';if(d.moved&&!d.no&&state!==d.from){past.push(d.from);save();show();return;}state={...clone(state),mv:d.id,ms:0};show();};
 $('stage').addEventListener('pointerup',dropUnit,true);$('stage').addEventListener('pointercancel',dropUnit,true);
@@ -77,6 +82,7 @@ el?.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=[e.clientX,e.
 el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const o=onFloor(m);if(o){stroke.pts.push(o.p);stroke.px.push(o.px);}}inkLine();liveSize();});
 const lift=e=>{if(!e.isPrimary)return;const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>8;
   if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
+  if(!moved&&!pen&&state&&e.type==='pointerup'){const h=fixUnder(e);if(h&&!mine(h)){const c=reopen(state,h);c.mv=null;c.slab=null;c.del=null;c.add=null;commit(c);return;}if(state.mv!=null){const u=unitAt(e);if(u&&u.id!==state.mv){state={...clone(state),mv:u.id,ms:0};$('said').textContent='';show();}return;}}
   if(!moved&&q?.kind==='place'){const it=findItem(state,q.on),b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=c.ray.direction,o=c.ray.origin,t=((q.floor?0:(it?.h||0)+(it?.sl||0))-o.y)/d.y,res=t>0?(q.floor?tapFloor(state,o.x+d.x*t,o.z+d.z*t):tapPlace(state,q,o.x+d.x*t,o.z+d.z*t)):null;if(res){navigator.vibrate?.(30);answered('',res);}else toast(q.floor?'Tap on the floor':'Tap on the slab itself');return;}
   if(!moved&&model&&!pen&&typeof state.del==='number'){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0];if(!h){toast('Tap the box or unit to delete');return;}const id=carrier(state,h.object.userData.id),it=findItem(state,id);answered('',binTap(state,id,it&&['base','top'].includes(it.type)?alongAt(state,id,h.point.x,h.point.z):0,it?.type==='base'&&(top||h.point.y>=(it.h??1e9)-.3)));return;}
   if(!moved&&model&&!pen&&state.mv==null&&q&&(q.slab||!['place','sizes','depth'].includes(q.kind)&&!q.floor&&!/kind$|join$/.test(q.id))){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0],it=h&&findItem(state,h.object.userData.id); // the slab itself: length, depth, height of this one

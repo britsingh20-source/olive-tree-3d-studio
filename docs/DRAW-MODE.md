@@ -327,3 +327,10 @@ Checked: `node check-draw.mjs` (6753 passed), `node check-site.mjs` (202 passed)
 - Quotation: charged with the kitchen boxes for the full height, the open part included (to be confirmed by him).
 
 Checked: `node check-draw.mjs`, `node check-site.mjs` (202 passed), and one tap-through and a render in a headless browser. Not tested on a real iPhone.
+
+## A finger only turns the view (30 Dec 2026)
+
+- Bright: when he tried to rotate, everything moved. The wash basin and stove could always be dragged, and in Move mode any unit under the finger moved. Now one finger turns the 3D (slides in the top view). The basin or stove moves only while it is being asked (tap it first); a unit moves only after Move and a tap on that unit; other places still turn the view. A second finger lets go, so a pinch moves nothing.
+- The stove and basin are found at the height of their own slab, not of the highest one, and not through what stands in front.
+
+Checked: `node check-draw.mjs` (6785 passed), `node check-site.mjs` (202 passed), and simulated finger drags on every kind of thing in a phone-size headless browser. Not tested on a real iPhone.
