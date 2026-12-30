@@ -36,7 +36,7 @@ export function toWall(r,L,W){
   return w>=h?{wall:'back',x:r.x0,w,d:h,off:r.z0}:{wall:'left',x:W-r.z1,w:h,d:w,off:r.x0}; }
 export function toRect(it,L,W,d){ const o=it.off||0,D=it.d??d; return it.wall==='back'?{x0:it.x,x1:it.x+it.w,z0:o,z1:o+D}:it.wall==='left'?{x0:o,x1:o+D,z0:W-it.x-it.w,z1:W-it.x}:it.wall==='right'?{x0:L-o-D,x1:L-o,z0:it.x,z1:it.x+it.w}:{x0:L-it.x-it.w,x1:L-it.x,z0:W-o-D,z1:W-o}; }
 // Which walls to show. Open rooms are usual, so a wall comes only behind something that hangs on it, unless he asks for all or none.
-export const wallsShown=(r,items)=>r.wl==='all'?['back','left','right','front']:r.wl==='none'?[]:['back','left','right','front'].filter(w=>items.some(g=>g.it.wall===w&&!(g.it.off>6)&&(g.y>50||g.it.tv||g.it.rp)));
+export const wallsShown=(r,items)=>r.wl==='all'?['back','left','right','front']:r.wl==='none'?[]:['back','left','right','front'].filter(w=>items.some(g=>g.it.wall===w&&!(g.it.off>6)&&(g.y>50||g.it.type==='top'||g.it.tv||g.it.rp)));
 // What the drawn parts look like together.
 export function shapeName(rs,L,W){ if(rs.length<2) return rs.length&&toWall(rs[0],L,W).off>6?'island':'straight'; if(rs.length>3) return 'joined'; const w=rs.map(r=>toWall(r,L,W)),free=w.some(x=>x.off>6),tee=rs.some((a,i)=>rs.some((b,j)=>i!==j&&(Math.abs(b.z0-a.z1)<2||Math.abs(b.z1-a.z0)<2)&&b.x0>a.x0+6&&b.x1<a.x1-6||i!==j&&(Math.abs(b.x0-a.x1)<2||Math.abs(b.x1-a.x0)<2)&&b.z0>a.z0+6&&b.z1<a.z1-6)); if(tee) return 'T'; return rs.length===3?'U':'L'; }
 // Does a new part touch one that is already there? Then it belongs to that slab.

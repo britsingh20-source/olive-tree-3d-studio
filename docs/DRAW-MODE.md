@@ -214,3 +214,12 @@ Checked: `node check-draw.mjs` (321 passed), `node check-site.mjs` (202 passed),
 - House plan: after tapping a wall there is "No wall here", which opens that whole side (`noWall`).
 
 Checked: `node check-draw.mjs` (324 passed), `node check-site.mjs` (202 passed), and the room button and typed words in a phone-size headless browser. "No wall here" was checked only in the Node test. Not tested on a real iPhone.
+
+## Top boxes: free space above the slab, and own height for a box (30 Dec 2026)
+
+- Bright: the clearance between slab and top boxes is 25 or 30 inches depending on the kitchen, but a corner box needs no free space, so its height must be adjustable.
+- After height and depth, "Free space from the slab to the top boxes?" is asked (`gp` on the top unit, one level line, from the higher slab). Before this the 3D used an assumed 57" from the floor.
+- A box in the corner is then asked its own free space: same as the others, down to the slab, 6/12/18 or any size; "box height 4 feet" also works. Any other box: tap it, "Height of this box". Stored as `gp` and `dn` on the part; its top stays in line.
+- Quotation charges such a box as its own line with its own height.
+
+Checked: `node check-draw.mjs` (335 draw checks passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.

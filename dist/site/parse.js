@@ -437,11 +437,11 @@ export function shutterCount(r,g){ const it=g.it; if(!FRONTED.includes(it.type)|
   const p=it.type==='loft'&&g.P?.it; if(p?.doors&&Math.abs(g.w-g.P.w)<.1) return p.doors; return autoCount(g.w); }
 // Shutter sizes in words. A height is given only when everything it depends on was measured.
 export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.includes('w'), out=[];
-  const base=it.type==='base', H=g.miss.includes('h')?null:g.h, hh=H==null||it.drawers&&!it.parts?.length?null:base?(it.sl?it.h:it.sk!=null&&it.ct!=null?H-it.sk-it.ct:null):H-(it.sk||0), size=w=>f(w)+(hh?' × '+f(hh):' wide');
+  const base=it.type==='base', H=g.miss.includes('h')?null:g.h; let hh=H==null||it.drawers&&!it.parts?.length?null:base?(it.sl?it.h:it.sk!=null&&it.ct!=null?H-it.sk-it.ct:null):H-(it.sk||0); const h0=hh, size=w=>f(w)+(hh?' × '+f(hh):' wide');
   if(!W) return out;
-  if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], n=P.front==='doors'?q.n:0;
+  if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], n=P.front==='doors'?q.n:0, dn=it.type==='top'&&q.p.dn||0; if(h0) hh=h0+dn; if(dn&&hh) out.push('Next box: height '+f(hh)+(q.p.gp<.1?', stands on the slab':', '+f(q.p.gp)+' above the slab'));
       if(q.w<=0) out.push(P.label+': no width left'); else if(q.p.t==='scorner') out.push('S corner '+f(q.w)+': door '+size(q.p.dw||q.w)+(q.p.dm?', dummy '+f(q.p.dm):'')+', S trays inside the corner come out from this door'); else if(q.p.s===2) out.push('Dummy '+f(q.w)+' at the corner'); else if(q.p.t==='tandem') out.push('Tandem '+f(q.w)+': '+q.n+' boxes (cutlery, thali'+(q.n>2?', +'+(q.n-2):'')+')'); else if(q.p.t==='basket'&&q.p.n) out.push('Open wicker basket '+f(q.w)+': '+q.n+' baskets'); else if(q.p.s) out.push('Below wash basin '+f(q.w)+': '+q.n+(q.n>1?' shutters, each ':' shutter, ')+size(q.w/q.n)+(q.counted?' (calculated)':'')); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':''):q.p.n?': '+q.p.n:'')); }
-    if(S.left>.13) out.push('Not decided: '+f(S.left)); }
+    hh=h0; if(S.left>.13) out.push('Not decided: '+f(S.left)); }
   else { const n=shutterCount(r,g); if(n) out.push(n+(n>1?' shutters, each ':' shutter, ')+size(g.w/n)+(it.doors?'':' (calculated)')); }
   if(base&&it.h!=null&&hh==null&&out.length) out.push('Say skirting and granite thickness to get the shutter height');
   return out; }
