@@ -168,3 +168,10 @@ Checked: `node check-draw.mjs` (272 passed), `node check-site.mjs` (202 passed),
 Bright said "S corner" for a 2' 2" place beside a corner that already had one, and the app refused. Now an S corner is taken in the place being asked: 1' 6" door and dummy, at the end nearest the corner (`own:1` on the section, so the corner rules do not remove it). It is also a button for every place of 1' 3" or more. If a normal corner place is still free, saying "S corner" uses that first. Other units are accepted in a corner too: they stand in the part that can open and the hidden part is closed.
 
 Checked: `node check-draw.mjs` (279 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of his U-shaped case. Not tested on a real iPhone.
+
+## Joints between slabs (30 Dec 2026)
+
+- **2" dummy on both sides of every joint**, also where slabs have different heights or there is no room for the S corner door. The hidden piece behind the other slab is closed by itself with that dummy and is no longer asked.
+- **Slabs never lie over each other** (`noOverlap` in `stretch.js`): one ends at the front of the other. The higher slab gives way; at equal height, the later one. Units that stood in the overlapping piece are shortened or removed. This runs after every change and when a saved kitchen opens, so the overlapping length is no longer charged twice.
+
+Checked: `node check-draw.mjs` (287 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of a U kitchen with a higher third slab. Not tested on a real iPhone.

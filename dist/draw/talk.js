@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s28';
-import {question,choose,answer} from '../site/advise.js?v=s28';
-import {gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d20';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d20';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d20';
-import {moveAsk,moveReply} from './move.js?v=d20';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d20';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s29';
+import {question,choose,answer} from '../site/advise.js?v=s29';
+import {noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d21';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d21';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d21';
+import {moveAsk,moveReply} from './move.js?v=d21';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d21';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -39,6 +39,7 @@ export function relink(s,before){ const r=room(s); if(!r) return s;
   for(const it of r.items) if(it.parts?.some(p=>p.x!=null)){ it.parts=it.parts.filter(p=>p.x==null||p.x<len(it)-(p.t==='blank'?.5:3)); it.parts.forEach((p,i)=>{ const nx=it.parts[i+1]?.x??len(it); if(p.x!=null&&p.x+p.w>nx) p.w=nx-p.x; }); it.parts=it.parts.filter(p=>p.x==null||p.w>=(p.t==='blank'?.5:3)); }
   for(const it of r.items) if(it.fix) for(const y of it.fix){ const w=FIX[y.t].w/2; y.at=Math.max(Math.min(w,len(it)/2),Math.min(len(it)-w,y.at)); }
   for(const it of r.items) if(it.after!=null){ const a=r.items.find(x=>x.id===it.after); if(!a){ it.after=null; continue; } const d=a.d??24,len=['back','front'].includes(it.wall)?r.l:r.w; const right={back:'right',right:'front',front:'left',left:'back'}[it.wall]; if(a.wall===it.wall) continue; it.x=a.wall===right?len-d-it.w:d; }
+  noOverlap(r);
   for(const it of r.items) for(const p of it.parts||[]) if(p.t==='scorner'&&!p.own&&!zones(r,it).some(z=>z.dw&&Math.abs(z.a-p.x)<1&&Math.abs(z.b-p.x-p.w)<1)) p.t='gone'; // the corner itself changed: ask again
   for(const it of r.items) if(it.parts) it.parts=it.parts.filter(p=>p.t!=='gone');
   const i=r.items.findIndex(x=>x.sel!=null),keep=i>=0?r.items[i].sel:null; wet(s); if(i>=0) r.items[i].sel=keep; return s; }

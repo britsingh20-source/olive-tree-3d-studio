@@ -1,6 +1,6 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s28';
-import {toRect} from './shape.js?v=d20';
+import {FIX} from '../site/parse.js?v=s29';
+import {toRect} from './shape.js?v=d21';
 export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
@@ -12,9 +12,15 @@ export function zones(r,b){ const L=b.w,c=toRect(b,r.l,r.w,b.type==='top'?12:24)
   const src=b.type==='top'?r.items.find(i=>i.id===b.above):b,top=b.type==='top',fx=(src?.fix||[]).find(f=>f.t===(top?'hob':'sink')); let foot=null;
   if(fx){ const w=Math.min(FIX[fx.t].w,L)/2; let a=Math.max(0,fx.at-w),e=Math.min(L,fx.at+w); for(const z of out) if(a<z.b&&e>z.a){ if((a+e)/2<(z.a+z.b)/2) e=Math.min(e,z.a); else a=Math.max(a,z.b); } if(e-a>=MIN) foot={a,b:e,zone:fx.t}; }
   if(!top) for(const z of out.filter(z=>z.zone==='corner')){ const atEnd=z.b>L-1,atStart=z.a<1; if(atEnd===atStart) continue; const D=SDOOR+DUMMY,d=atEnd?[z.a-D,z.a]:[z.b,z.b+D]; if(d[0]<-.1||d[1]>L+.1||[foot,...out].some(o=>o&&o!==z&&o.a<d[1]-.1&&o.b>d[0]+.1)) continue; z.side=atEnd?'a':'b'; z.dw=SDOOR; z.dm=DUMMY; if(atEnd) z.a=d[0]; else z.b=d[1]; }
+  if(!top) for(const z of out.filter(z=>z.zone==='corner'&&!z.dw)){ // hidden behind the other slab: closed by itself, with the dummy showing beside it
+    if(z.a>DUMMY) z.a-=DUMMY; if(z.b<L-DUMMY) z.b+=DUMMY; z.zone='dummy'; if(foot&&foot.a<z.b&&foot.b>z.a){ if((foot.a+foot.b)/2<(z.a+z.b)/2) foot.b=Math.min(foot.b,z.a); else foot.a=Math.max(foot.a,z.b); if(foot.b-foot.a<MIN) foot=null; } }
   if(foot){ if(!top){ const lo=Math.max(0,...out.filter(z=>z.b<=foot.a+.1).map(z=>z.b)),hi=Math.min(L,...out.filter(z=>z.a>=foot.b-.1).map(z=>z.a)); if(foot.a-lo<SDOOR) foot.a=lo; if(hi-foot.b<SDOOR) foot.b=hi; } out.push(foot); } // the few inches beside the basin go with its shutters, never a unit alone
   return out.sort((x,y)=>x.a-y.a); }
 export function gaps(b){ let at=0; const out=[]; for(const p of [...b.parts].filter(p=>p.x!=null).sort((x,y)=>x.x-y.x)){ if(p.x-at>.6) out.push({a:at,b:p.x}); at=Math.max(at,p.x+p.w); } if(b.w-at>.6) out.push({a:at,b:b.w}); return out; }
+// Two slabs never lie over each other: one ends at the front of the other. The higher one gives way, else the later one.
+export function noOverlap(r){ const B=r.items.filter(i=>i.type==='base'&&i.w!=null&&i.x!=null&&i.wall),fl=w=>w==='back'||w==='front',uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
+  const cut=(t,o)=>{ const q=toRect(t,r.l,r.w,24),c=toRect(o,r.l,r.w,24),[a,e]=local(t,q,c),L=t.w,start=a<=1&&e<L-6,end=e>=L-1&&a>6; if(start===end) return false; const n=start?e:L-a,len=fl(t.wall)?r.l:r.w,atWall=start?t.x<1:t.x+t.w>len-1; if(start){ t.x+=n; for(const p of t.parts||[]) if(p.x!=null) p.x-=n; for(const f of t.fix||[]) f.at=Math.max(0,f.at-n); } t.w=L-n; if(start) t.parts=(t.parts||[]).filter(p=>{ if(p.x==null||p.x>=-.05) return true; p.w+=p.x; p.x=0; return p.w>=3; }); t.parts=(t.parts||[]).filter(p=>p.x==null||p.x<t.w-.5); for(const p of t.parts) if(p.x!=null&&p.x+p.w>t.w) p.w=t.w-p.x; if(atWall&&!(o.off>6)&&!(t.off>6)){ t.after=o.id; if(o.after===t.id) o.after=null; } return true; };
+  let any=false; for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i],b=B[j]; if(fl(a.wall)===fl(b.wall)) continue; const p=toRect(a,r.l,r.w,24),q=toRect(b,r.l,r.w,24); if(uni(p.x0,p.x1,q.x0,q.x1)<=1||uni(p.z0,p.z1,q.z0,q.z1)<=1) continue; const first=a.h!=null&&b.h!=null&&a.h>b.h+1?a:b; any=cut(first,first===a?b:a)||cut(first===a?b:a,first)||any; } return any; }
 // Free places in the order he plans: outward from the wash basin, else outward from the corner. rev: that starting point is on the right.
 function cuts(r,b){ if(b.w==null) return []; const Z=zones(r,b),out=[],sink=Z.find(z=>z.zone==='sink'),door=Z.find(z=>z.dw),dum=Z.find(z=>z.zone==='dummy');
   const back=c=>sink?c.b<=sink.a+.1:door?c.b<=door.a+.1:!!dum&&dum.a>1;
