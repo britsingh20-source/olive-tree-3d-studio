@@ -1,6 +1,6 @@
 // Drawn units -> quotation lines. This page is public: no rate or billing factor is written here. They come from a private link and stay on the phone.
-import {micaText} from './mica.js?v=d18';
-import {dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s26';
+import {micaText} from './mica.js?v=d19';
+import {dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s27';
 export const CATS={kbox:'Kitchen boxes',kshut:'Kitchen shutters only',kloft:'Kitchen loft shutters',masala:'Masala boxes',ktall:'Kitchen tall unit',crockery:'Crockery unit',wardrobe:'Wardrobe / dressing',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',louver:'Louver panelling',header:'Header panel (TV)',ledge:'TV ledge',display:'Side display box',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',other:'Other unit'};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100, kitchen=r=>/kitchen|pantry|utility/i.test(r.name);
 const SKIP=new Set(['fridge','window','door','pillar','beam','switch','ac','partition']);
@@ -8,7 +8,7 @@ export function linesOf(s){ const r=s.rooms[0],out=[],skip=[],K=kitchen(r),u=s.u
   const add=(g,k,name,cat,w,h,note,est)=>{ const miss=[...(w==null||w<=0?['length']:[]),...(h==null||h<=0?['height']:[])]; if(w!=null&&w<=0) return; out.push({mica:micaText(g.it),key:s.key+':'+g.it.id+':'+k,room:r.name,name,cat,w,h,face:miss.length?null:r2(w*h/144),note:note||'',est:est||'',miss}); };
   for(const g of layout(r).items){ const it=g.it,n=itemName(r,it).replace('Base unit','Kitchen base unit'),W=g.miss.includes('w')?null:g.w,H=g.miss.includes('h')?null:g.h,parts=it.parts?.length&&W!=null?sections(it,g.w).list:[],sum=f=>parts.filter(f).reduce((a,q)=>a+q.w,0);
     if(SKIP.has(it.type)){ skip.push(n); continue; }
-    if(it.type==='base'){ const known=it.sk!=null&&it.ct!=null,h=H==null?null:known?H-it.sk-it.ct:H-4,est=known?'':'Unit height is the slab height less 4 inches',wet=sum(q=>q.p.s===1),gap=sum(q=>['dishwasher','washing'].includes(q.p.t)); add(g,'box',n,'kbox',W==null?null:W-wet-gap,h,'plywood box + HDHMR shutter',est); if(wet>0) add(g,'wet','Shutters below the wash basin','kshut',wet,h,'only shutters',est); continue; }
+    if(it.type==='base'){ const h=it.h==null?null:it.sl!=null?it.h:it.sk!=null&&it.ct!=null?it.h-it.sk-it.ct:it.h,est='',wet=sum(q=>q.p.s===1),gap=sum(q=>['dishwasher','washing'].includes(q.p.t)); add(g,'box',n,'kbox',W==null?null:W-wet-gap,h,'plywood box + HDHMR shutter',est); if(wet>0) add(g,'wet','Shutters below the wash basin','kshut',wet,h,'only shutters',est); continue; }
     if(it.type==='top'){ const mas=sum(q=>q.p.t==='masala'),out0=sum(q=>q.p.t==='chimney'); add(g,'box',n,'kbox',W==null?null:W-mas-out0,H,'plywood box + HDHMR shutter'); if(mas>0) add(g,'mas','Masala boxes','masala',mas,H); continue; }
     if(it.type==='loft'){ add(g,'loft',n,K?'kloft':'loft',W,H,it.rc||it.cover?'concrete loft, only shutters':'full loft box'); continue; }
     if(it.rp){ add(g,'u',n,{panel:'tvpanel',band:'tvpanel',ledge:'ledge',side:'display'}[it.rp]||(it.pk==='hd'?'header':'louver'),W,it.rp==='ledge'?g.d:H,{panel:'wood panelling',band:'up to the lintel',ledge:'length × depth',side:'open display',top:'above the lintel'}[it.rp]); continue; }

@@ -119,7 +119,7 @@ Checked: `node check-draw.mjs` (205 passed), `node check-site.mjs` (202 passed),
 - **Bedroom loft:** after a wardrobe it asks if the concrete slab is already there. Yes: only shutters, wall to wall. No: full loft box above the wardrobe. "Loft shutters" is offered in every room.
 - The customer PDF is made by Claude from the project link with the quotation skill.
 
-Assumption: base unit height is the slab height less 4 inches unless skirting and granite thickness are given.
+Base units are charged on the full clear height below the slab (corrected 30 Dec, see below).
 
 Checked: `node check-draw.mjs` (221 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run with a sample home. Not tested on a real iPhone.
 
@@ -154,3 +154,11 @@ Bright corrected the ledge place on 30 Dec; saved TV walls take it when the page
 When a unit is finished the app asks its mica (`mica.js`): "Same" as one already used, 15 general colours, or a typed brand and number. Every part of the TV wall is asked separately; both sides of a kitchen slab together. The colour shows in 3D; colour and number go into the list and the quotation. The colours are not a brand's catalogue. The question is on only in the app (`state.mica`), so rule tests run without it.
 
 Checked: `node check-draw.mjs` (266 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
+
+## Height below the slab (30 Dec 2026)
+
+Bright: 2' 6" is the base clearance; the slab, about 4 to 5 inches, comes above it. The app had treated his 2' 6" as the slab top and charged 2' 2". Now `h` of a base unit is the clear height below the slab and `sl` is the slab thickness on top (4", or say "slab thickness 5 inches"). The question is "Height below the slab?", per side. 3D, top view and tap positions use both; the quotation and list use only the clear height.
+
+Saved kitchens are read once by `clearHeight`: a height of 2' 8" or more was the slab top, so 4" is taken off; a smaller one is kept as the clear height.
+
+Checked: `node check-draw.mjs` (272 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.

@@ -1,6 +1,6 @@
 // The conversation: looks at what is known, asks one thing at a time and offers choices that fit the measured width.
 // Bright's rule (2026-12-29): 2 doors = 3 ft, 4 doors = 6 ft, so DOOR = 18 in; offer something useful for the balance.
-import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s26';
+import {TYPES,PARTS,DOOR,autoCount,apply,clone,create,curRoom,findItem,itemName,missing,sections,layout,tokenize,fmt,prompt} from './parse.js?v=s27';
 const words=v=>{const q=Math.round(v*2)/2,f=Math.floor(q/12),i=q-f*12;return [f&&f+(f>1?' feet':' foot'),i&&(i%1?(Math.floor(i)||'')+' and a half':i)+(i>1?' inches':' inch')].filter(Boolean).join(' ')||'0';};
 const DIMW={w:'width',h:'height',d:'depth'};
 const REST=[['dresser',18,48,/dress|mirror/],['worn',15,36,/cloth|worn|waste|laundry|used|use box/],['shelf',9,36,/shel|display|rack|open/],['study',30,72,/study|table|desk/]];
