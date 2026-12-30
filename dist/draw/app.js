@@ -1,16 +1,16 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s38';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d30';
-import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d30';
-import {MICA,COLOURS} from './mica.js?v=d30';
-import {build as buildTV} from './tv.js?v=d30';
-import {openHouse,closeHouse,wire} from './house.js?v=d30';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d30';
-import {clean} from './plan.js?v=d30';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s38';
-import {recognise,toRect,wallsShown} from './shape.js?v=d30';
-import {clearHeight,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d30';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s39';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d31';
+import {slide,toOther,cornerOf,canMove,carrier} from './move.js?v=d31';
+import {MICA,COLOURS} from './mica.js?v=d31';
+import {build as buildTV} from './tv.js?v=d31';
+import {openHouse,closeHouse,wire} from './house.js?v=d31';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d31';
+import {clean} from './plan.js?v=d31';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s39';
+import {recognise,toRect,wallsShown} from './shape.js?v=d31';
+import {clearHeight,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d31';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -48,6 +48,8 @@ function view(t,ms=700,keep){ // straight above for drawing, or the room in 3D
 function setPen(on){pen=on;if(on)hand=false;$('look').hidden=on;if(on&&state?.mv!=null){state.mv=null;show();}$('pen').setAttribute('aria-pressed',on);if(ctl)ctl.enabled=!on;if(on&&!top){view(true);show();}else if(on)view(true,200);}
 // ---------- drawing with the finger ----------
 let stroke=null,rec=null,on=false,quick=0,hush=false;const inkCtx=$('ink').getContext('2d');
+// the pen line stops at the floor edge
+function onFloor(e){const p=spot(e),r=state.rooms[0],b=$('stage').getBoundingClientRect();if(!p)return null;const q=[Math.max(0,Math.min(r.l,p[0])),Math.max(0,Math.min(r.w,p[1]))];if(q[0]===p[0]&&q[1]===p[1])return {p,px:[e.clientX-b.left,e.clientY-b.top]};const v=new T.Vector3(q[0],0,q[1]).project(cam);return {p:q,px:[(v.x+1)/2*b.width,(1-v.y)/2*b.height]};}
 function spot(e){const b=$('stage').getBoundingClientRect(),r=new T.Raycaster();r.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=r.ray.direction,o=r.ray.origin;if(Math.abs(d.y)<1e-4)return null;const t=-o.y/d.y;return [o.x+d.x*t,o.z+d.z*t];}
 const wipe=()=>inkCtx.clearRect(0,0,$('ink').width,$('ink').height);
 function inkLine(){wipe();const c=inkCtx;c.lineWidth=11;c.lineCap=c.lineJoin='round';c.strokeStyle='#c8641e';c.beginPath();stroke.px.forEach((p,i)=>i?c.lineTo(p[0]*2,p[1]*2):c.moveTo(p[0]*2,p[1]*2));c.stroke();}
@@ -68,8 +70,8 @@ const dropUnit=e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();const d=dra
 $('stage').addEventListener('pointerup',dropUnit,true);$('stage').addEventListener('pointercancel',dropUnit,true);
 const letGo=e=>{if(!held||!e.isPrimary)return;e.stopPropagation();const h=held;held=null;$('live').hidden=true;if(!h.moved){commit(reopen(state,h));return;}past.push(h.from);save();show();const s=sides(state,h.t);$('said').innerHTML='<b>'+esc(FIX[h.t].label+': '+fmt(s.left,state.unit)+' free on its left, '+fmt(s.right,state.unit)+' on its right')+'</b>';};
 $('stage').addEventListener('pointerup',letGo,true);$('stage').addEventListener('pointercancel',letGo,true);
-el?.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=[e.clientX,e.clientY];if(!pen)return;if(tween){cam.position.setFromSpherical(tween.b).add(tween.c1);ctl.target.copy(tween.c1);cam.fov=tween.f1;cam.updateProjectionMatrix();cam.lookAt(tween.c1);tween=null;cam.updateMatrixWorld();}el.setPointerCapture(e.pointerId);const b=$('stage').getBoundingClientRect(),p=spot(e);if(p)stroke={pts:[p],px:[[e.clientX-b.left,e.clientY-b.top]]};});
-el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;const b=$('stage').getBoundingClientRect();for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const p=spot(m);if(p){stroke.pts.push(p);stroke.px.push([m.clientX-b.left,m.clientY-b.top]);}}inkLine();liveSize();});
+el?.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=[e.clientX,e.clientY];if(!pen)return;if(tween){cam.position.setFromSpherical(tween.b).add(tween.c1);ctl.target.copy(tween.c1);cam.fov=tween.f1;cam.updateProjectionMatrix();cam.lookAt(tween.c1);tween=null;cam.updateMatrixWorld();}el.setPointerCapture(e.pointerId);const o=onFloor(e);if(o)stroke={pts:[o.p],px:[o.px]};});
+el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const o=onFloor(m);if(o){stroke.pts.push(o.p);stroke.px.push(o.px);}}inkLine();liveSize();});
 const lift=e=>{if(!e.isPrimary)return;const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>8;
   if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
   if(!moved&&q?.kind==='place'){const it=findItem(state,q.on),b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=c.ray.direction,o=c.ray.origin,t=((q.floor?0:(it?.h||0)+(it?.sl||0))-o.y)/d.y,res=t>0?(q.floor?tapFloor(state,o.x+d.x*t,o.z+d.z*t):tapPlace(state,q,o.x+d.x*t,o.z+d.z*t)):null;if(res){navigator.vibrate?.(30);answered('',res);}else toast(q.floor?'Tap on the floor':'Tap on the slab itself');return;}

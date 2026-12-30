@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s38';
-import {question,choose,answer} from '../site/advise.js?v=s38';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d30';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d30';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d30';
-import {moveAsk,moveReply} from './move.js?v=d30';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d30';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s39';
+import {question,choose,answer} from '../site/advise.js?v=s39';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d31';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d31';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d31';
+import {moveAsk,moveReply} from './move.js?v=d31';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d31';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -42,6 +42,16 @@ function wet(s){ const r=room(s),gone=[]; for(const x of r.items){ if(x.type!=='
     // an S corner beside a corner dummy needs no second dummy: its door comes right up to it
     for(const p of x.parts) if(p.t==='scorner'&&Z.some(d=>d.zone==='dummy'&&(Math.abs(d.b-p.x)<.6||Math.abs(d.a-p.x-p.w)<.6))){ p.own=1; p.dm=0; p.dw=p.w<27?p.w:18; }
     x.parts.sort((a,b)=>(a.x??0)-(b.x??0)); } return gone; }
+// Nothing goes past the floor: a unit first slides back in, and only when it is longer than the floor it ends at the edge. He is told, never cut silently.
+export function inside(s){ const r=room(s),out=[],f=v=>fmt(v,s.unit); if(!r||r.l==null||r.w==null) return out; const before=clone(r); let any=false;
+  for(const it of r.items){ if(it.w==null||it.x==null||it.rp||!it.wall) continue; const fl=['back','front'].includes(it.wall),len=fl?r.l:r.w,dep=fl?r.w:r.l,a=it.after!=null&&r.items.find(x=>x.id===it.after),c=a&&a.wall!==it.wall&&!(a.off>6)?(a.d??24):0,nm=name(r,it).replace('Base unit','Kitchen slab');
+    if(it.w>len-c+.05){ out.push(nm+' ends at the floor edge: '+f(len-c)+' long, not '+f(it.w)); it.w=len-c; it.x=c&&it.x>=c-1?c:0; any=true; } else if(it.x+it.w>len+.05||it.x<-.05){ it.x=Math.max(0,Math.min(len-it.w,it.x)); any=true; }
+    if(it.d!=null&&it.d>dep+.05){ out.push(nm+' ends at the floor edge: '+f(dep)+' deep, not '+f(it.d)); it.d=dep; it.off=0; any=true; } else if(it.off&&it.off+(it.d??0)>dep+.05){ it.off=Math.max(0,dep-(it.d??0)); any=true; } }
+  if(any) relink(s,before); return out; }
+const kept=res=>{ if(res?.state&&res.understood!==false){ const n=inside(res.state); if(n.length) res.changes=[...(res.changes||[]).filter(c=>!/length|depth/i.test(c)),...n,'If the room is bigger, say “room 14 by 8”']; } return res; };
+// "room 14 by 8" at any question: only the floor changes, the units keep their corner
+function newFloor(s,text){ const m=/^(?:change |make |correct )?(?:the )?(?:room|floor)(?: size)?(?: is| to)?\s+(.+)$/i.exec(text.trim()),t=m&&floor(m[1],'Room'); if(!t) return null; const c=clone(s),r=room(c),b=clone(r),n=t.rooms[0],dl=n.l-r.l,dw=n.w-r.w; r.l=n.l; r.w=n.w; if(n.h!=null) r.h=n.h;
+  for(const it of r.items){ if(it.x==null||!it.wall) continue; const fl=['back','front'].includes(it.wall),d=fl?dl:dw; if(it.fit&&it.w!=null){ it.w+=d; if(it.w<6) it.w=6; } else if(['left','front'].includes(it.wall)&&it.after==null) it.x+=d; } relink(c,b); return done(c,'Room size '+fmt(r.l,s.unit)+' × '+fmt(r.w,s.unit)); }
 export function relink(s,before){ const r=room(s); if(!r) return s;
   for(const it of r.items){ const o=before?.items.find(x=>x.id===it.id); if(o&&it.grp&&o.type===it.type) for(const x of group(r,it)) for(const k of ['d','h','lift','sk','ct']) if(it[k]!==o[k]&&x!==it&&!(['d','h'].includes(k)&&it.type==='base')) { x[k]=it[k]; if(x.drawn) x.drawn[k]=0; } }
   for(const it of r.items) if(it.type==='base') it.sl??=SLAB; // height is measured below the slab; the slab comes on top
@@ -206,7 +216,8 @@ export function place(s,id,t,at){ // stand a basin or stove on the slab; there i
 export function tapPlace(s,q,x,z,drag){ // a tap on the floor plan or the slab top, in room inches
   const r=room(s); let best=null; for(const b of r.items.filter(i=>i.type==='base')){ const c=toRect(b,r.l,r.w,24),dx=Math.max(c.x0-x,0,x-c.x1),dz=Math.max(c.z0-z,0,z-c.z1),d=Math.hypot(dx,dz); if(d<(drag?60:10)&&(!best||d<best.d)) best={d,b,c}; } if(!best) return null; const {b,c}=best;
   return place(s,b.id,q.fix,{back:x-c.x0,left:c.z1-z,right:z-c.z0,front:c.x1-x}[b.wall]); }
-export function reply(s,q,text){ // spoken or typed
+export const reply=(s,q,text)=>kept(answerTo(s,q,text));
+function answerTo(s,q,text){ { const x=newFloor(s,text); if(x) return x; } // spoken or typed
   if(s.mv!=null&&!/partition|half wall/i.test(text)) return moveReply(s,q,tokenize(text.toLowerCase()),text.toLowerCase().trim());
   if(q?.on&&/^(delete|remove)\b/i.test(text)&&findItem(s,q.on)?.pend){ const c=clone(s); findItem(c,q.on).pend=null; return done(c); }
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
@@ -256,7 +267,8 @@ export function reply(s,q,text){ // spoken or typed
   if(N?.type==='base'&&N.grp&&/\b(all|both|every|each)\b/.test(low)) for(const x of group(room(res.state),N)) for(const k of ['h','d']) if(N[k]!==it[k]) x[k]=N[k]; // "height 34 inches on all sides"
   if(N?.drawn){ for(const k of ['w','d','h']) if(N[k]!==it[k]||new RegExp({w:'length|width|long|wide',d:'depth|deep',h:'height'}[k]).test(low)) N.drawn[k]=0; }
   res.state.target=res.state.target==='room'?s.target:res.state.target; relink(res.state,before); res.changes=res.changes.map(c=>c.replace('width','length')); return res; }
-export function pick(s,q,i){ const o=q.opts[i]; if(!o) return null; if(s.mv!=null) return o.fn(clone(s)); const st=clone(s); if(q.on) st.target=q.on; const before=clone(room(st)),res=o.fn?o.fn(st):choose(st,q,i); if(res?.state) relink(res.state,before); return res; }
+export const pick=(s,q,i)=>kept(pickOne(s,q,i));
+function pickOne(s,q,i){ const o=q.opts[i]; if(!o) return null; if(s.mv!=null) return o.fn(clone(s)); const st=clone(s); if(q.on) st.target=q.on; const before=clone(room(st)),res=o.fn?o.fn(st):choose(st,q,i); if(res?.state) relink(res.state,before); return res; }
 
 // The basin or stove under a finger, and the question to show when it is only tapped.
 export function fixAt(s,x,z,slack=5){ const r=room(s); for(const b of r.items) for(const y of b.fix||[]){ const c=toRect(b,r.l,r.w,24),a={back:x-c.x0,left:c.z1-z,right:z-c.z0,front:c.x1-x}[b.wall]; if(Math.abs(a-y.at)<=FIX[y.t].w/2+slack&&x>c.x0-slack&&x<c.x1+slack&&z>c.z0-slack&&z<c.z1+slack) return {t:y.t,id:b.id,grab:{x,z}}; } return null; }

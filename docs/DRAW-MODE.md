@@ -243,3 +243,10 @@ Checked: `node check-draw.mjs` (345 passed), `node check-site.mjs` (202 passed),
 - Tap an oil pull-out or rice basket to switch its size ("Make it 10 inches"). The nearest shutters or drawers on that stretch take or give the difference, else the free place beside it.
 
 Checked: `node check-draw.mjs` (360 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
+
+## Nothing goes past the floor (30 Dec 2026)
+
+- The pen line stops at the floor edge. After every answer `inside()` keeps each unit on the floor: it slides back in when it fits, and only a unit longer or deeper than the floor ends at the edge, with a message giving both sizes. It is never cut silently.
+- "room 14 by 8" at any question corrects the floor size; units keep their corner and an L still reaches the far wall.
+
+Checked: `node check-draw.mjs` (386 passed), `node check-site.mjs` (202 passed), and drawing past the edge plus a 14 ft length in a 10 ft room in a phone-size headless browser. Not tested on a real iPhone.
