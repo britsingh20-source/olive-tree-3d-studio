@@ -236,3 +236,10 @@ Checked: `node check-draw.mjs` (335 passed), `node check-site.mjs` (202 passed),
 - New unit below the slab, 2 ft wide unless he says another size (`rice`). Drawn as one deep pull-out front with a handle; this look is an assumption. Not part of "Our usual system".
 
 Checked: `node check-draw.mjs` (345 passed), `node check-site.mjs` (202 passed), and one tap and reload in a phone-size headless browser. Not tested on a real iPhone.
+
+## Pull-out sizes (30 Dec 2026)
+
+- Pan pull-out: 1 ft (`pan`, new unit). Oil pull-out: 10 inches to 1 ft; in a 34 to 36 inch place the oil gives way first and cutlery + thali keeps 2 ft. Rice basket: 2 ft or 18 inches, asked when both fit; 18 inches by itself in a shorter place.
+- Tap an oil pull-out or rice basket to switch its size ("Make it 10 inches"). The nearest shutters or drawers on that stretch take or give the difference, else the free place beside it.
+
+Checked: `node check-draw.mjs` (360 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.

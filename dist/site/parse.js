@@ -36,7 +36,7 @@ export const TYPES = {
 // Sections inside a kitchen base or top unit, left to right. front: how it is drawn.
 export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},rice:{label:'Rice basket',front:'drawers',n:1},
-  thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
+  thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},pan:{label:'Pan pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
   open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
@@ -79,7 +79,8 @@ add('part','basket','basket|baskets|wicker basket|wicker baskets|wire basket|veg
 add('part','rice','rice basket|rice baskets|rice box|rice bin|rice container|rice drum|rice pull out|rice pullout|rice unit|rice wicker basket|rise basket|rice bascket|arisi basket|rice');
 add('part','thali','thali|thali basket|plate basket|thali drawer');
 add('part','oil','oil pull out|oil pullout|oil float|oil product|oil pull our|oil pull|oil full out|oil bottle pull out|bottle pull out|bottle pullout|oil unit|oil rack|oil');
-add('part','pullout','pull out|pullout|pan pull out|pan pullout|pull out unit|masala pull out|masala pullout');
+add('part','pan','pan pull out|pan pullout|pan pull our|pan pull|pan full out|pan unit|pan basket|pan rack|pan product|fan pull out|fan pullout|pan');
+add('part','pullout','pull out|pullout|pull out unit|masala pull out|masala pullout');
 add('part','drawers','drawer unit|drawers unit|drawer section');
 add('part','sink','sink|sink unit|under sink|sync|wash basin');
 add('part','hob','hob|hob unit|stove|gas stove|gas|burner');
