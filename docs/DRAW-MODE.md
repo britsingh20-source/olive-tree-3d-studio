@@ -288,3 +288,9 @@ Checked: `node check-draw.mjs` (438 passed), `node check-site.mjs` (202 passed),
 - Drawn as a hood with a duct, without a box around it.
 
 Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed), one tap-through and a render in a headless browser. Not tested on a real iPhone.
+
+## Turning the floor (30 Dec 2026)
+
+- "Turn" (bottom right; top right while the pen is on): the whole floor goes round on the screen, 45 degrees a tap in 3D and a quarter turn in the top view. Only the view turns; sizes, walls and left/right of units stay. It switches Slide off, so one finger turns the 3D again. By voice: "rotate the floor", "turn the floor left".
+
+Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed), and simulated finger touches in a phone-size headless browser, including drawing on a turned floor. Not tested on a real iPhone.
