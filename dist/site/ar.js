@@ -1,7 +1,7 @@
 // Stands the units on the real wall in the camera picture, where the hand points. The phone gives only its angle,
 // so the wall is taken WALL inches away until he slides a unit nearer or farther; the unit's own size is what he said.
 const R=Math.PI/180;
-const FLOOR=new Set(['base','bed','seat','study','fridge','shoe','door','pillar','tall','wardrobe','crockery','dresser','entpanel']);
+const FLOOR=new Set(['base','bed','seat','study','fridge','shoe','door','pillar','tall','pantry','boxunit','wardrobe','crockery','dresser','entpanel']);
 export const HOLD=56, WALL=108, LONG_FOV=66; // phone height; first guess of the distance to a wall; usual view of the iPhone main camera (long side, degrees)
 export function floorHit(d,H){ if(d[1]>-.02) return null; const t=H/-d[1]; return Math.hypot(d[0],d[2])*t>600?null:[d[0]*t,d[2]*t]; }
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1], add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k], right=n=>[n[1],-n[0]];

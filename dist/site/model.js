@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s46';
+import {autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s47';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
@@ -12,7 +12,7 @@ const edgeM=new T.LineBasicMaterial({color:'#3b4a42',transparent:true,opacity:.5
 const faint=new T.MeshBasicMaterial({color:'#e9c98a',transparent:true,opacity:.13,depthWrite:false});faint.userData.keep=true;
 const unit=new T.BoxGeometry(1,1,1);
 // glass shutters and concealed light
-const glassM=new T.MeshStandardMaterial({color:'#cfe3e6',roughness:.12,transparent:true,opacity:.2,depthWrite:false}),ledM=new T.MeshBasicMaterial({color:'#fff3cf'}),glowM=new T.MeshBasicMaterial({map:canvasTex(8,64,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,214,130,.85)');g.addColorStop(.35,'rgba(255,214,130,.3)');g.addColorStop(1,'rgba(255,214,130,0)');c.fillStyle=g;c.fillRect(0,0,w,h);}),transparent:true,depthWrite:false});for(const m of [glassM,ledM,glowM])m.userData.keep=true;
+const glassM=new T.MeshStandardMaterial({color:'#cfe3e6',roughness:.12,transparent:true,opacity:.2,depthWrite:false}),ledM=new T.MeshBasicMaterial({color:'#fff3cf'}),glowM=new T.MeshBasicMaterial({map:canvasTex(8,64,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,214,130,.85)');g.addColorStop(.35,'rgba(255,214,130,.3)');g.addColorStop(1,'rgba(255,214,130,0)');c.fillStyle=g;c.fillRect(0,0,w,h);}),transparent:true,depthWrite:false});const hidM=new T.MeshBasicMaterial({visible:false});for(const m of [glassM,ledM,glowM,hidM])m.userData.keep=true;
 export function label(text,{ghost,small,hot}={}){
   const fs=44,c=document.createElement('canvas'),x=c.getContext('2d'),f='600 '+fs+'px system-ui,-apple-system,Roboto,sans-serif';x.font=f;const w=Math.ceil(x.measureText(text).width)+36;c.width=w;c.height=68;x.font=f;
   x.fillStyle=hot?'#e85d00':ghost?'#fff4dc':'#173d32';x.beginPath();x.roundRect(2,2,w-4,64,20);x.fill();if(ghost){x.strokeStyle='#b5802a';x.lineWidth=3;x.stroke();}
@@ -51,7 +51,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
       glassDoors=(x0,y0,fw,fh,z,n,hd)=>{const q=fw/n,t=1.1,k='#3a3f3d';for(let i=0;i<n;i++){const a=x0+i*q+.15,b=q-.3;for(const[u,v,s,r]of[[a,y0+.15,b,t],[a,y0+fh-t-.15,b,t],[a,y0+t,t,fh-2*t],[a+b-t,y0+t,t,fh-2*t]])box(s,r,.7,u,v,z,k);const o=lit(glassM,b-2*t,fh-2*t,.3,a+t,y0+t,z+.2);o.renderOrder=3;box(.4,5,.5,x0+(n===1?(hd==='l'?1.5:fw-1.9):i%2?i*q+1.2:(i+1)*q-1.6),y0+1.5,z+.7,'#c9ced0');}};
     const fronts=(Y0,FH,z)=>{ // kitchen sections, left to right
       const S=sections(it,w),dark='#3f423f',gp=.18;
-      for(const q of S.list){const P=PARTS[q.p.t],x0=q.x,fw=q.w,dn=it.type==='top'&&q.p.dn||0,y0=Y0-dn,fh=FH+dn;if(fw<.5)continue;const face=(yy,hh,k=key)=>box(fw-2*gp,hh-2*gp,.7,x0+gp,yy+gp,z,k),bar=(yy)=>box(Math.min(6,fw*.4),.35,.45,x0+fw/2-Math.min(6,fw*.4)/2,yy,z+.7,dark);
+      for(const q of S.list){const P=PARTS[q.p.t],x0=q.x,fw=q.w,dn=it.type==='top'&&q.p.dn||0,y0=Y0-dn,fh=FH+dn;if(fw<.5)continue;if(q.p.t==='none'){box(fw,fh,z,x0,y0,0,'#ffffff').material=hidM;continue;}const face=(yy,hh,k=key)=>box(fw-2*gp,hh-2*gp,.7,x0+gp,yy+gp,z,k),bar=(yy)=>box(Math.min(6,fw*.4),.35,.45,x0+fw/2-Math.min(6,fw*.4)/2,yy,z+.7,dark);
         box(.35,fh,z-.4,x0-.17,y0,.4,key);
         if(it.sl&&['doors','drawers','blank'].includes(P.front))box(fw,fh,.2,x0,y0,z-.25,'#414a42'); // the gaps between doors read as thin dark lines
         if(P.front==='doors'){const dw=fw/q.n;for(let i=0;i<q.n;i++){box(dw-2*gp,fh-2*gp,.7,x0+i*dw+gp,y0+gp,z,key);const hx=x0+(q.n===1?(q.p.hd==='l'?1.2:fw-1.6):i%2?i*dw+1.1:(i+1)*dw-1.6);box(.4,5,.5,hx,it.type==='top'?y0+1.5:y0+fh-7,z+.7,dark);}
@@ -90,17 +90,19 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(it.type==='ac'){box(w,h,d,0,0,0,'#fafafa');box(w*.9,.8,.3,w*.05,1.5,d,'#8d9693');}
     else if(it.type==='bed'){box(w,h*.55,d,0,0,0,key);box(w-2,h*.45,d-2,1,h*.55,1,'#f4efe4');const p=Math.min(24,w/2-3);for(const x of(w>50?[2,w-p-2]:[(w-p)/2]))box(p,2.5,13,x,h,3,'#ffffff');}
     else if(it.type==='study'){const t=1;box(w,t,d,0,h-t,0,key);box(t,h-t,d-1,0,0,0,key);if(it.drawers){const q=Math.min(16,w*.4);carcass(w-q,0,q,h-t,d-1);for(let i=0;i<it.drawers;i++)box(q-.4,(h-t)/it.drawers-.4,.7,w-q+.2,i*(h-t)/it.drawers+.2,d-1,key);}else box(t,h-t,d-1,w-t,0,0,key);}
+    else if(it.type==='pantry'){const p=Math.min(4,h*.1),n=it.shelves||Math.max(2,Math.round((h-p)/15)-1);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,h-p,d);for(let i=1;i<=n;i++)box(w-1.4,.75,d-1,.7,p+(h-p)*i/(n+1)-.38,.4,key);}
+    else if(it.type==='boxunit'){const p=Math.min(4,h*.1),o=Math.max(p+6,Math.min(h-8,it.oh??h*.4)),fd=Math.max(d-.7,d*.5);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,o-p,fd);carcass(0,o,w,h-o,fd);const n=autoCount(w),q=w/n;for(let i=0;i<n;i++){box(q-.3,h-o-.3,.7,i*q+.15,o+.15,fd,key);box(.5,Math.min(8,(h-o)*.3),.5,n===1||i%2===0&&i<n-1||n%2&&i===n-1?(i+1)*q-1.7:i*q+1.2,o+3,fd+.7,'#3f423f');}}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
     else if(it.type==='pillar'||it.type==='beam'||it.type==='partition')box(w,h,d,0,0,0,key);
     else if(it.type==='base'){const c=it.sl||it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=it.sl?d-.7:Math.max(d-1.7,d*.5); // drawn kitchens: doors in line with the slab, so a joint shows only its 2 in dummy
-      box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);
+      box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');if(it.parts?.some(q=>q.t==='none'&&q.x!=null)){let at=0;for(const q of it.parts.filter(q=>q.t==='none'&&q.x!=null)){if(q.x-at>.6)carcass(at,p,q.x-at,h-c-p,bd);at=q.x+q.w;}if(w-at>.6)carcass(at,p,w-at,h-c-p,bd);}else carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);
       for(const x of it.fix||[]){const F=FIX[x.t],fw=Math.min(F.w,w-2),fd=Math.min(F.d,d-4),x0=x.at-fw/2,z0=(d-fd)/2+.8;
         if(x.t==='sink'){box(fw,.25,fd,x0,h+.05,z0,'#dfe3e4');box(fw-3,.12,fd-4,x0+1.5,h+.3,z0+2.4,'#7f898d');box(2,.14,2,x.at-1,h+.42,z0+fd/2,'#3c4245');box(1,9,1,x.at-.5,h,z0-.6,'#c4cacc');box(1,1,6,x.at-.5,h+8.5,z0-.6,'#c4cacc');}
         else{box(fw,.4,fd,x0,h+.05,z0,'#15181a');for(const k of[.27,.73]){box(8,.5,8,x0+fw*k-4,h+.4,z0+fd/2-5,'#6e7477');box(3,.7,3,x0+fw*k-1.5,h+.5,z0+fd/2-2.5,'#b98a3a');box(1.6,.8,1.6,x0+fw*k-.8,h+.4,z0+fd-2.4,'#cfd3d4');}}}}
-    else{const fd=Math.max(d-.7,d*.5);if(it.rc)box(w,4,d,0,-4,0,'#b7b4ab');const low=it.type==='top'&&it.parts?.some(p=>p.x!=null&&(p.dn||p.t==='chimney'));if(low){let at=0;for(const p of it.parts){if(p.x>at+.6)carcass(at,0,p.x-at,h,fd);if(p.t!=='chimney')carcass(p.x,-(p.dn||0),p.w,h+(p.dn||0),fd);at=p.x+p.w;}if(w-at>.6)carcass(at,0,w-at,h,fd);}else if(!it.cover)carcass(0,0,w,h,fd);if(it.parts?.length)fronts(0,h,fd);else front(0,0,w,h,fd);if(it.type==='seat')box(w-1,2,d-1,.5,h,.5,'#d9d3c4');}
+    else{const fd=Math.max(d-.7,d*.5);if(it.rc)box(w,4,d,0,-4,0,'#b7b4ab');const low=it.type==='top'&&it.parts?.some(p=>p.x!=null&&(p.dn||p.t==='chimney'||p.t==='none'));if(low){let at=0;for(const p of it.parts){if(p.x>at+.6)carcass(at,0,p.x-at,h,fd);if(p.t!=='chimney'&&p.t!=='none')carcass(p.x,-(p.dn||0),p.w,h+(p.dn||0),fd);at=p.x+p.w;}if(w-at>.6)carcass(at,0,w-at,h,fd);}else if(!it.cover)carcass(0,0,w,h,fd);if(it.parts?.length)fronts(0,h,fd);else front(0,0,w,h,fd);if(it.type==='seat')box(w-1,2,d-1,.5,h,.5,'#d9d3c4');}
     // outline of the exact measured envelope
     const e=.06,c=[[-e,-e,0],[w+e,-e,0],[w+e,h+e,0],[-e,h+e,0],[-e,-e,d+e],[w+e,-e,d+e],[w+e,h+e,d+e],[-e,h+e,d+e]],P=[];for(const[a,b]of[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]])P.push(c[a],c[b]);
-    if(!(it.sl||it.parts?.some(p=>p.dn||p.t==='chimney'))||ghost)line(P,sel?selM:ghost?dashM:edgeM,G);
+    if(!(it.sl||it.parts?.some(p=>p.dn||p.t==='chimney'||p.t==='none'))||ghost)line(P,sel?selM:ghost?dashM:edgeM,G);
     const szs=sizes&&(!only||only.has(it.id));if(szs)tags.forEach(([t,p,fw,gh],i)=>{const q=[...p];q[1]+=(it.parts.some(p=>p.x!=null)?(i%2?-.16:.16):((i%3)-1)*.27)*h;put(G,label(t,{small:true,ghost:gh}),q);});
     if(sel){const o=3,z=d+.5,dl=(f,a,b,p)=>{const known=it[f]!=null||(X.need.includes(f)&&!g.miss.includes(f));line([a,b],known?dimM:dimGhost,G);put(G,label(known?fmt(g[f],u):({w:'width',h:'height',d:'depth'}[f]+'?'),{ghost:!known}),p);};
       dl('w',[0,h+o,z],[w,h+o,z],[w/2,h+o,z]);dl('h',[w+o,0,z],[w+o,h,z],[w+o,h/2,z]);if(!it.cover&&(X.need.includes('d')||it.d!=null))dl('d',[-o,0,0],[-o,0,d],[-o,0,d/2]);}

@@ -302,3 +302,12 @@ Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed),
 - Depth and height change only that slab. The bin deletes only the selected slab with its top boxes; without a selected slab it still deletes the whole L or U.
 
 Checked: `node check-draw.mjs` (6259 passed, including 154 slab cuts on four kitchen shapes), `node check-site.mjs` (202 passed), and simulated finger taps in a phone-size headless browser. Not tested on a real iPhone.
+
+## Deleting one box, pantry unit, box unit (30 Dec 2026)
+
+- Bright: deleting a box or a single door in the top unit deleted the whole top unit. The bin now takes only the box that is chosen or being asked about (`bin`, `deletePart`). Doors side by side are one run, so he is asked: only this door, this box of 2 doors, or all; the other doors keep their width. A whole run of slabs or top boxes goes only after "This side only" or "All sides". The empty place is asked next, with "Keep it empty" (`none`: nothing drawn, no light, not charged).
+- Pantry unit (`pantry`, old kitchens): only shelves, no shutters; the number of shelves is asked. "Pantry" used to mean a tall unit.
+- Box unit (`boxunit`), stands near the pantry: open box below, closed box on top. The height of the open box is asked; the place beside the pantry is offered first. No usual sizes given by him yet.
+- Quotation lines `pantry` and `boxunit` have no rate yet.
+
+Checked: `node check-draw.mjs` (6300 passed), `node check-site.mjs` (202 passed), and one tap-through and a render in a headless browser. Not tested on a real iPhone.

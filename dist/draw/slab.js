@@ -1,16 +1,16 @@
 // One slab at a time: tap it, then change its length, depth or height, also after the units are placed.
 // A shorter slab: the units on that end give way (plain shutters first); one that cannot fit is only removed after he says yes.
-import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s46';
-import {toRect,touches} from './shape.js?v=d38';
-import {zones} from './stretch.js?v=d38';
-import {relink,along,fillEnd} from './talk.js?v=d38';
+import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s47';
+import {toRect,touches} from './shape.js?v=d39';
+import {zones} from './stretch.js?v=d39';
+import {relink,along,fillEnd} from './talk.js?v=d39';
 const clone=x=>structuredClone(x),room=s=>s.rooms[s.cur],item=(s,id)=>room(s)?.items.find(i=>i.id===id),flat=w=>w==='back'||w==='front';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const slabs=r=>r.items.filter(b=>b.type==='base'&&b.w!=null&&b.x!=null&&b.h!=null),wall=(r,b)=>flat(b.wall)?r.l:r.w,END={l:'left',r:'right'};
 export function selectSlab(s,id){ const c=clone(s),b=item(c,id); if(!b||b.type!=='base'||b.w==null||b.x==null||b.h==null) return null; for(const y of room(c).items) y.sel=null; b.pend=null; c.slab={id}; c.target=id; return c; }
 // does another slab stand against this end?
 function joined(r,b,end){ const c=toRect(b,r.l,r.w,24); return r.items.filter(o=>{ if(o===b||o.type!=='base'||o.w==null||o.x==null||flat(o.wall)===flat(b.wall)) return false; const q=toRect(o,r.l,r.w,24); if(!touches(c,q,1.5)) return false; const p=along(r,b.wall,q.x0,q.z0)-b.x,e=along(r,b.wall,q.x1,q.z1)-b.x,lo=Math.min(p,e),hi=Math.max(p,e); return end==='l'?lo<=2&&hi<=48:hi>=b.w-2&&lo>=b.w-48; }); }
-const plain=p=>p.t==='shutters'&&!p.one,LEAST={shutters:12,blank:0,drawers:12,open:12,plate:15,glass:12,masala:12,oven:22,oil:10,pan:10,rice:18,basket:24,tandem:24,scorner:15,cylinder:15,dishwasher:24},ORDER=[p=>p.t==='blank',plain,p=>['drawers','open','plate','glass','masala'].includes(p.t),()=>true];
+const plain=p=>p.t==='shutters'&&!p.one,LEAST={shutters:12,blank:0,none:0,drawers:12,open:12,plate:15,glass:12,masala:12,oven:22,oil:10,pan:10,rice:18,basket:24,tandem:24,scorner:15,cylinder:15,dishwasher:24},ORDER=[p=>p.t==='blank'||p.t==='none',plain,p=>['drawers','open','plate','glass','masala'].includes(p.t),()=>true];
 // the units of x when its `end` is cut so that W is left
 function squeeze(r,x,end,W){ const L=x.w,turn=(p,n)=>end==='l'?{...p,x:n-p.x-p.w}:{...p},P=(x.parts||[]).filter(p=>p.x!=null&&!p.s).map(p=>turn(p,L)).sort((p,q)=>p.x-q.x); if(!P.length) return {parts:[],drop:[]};
   let s0=0; for(const z of zones(r,x)){ if(z.zone==='hob') continue; const a=end==='l'?L-z.b:z.a,b=end==='l'?L-z.a:z.b; if(b<=W+.5) s0=Math.max(s0,b); else if(z.zone==='sink'&&a<W) s0=W; }
@@ -25,7 +25,7 @@ export function resize(s,id,end,W){ const c=clone(s),r=room(c),b=item(c,id),cut=
   if(cut>0){ for(const y of b.fix||[]){ const at=end==='l'?b.w-y.at:y.at,m=at+FIX[y.t].w/2; if(m>W+.5) return {err:'The '+FIX[y.t].label.toLowerCase()+' is on that end. Move it first, or keep at least '+f(m)+'.'}; }
     const R=all.map(x=>x.w-cut<9?{gone:1,drop:[]}:squeeze(r,x,end,x.w-cut)),bad=R.find(x=>x.err); if(bad) return {err:bad.err+' Keep at least '+f(bad.min)+'.'};
     all.forEach((x,i)=>{ if(R[i].gone){ r.items=r.items.filter(y=>y!==x); return; } const auto=(x.parts||[]).filter(p=>p.s||p.x==null).map(p=>({...p,x:end==='l'&&p.x!=null?p.x-cut:p.x})).filter(p=>p.x==null||p.x>=-.1&&p.x+p.w<=x.w-cut+.1); if(end==='l'){ x.x+=cut; for(const y of x.fix||[]) y.at-=cut; } x.w-=cut; x.parts=[...auto,...R[i].parts].sort((p,q)=>(p.x??0)-(q.x??0)); const Q=x.parts.filter(p=>p.x!=null),g=end==='l'?Math.min(...Q.map(p=>p.x)):x.w-Math.max(...Q.map(p=>p.x+p.w)); if(Q.length&&g>.1&&g<9&&!Q.every(p=>p.s)) fillEnd(x,end); }); // no open strip narrower than a door
-    b.k={...b.k,['gap'+end]:1}; for(const t of tops) t.k={...t.k,['d'+end]:1}; fix(r,all,end,near); relink(c,clone(r)); return {state:c,drop:R.flatMap(x=>x.drop).filter(p=>!plain(p)&&p.t!=='blank'),tops:tops.length}; }
+    b.k={...b.k,['gap'+end]:1}; for(const t of tops) t.k={...t.k,['d'+end]:1}; fix(r,all,end,near); relink(c,clone(r)); return {state:c,drop:R.flatMap(x=>x.drop).filter(p=>!plain(p)&&!['blank','none'].includes(p.t)),tops:tops.length}; }
   const g=-cut,left=end==='l'?b.x:wall(r,b)-b.x-b.w; if(g>left+.6) return {err:left<1?'The '+END[end]+' end is already at the wall.':'Only '+f(left)+' more is free up to the wall on the '+END[end]+'.'};
   for(const x of all){ if(end==='l'){ for(const p of x.parts||[]) if(p.x!=null) p.x+=g; for(const y of x.fix||[]) y.at+=g; x.x-=g; } x.w+=g; if(g<9&&x.parts?.some(p=>p.x!=null&&!p.s)) fillEnd(x,end); } fix(r,all,end,near); relink(c,clone(r)); return {state:c,drop:[],tops:tops.length}; }
 function fix(r,all,end,near){ const right={back:'right',right:'front',front:'left',left:'back'}; for(const x of all){ x.fit=0; x.hold=x.w; if(x.drawn) x.drawn.w=0; const a=r.items.find(y=>y.id===x.after); if(a&&(a.wall===right[x.wall]?'r':'l')===end) x.after=null; } for(const o of near) if(o.after===all[0].id) o.after=null; }
@@ -45,7 +45,7 @@ export function slabAsk(s){ const r=room(s),S=s.slab,f=v=>fmt(v,s.unit),b=item(s
   const go=k=>st=>{ const c=clone(st); c.slab={id:b.id,dim:k}; return done(c); };
   return {...base,id:b.id+'slab',text:'This slab: '+f(b.w)+' long, '+f(b.d??24)+' deep, '+f(b.h)+' high. What to change?',say:'This slab. What to change?',opts:[act('Length',f(b.w),/^(length|long|size)$/,go('w')),act('Depth',f(b.d??24),/^(depth|deep|width)$/,go('d')),act('Height',f(b.h),/^(height|high)$/,go('h')),act('Done','',/^(done|ok|okay|finish(ed)?|close|cancel|no|nothing)\b/,close)]}; }
 // said or typed while a slab is chosen: "8 feet", "reduce 1 foot on the left", "depth 18 inches"
-export function slabReply(s,text){ const S=s.slab,b=item(s,S.id),low=text.toLowerCase().trim(),tk=tokenize(low),v=tk.filter(x=>x.k==='dim'||x.k==='num'),q=slabAsk(s); if(!v.length){ if(/\b(tall|crockery|fridge|loft|top|upper|masala|chimney)\b/.test(low)) return null; const i=/^[1-9]$/.test(low)?+low-1:q.opts.findIndex(o=>o.re.test(low)); if(q.opts[i]) return q.opts[i].fn(s); const k=/length|long|short/.test(low)?'w':/depth|deep|width|wide/.test(low)?'d':/height|high|tall/.test(low)?'h':null; if(b&&k){ const c=clone(s); c.slab={id:b.id,dim:k}; return done(c); } if(b&&/reduce|cut|size|small/.test(low)) return back(s);
+export function slabReply(s,text){ const S=s.slab,b=item(s,S.id),low=text.toLowerCase().trim(),tk=tokenize(low),v=tk.filter(x=>x.k==='dim'||x.k==='num'),q=slabAsk(s); if(!v.length){ if(/\b(tall|pantry|box unit|crockery|fridge|loft|top|upper|masala|chimney)\b/.test(low)) return null; const i=/^[1-9]$/.test(low)?+low-1:q.opts.findIndex(o=>o.re.test(low)); if(q.opts[i]) return q.opts[i].fn(s); const k=/length|long|short/.test(low)?'w':/depth|deep|width|wide/.test(low)?'d':/height|high|tall/.test(low)?'h':null; if(b&&k){ const c=clone(s); c.slab={id:b.id,dim:k}; return done(c); } if(b&&/reduce|cut|size|small/.test(low)) return back(s);
     if(tk.some(x=>x.k==='item'||x.k==='part')) return null; return no(s,'Say the size, or tap one of the choices.'); }
   if(!b) return no(s,'Tap the slab first.'); if(/^[1-9]$/.test(low)&&!S.dim&&q.opts[+low-1]) return q.opts[+low-1].fn(s); if(v.length>1) return no(s,'Say one size at a time.');
   const n=v[0].k==='dim'?v[0].v:v[0].v>12?v[0].v:v[0].v*12,less=/\b(reduce|cut|less|minus|decrease|remove|short(er|en)?|small(er)?)\b/.test(low),more=/\b(increase|add|plus|more|longer|extend|extra|bigger)\b/.test(low),k=/height|high|tall/.test(low)?'h':/depth|deep/.test(low)?'d':/length|long/.test(low)?'w':/width|wide/.test(low)?(n<=42?'d':'w'):S.dim||(less||more||n>42?'w':null); if(!k) return no(s,'Say length, depth or height with the size.');

@@ -6,6 +6,8 @@ export const TYPES = {
   wardrobe:{label:'Wardrobe',need:'whd',w:72,h:84,d:24,sq:1},
   loft:{label:'Loft',need:'whd',order:'hdw',w:72,h:24,d:24,lift:84,sq:1},
   tall:{label:'Tall unit',need:'whd',w:24,h:84,d:24,sq:1},
+  pantry:{label:'Pantry unit',need:'whd',w:36,h:84,d:24,sq:1}, // old kitchens: only shelves, no shutters
+  boxunit:{label:'Box unit',need:'whd',w:24,h:84,d:24,sq:1}, // stands near the pantry: open box below, closed box on top
   base:{label:'Base unit',need:'whd',w:96,h:34,d:24,sq:1},
   top:{label:'Top unit',need:'whd',w:96,h:24,d:12,lift:57,sq:1},
   tvunit:{label:'TV unit',need:'whd',w:72,h:18,d:16,sq:1},
@@ -38,7 +40,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},rice:{label:'Rice basket',front:'drawers',n:1},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},pan:{label:'Pan pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},none:{label:'Empty place',front:'none'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -49,7 +51,9 @@ const PH = {};
 const add = (k,v,list) => list.split('|').forEach(p => { PH[p] = {k,v}; });
 add('item','wardrobe','wardrobe|wardrobes|ward robe|wardrop|wardrope|wardroom|war drobe|cupboard|cup board|almirah|almira|bero|beero|வார்ட்ரோப்|வாட்ரோப்|அலமாரி|பீரோ|கப்போர்ட்');
 add('item','loft','loft unit|loft box|loft|lofts|lost|loft area|lofted|லாஃப்ட்|லாப்ட்|லாஃப்ட்|லோஃப்ட்');
-add('item','tall','tall unit|tall|pantry|pantry unit|tall pantry');
+add('item','tall','tall unit|tall');
+add('item','pantry','pantry|pantry unit|tall pantry|pantry shelf|pantry shelves|pantry rack');
+add('item','boxunit','box unit|open box unit|open closed box|open and closed box|open and close box|side box unit');
 add('item','base','base unit|base|bottom unit|base cabinet|base box|bottom box|counter|counter top|countertop|lower unit');
 add('item','top','top unit|upper unit|wall unit|wall cabinet|top box|upper box|upper cabinet|overhead|overhead unit|top cabinet');
 add('item','tvunit','tv unit|tv cabinet|tv box|tv|t v unit|television unit|டிவி யூனிட்');
@@ -429,7 +433,7 @@ export function partSum(it){ return it.parts?.length&&it.parts.every(p=>p.w!=nul
 // Things standing on a slab: centre measured from its left end as you face the wall.
 export const FIX={sink:{label:'Wash basin',w:24,d:18},hob:{label:'Stove',w:28,d:20}};
 // concealed LED strip under the top boxes: everywhere except a chimney and a box that stands on the slab
-export const ledRun=(it,w)=>w-(it.parts||[]).filter(p=>p.t==='chimney'||p.gp!=null&&p.gp<1).reduce((a,p)=>a+(p.w||0),0);
+export const ledRun=(it,w)=>w-(it.parts||[]).filter(p=>p.t==='chimney'||p.t==='none'||p.gp!=null&&p.gp<1).reduce((a,p)=>a+(p.w||0),0);
 export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;n<60;n++){ const c=Math.abs(w/n-DOOR)+(n%2?2:0); if(c<b-1e-9){b=c;best=n;} } return best; }
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
@@ -509,7 +513,7 @@ export function summary(s){
       const a=sqft(g), x=[...dims,...(it.rc?['shutters on the concrete loft']:it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
-      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); const mica=it.mc&&(it.mc.name||it.mc.n)?[it.mc.name,it.mc.n].filter(Boolean).join(', '):''; if(mica) lines.push('   • Mica: '+mica); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); const mica=it.mc&&(it.mc.name||it.mc.n)?[it.mc.name,it.mc.n].filter(Boolean).join(', '):''; if(mica) lines.push('   • Mica: '+mica); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(it.type==='boxunit'&&it.oh!=null&&!g.miss.length){ const n=autoCount(g.w); lines.push('   • Open box below: '+f(it.oh)+' high','   • Closed box on top: '+f(g.h-it.oh)+' high, '+n+(n>1?' shutters, each ':' shutter, ')+f(g.w/n)+' × '+f(g.h-it.oh)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }
