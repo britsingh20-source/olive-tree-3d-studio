@@ -258,3 +258,11 @@ Checked: `node check-draw.mjs` (386 passed), `node check-site.mjs` (202 passed),
 - Quotation: the display box is its own line (`kglass`, no rate yet). The LED length is listed under fittings and is not charged.
 
 Checked: `node check-draw.mjs` (397 passed), `node check-site.mjs` (202 passed), and one tap-through and a render of a similar kitchen in a headless browser. Not tested on a real iPhone.
+
+## Equal doors in the top boxes (30 Dec 2026)
+
+- Bright: after the 2 ft display box, the shutters above the wash basin were a pair and a single narrow door. Shutters standing side by side in the top boxes are now one run with equal doors (`evenTop`), counted from the display box. A box with its own height and the hidden corner stay apart. Tap the run to choose another number of doors.
+- Top boxes now end where the slab ends; before, a side starting at a corner stopped short by the difference in depth (12"). Saved kitchens are corrected on opening (`longTops`).
+- When the top boxes run over a raised slab, the display box is offered there too.
+
+Checked: `node check-draw.mjs` (408 passed), `node check-site.mjs` (202 passed), and one tap-through and a render of a similar kitchen in a headless browser. Not tested on a real iPhone.
