@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s39';
-import {question,choose,answer} from '../site/advise.js?v=s39';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d31';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d31';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d31';
-import {moveAsk,moveReply} from './move.js?v=d31';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d31';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s40';
+import {question,choose,answer} from '../site/advise.js?v=s40';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d32';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d32';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d32';
+import {moveAsk,moveReply} from './move.js?v=d32';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d32';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -32,7 +32,7 @@ function hang(r,before){ for(const x of r.items){ if(x.type!=='top'||x.above==nu
     if(x.gp==null) continue; x.lift=T+x.gp; const own=slabTop(r,x); for(const p of x.parts||[]) if(p.gp!=null&&own!=null) p.dn=x.lift-own-p.gp; } }
 function gapAsk(s,r,G){ const f=v=>fmt(v,s.unit),x=G.find(x=>x.type==='top'&&x.above!=null&&x.gp==null&&slabTop(r,x)!=null); if(!x) return null; const two=new Set(G.map(y=>slabTop(r,y))).size>1,set=(st,v)=>{ const c=clone(st),b=clone(room(c)); for(const y of group(room(c),findItem(c,x.id))) y.gp=v; c.target=x.id; relink(c,b); return done(c,'Free space above the slab '+f(v)); };
   return {id:x.id+'above',kind:'num',inch:1,on:x.id,mark:{id:x.id},pop:true,text:'Free space from the '+(two?'higher slab':'slab')+' to the top boxes?',say:'How much free space from the slab to the top boxes?',set,opts:[25,30,24,27].map(v=>act(v+' inches',f(v),/^$/,st=>set(st,v)))}; }
-function dropAsk(s,r,G){ const f=v=>fmt(v,s.unit); for(const x of G) for(let i=0;i<(x.parts||[]).length;i++){ const p=x.parts[i]; if(!p.ak||p.x==null||x.gp==null||x.h==null) continue; const own=slabTop(r,x); if(own==null) continue; const line=x.lift-own,H=v=>x.h+line-v,b=r.items.find(y=>y.id===x.above),hob=(b?.fix||[]).some(y=>y.t==='hob'&&y.at+FIX.hob.w/2>p.x+1&&y.at-FIX.hob.w/2<p.x+p.w-1),now=p.gp??line;
+function dropAsk(s,r,G){ const f=v=>fmt(v,s.unit); for(const x of G) for(let i=0;i<(x.parts||[]).length;i++){ const p=x.parts[i]; if(!p.ak||p.x==null||x.gp==null||x.h==null) continue; const own=slabTop(r,x); if(own==null) continue; const line=x.lift-own,H=v=>x.h+line-v,b=r.items.find(y=>y.id===x.above),sh=(b?.x||0)-(x.x||0),hob=(b?.fix||[]).some(y=>y.t==='hob'&&y.at+sh+FIX.hob.w/2>p.x+1&&y.at+sh-FIX.hob.w/2<p.x+p.w-1),now=p.gp??line;
     const set=(st,v)=>{ if(v<0||H(v)<6) return no(st,'That leaves no box. The boxes end '+f(line+x.h)+' above the slab.'); const c=clone(st),y=findItem(c,x.id),q=y.parts[i]; delete q.ak; if(Math.abs(v-line)<.1){ delete q.gp; delete q.dn; } else { q.gp=v; q.dn=line-v; } c.target=x.id; return done(c,v<.1?'This box stands on the slab: height '+f(H(v)):'This box: '+f(v)+' above the slab, height '+f(H(v))); };
     return {id:x.id+'drop'+i,kind:'num',inch:1,on:x.id,mark:{id:x.id,a:p.x,b:p.x+p.w,dn:p.dn||0},pop:true,tall:v=>H(0)-v,text:(p.ak===2?'Corner box':'This box')+': how much free space below it?'+(hob?' The stove is below it.':''),say:'How much free space below this box?',set,opts:[act('Same as the others',f(line)+' space',/same|others|keep|^ok|^no\b/,st=>set(st,line)),act('Down to the slab',f(H(0))+' high box',/down|slab|full|touch|zero|no (gap|space)/,st=>set(st,0)),...[6,12,18].filter(v=>v<line-2).map(v=>act(v+' inches',f(H(v))+' high box',/^$/,st=>set(st,v)))]}; } return null; }
 function wet(s){ const r=room(s),gone=[]; for(const x of r.items){ if(x.type!=='base'||!group(r,x)[0].k?.units||x.w==null) continue; const old=x.parts.find(p=>p.s===1); x.parts=x.parts.filter(p=>!p.s); const Z=zones(r,x),z=Z.find(z=>z.zone==='sink');
@@ -76,7 +76,7 @@ const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIN
 const setKind=(s,id,ty,thin)=>{const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
 const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;return {...done(c,'Partition wall'),pen:true};});
-export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
+export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
@@ -119,7 +119,7 @@ function askNext(s){
   return {id:'next'+r.items.length+it.id,kind:'choice',text:n+' is ready. What next?',say:n+' is ready. What next?',opts}; }
 // choices once a unit is complete
 function more(r,it,G){
-  const opts=[act('Draw another','',/draw|another|next|more/,st=>{const c=clone(st);c.target=null;return {...done(c),pen:true};})], b0=it.type==='base'?it:isKitchen(r)?r.items.find(x=>x.type==='base'&&!(x.off>6)):null, B=(b0?group(r,b0):[]).filter(b=>!(b.off>6)), K=[];
+  const opts=[act('Draw another','',/draw|another|next|more/,st=>{const c=clone(st);c.target=null;return {...done(c),pen:true};})], b0=it.type==='base'?it:isKitchen(r)?r.items.find(x=>x.type==='base'&&!(x.off>6)):null, B0=(b0?group(r,b0):[]).filter(b=>!(b.off>6)),low=Math.min(...B0.map(b=>b.h??999)), B=B0.filter(b=>!(b.h!=null&&b.h>=low+7)), K=[]; // no top boxes over a raised island or bar counter
   if(B.length&&!r.items.some(x=>x.type==='top'&&B.some(b=>b.id===x.above))) K.push(act('Top units above','same length',/top|upper|above|overhead|^yes\b/,st=>{const c=clone(st),R=room(c),g=c.seq,made=[];for(const b of B){c.wall=b.wall;const t=create(c,'top');Object.assign(t,{wall:b.wall,wallSet:true,x:b.x,w:b.w,above:b.id,grp:B.length>1?g:0,off:b.off||0});made.push([b,t]);}for(const [b,t] of made)if(b.after!=null)t.after=made.find(q=>q[0].id===b.after)?.[1].id??null;c.target=made[0][1].id;relink(c);return done(c,'Top units above the kitchen slab');}));
   if(isKitchen(r)){ const has=r.items.filter(x=>x.rc),left=['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)),first=[...new Set(B.map(b=>b.wall))],ws=has.length?left:[...first,...(first.length?[]:left)];
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');}));
@@ -155,6 +155,13 @@ function toTheWall(s,id,end,g){ const c=clone(s),r=room(c),b=findItem(c,id),n=wl
   wet(c); for(const x of [b,...tops]) if(x.parts.some(p=>p.x!=null)) fillEnd(x,end); return done(c,'Slab and shutters extended '+fmt(g,s.unit)+' to the wall'); }
 function wallGap(s){ const r=room(s); if(!r) return null; const z=gapsAtWall(r)[0]; if(!z) return null; const {b,end,g}=z,f=fmt(g,s.unit),back=s.target;
   return {id:b.id+'gap'+end+Math.round(g),kind:'choice',on:b.id,pop:true,mark:{id:b.id,a:end==='l'?-g:b.w,b:end==='l'?0:b.w+g},text:f+' is left open here up to the wall. Cover it?',say:'This piece up to the wall is open. Cover it?',opts:[act('Yes, extend to the wall','slab and shutters',/^(yes|ok|okay|cover|extend|close)\b|extend|cover/,st=>{const q=toTheWall(st,b.id,end,g);q.state.target=back;return q;}),act('Leave it open','',/^no\b|leave|open|keep/,st=>{const c=clone(st),x=findItem(c,b.id);x.k={...x.k,['gap'+end]:1};c.target=back;return done(c,f+' left open');})]}; }
+// The top boxes stop where a raised island or peninsula begins: that empty end gets a display box with glass shutters, as wide as the island is deep.
+export function sideGap(s){ const r=room(s); if(!r) return null; const fl=w=>w==='back'||w==='front',back=s.target,f=v=>fmt(v,s.unit);
+  for(const t of r.items){ if(t.type!=='top'||t.above==null||t.w==null||t.h==null||t.x==null) continue; const n=wlen(r,t.wall);
+    for(const [end,a,e] of [['l',0,t.x],['r',t.x+t.w,n]]){ const g=e-a; if(g<9||g>60||t.k?.['d'+end]) continue; const at=(o,D)=>{ const c=toRect(o,r.l,r.w,D),near={back:c.z0,left:c.x0,right:r.l-c.x1,front:r.w-c.z1}[t.wall],p=along(r,t.wall,c.x0,c.z0),q=along(r,t.wall,c.x1,c.z1); return near<=12&&Math.min(p,q)<e-1&&Math.max(p,q)>a+1; };
+      if(!r.items.some(o=>o.type==='base'&&o.x!=null&&o.w!=null&&fl(o.wall)!==fl(t.wall)&&at(o,24))||r.items.some(o=>o!==t&&o.x!=null&&o.w!=null&&(['tall','fridge','crockery','window','door'].includes(o.type)&&at(o,24)||o.type==='top'&&at(o,12)))) continue;
+      const fill=(st,k)=>{ const c=clone(st),x=findItem(c,t.id),old=x.w; if(end==='l'){ for(const p of x.parts) if(p.x!=null) p.x+=x.x; x.x=0; } x.w=old+g; if(x.drawn) x.drawn.w=0; x.parts.push({t:k,x:end==='l'?0:old,w:g,n:null}); x.parts.sort((p,q)=>(p.x??0)-(q.x??0)); c.target=back; return done(c,(k==='glass'?'Display box with glass shutters ':'Shutters ')+f(g)); };
+      return {id:t.id+'side'+end,kind:'choice',on:t.id,pop:true,mark:{id:t.id,a:end==='l'?-g:t.w,b:end==='l'?0:t.w+g},text:f(g)+' beside the top boxes is empty. Place a display box?',say:'This place beside the top boxes is empty. Place a display box?',opts:[act('Display box','glass shutters + light',/^(yes|ok|okay)\b|display|glass|crockery/,st=>fill(st,'glass')),act('Shutters','like the others',/shutter|same/,st=>fill(st,'shutters')),act('Leave it open','',/^no\b|leave|open|keep/,st=>{const c=clone(st),x=findItem(c,t.id);x.k={...x.k,['d'+end]:1};c.target=back;return done(c,f(g)+' left open');})]}; } } return null; }
 // ---------- tall unit, crockery and fridge: tap the place on the floor ----------
 const along=(r,w,x,z)=>({back:x,left:r.w-z,right:z,front:r.l-x}[w]);
 function taken(r,w,skip){ const used=[]; for(const g of layout(r).items){ if(g.it.id===skip||g.y>30||g.it.type==='window'||TYPES[g.it.type].point||g.it.rc) continue; const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.it.d??g.d),near={back:c.z0,left:c.x0,right:r.l-c.x1,front:r.w-c.z1}[w]; if(near>17) continue; const p=along(r,w,c.x0,c.z0),q=along(r,w,c.x1,c.z1); used.push([Math.min(p,q),Math.max(p,q)]); } return used; }
@@ -166,7 +173,7 @@ function where(s,r){ if(s.want==='partition') return {id:'wantpartition'+r.items
   const l=TYPES[s.want].label,f=v=>fmt(v,s.unit),W=['back','left','right','front'].map(w=>({w,g:wallFree(r,w).sort((a,b)=>b.b-b.a-a.b+a.a)[0]})).filter(x=>x.g);
   return {id:'want'+s.want+r.items.length,kind:'place',floor:s.want,on:s.target,pop:true,tip:'Tap where the '+l.toLowerCase()+' comes',text:'Where does the '+l.toLowerCase()+' come? Tap that place on the floor.',say:'Where does the '+l.toLowerCase()+' come? Tap that place.',opts:[...W.map(({w,g})=>act(WALLS[w],f(g.b-g.a)+' free',new RegExp({back:'back',left:'left',right:'right',front:'entrance|front'}[w]),st=>{ const q=wallFree(r,w).sort((a,b)=>b.b-b.a-a.b+a.a)[0]; return stand(st,w,q,g.b<wlen(r,w)-1); })),act('Not needed','',/^no\b|not|skip|cancel/,st=>{const c=clone(st);c.want=null;return done(c);})]}; }
 // ---------- one highlighted place at a time: "For this 3 feet, what should be placed?" ----------
-const PICK={plain:['tandem','basket','rice','oil','pan','drawers','shutters','cylinder','dishwasher'],sink:['shutters'],corner:['blank','shutters'],up:['shutters','masala','plate','open','oven'],uphob:['chimney','shutters','open'],upcorner:['corner','blank','shutters']};
+const PICK={plain:['tandem','basket','rice','oil','pan','drawers','shutters','cylinder','dishwasher'],sink:['shutters'],corner:['blank','shutters'],up:['shutters','masala','plate','glass','open','oven'],uphob:['chimney','shutters','open'],upcorner:['corner','blank','shutters']};
 const OIL=10,RICE=18,STD={tandem:24,basket:24,rice:24,oil:12,pan:12},SET=36,NAME={corner:'Corner unit',blank:'Closed panel',tandem:'Cutlery + thali',scorner:'S corner'},WHOLE=['shutters','corner','blank','open','chimney','scorner']; // his usual widths
 // cutlery and thali share one 2 ft tandem next to the basin (or the corner), then the 1 ft oil pull-out
 // an oil pull-out is 10 inches to 1 ft: in a short place it gives way first, so the cutlery + thali keeps its 2 ft

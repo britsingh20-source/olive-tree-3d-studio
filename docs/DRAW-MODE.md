@@ -250,3 +250,11 @@ Checked: `node check-draw.mjs` (360 passed), `node check-site.mjs` (202 passed),
 - "room 14 by 8" at any question corrects the floor size; units keep their corner and an L still reaches the far wall.
 
 Checked: `node check-draw.mjs` (386 passed), `node check-site.mjs` (202 passed), and drawing past the edge plus a 14 ft length in a 10 ft room in a phone-size headless browser. Not tested on a real iPhone.
+
+## Display box, glass shutters and concealed lights (30 Dec 2026)
+
+- Bright: the top boxes stop where a raised (42 inch) island begins, which leaves an empty end. `sideGap` asks to fill it: display box with glass shutters (`glass`, as wide as the island is deep), ordinary shutters, or leave it open. The display box is also in the list of top units. A slab at least 7 inches higher than the others gets no top boxes over itself.
+- Masala boxes and display boxes have glass shutters with a concealed light inside. Every top box has a concealed LED strip below it, except a chimney and a box standing on the slab.
+- Quotation: the display box is its own line (`kglass`, no rate yet). The LED length is listed under fittings and is not charged.
+
+Checked: `node check-draw.mjs` (397 passed), `node check-site.mjs` (202 passed), and one tap-through and a render of a similar kitchen in a headless browser. Not tested on a real iPhone.

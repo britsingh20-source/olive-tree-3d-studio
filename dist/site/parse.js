@@ -38,7 +38,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},rice:{label:'Rice basket',front:'drawers',n:1},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},pan:{label:'Pan pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -85,6 +85,7 @@ add('part','drawers','drawer unit|drawers unit|drawer section');
 add('part','sink','sink|sink unit|under sink|sync|wash basin');
 add('part','hob','hob|hob unit|stove|gas stove|gas|burner');
 add('part','cylinder','cylinder|gas cylinder|cylinder unit');
+add('part','glass','display box|glass display box|glass display|glass box|glass boxes|glass unit|glass shutter|glass shutters|glass door|glass doors|crockery box|crockery display|crockery glass box|crockery display box|glass crockery box|glass crockery');
 add('part','masala','masala box|masala boxes|masala rack|masala unit|masala|spice box|spice boxes|spice rack');
 add('part','tandem','tandem|tandems|tandem box|tandem boxes|tandem unit|tandem drawer|tandem drawers|tandem basket');
 add('part','scorner','s corner|s corner unit|s carousel|s shape corner|s shaped corner|ess corner|yes corner|es corner|scorner');
@@ -427,11 +428,13 @@ export function apply(state,text,opt={}){
 export function partSum(it){ return it.parts?.length&&it.parts.every(p=>p.w!=null)?it.parts.reduce((a,p)=>a+p.w,0):null; }
 // Things standing on a slab: centre measured from its left end as you face the wall.
 export const FIX={sink:{label:'Wash basin',w:24,d:18},hob:{label:'Stove',w:28,d:20}};
+// concealed LED strip under the top boxes: everywhere except a chimney and a box that stands on the slab
+export const ledRun=(it,w)=>w-(it.parts||[]).filter(p=>p.t==='chimney'||p.gp!=null&&p.gp<1).reduce((a,p)=>a+(p.w||0),0);
 export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;n<60;n++){ const c=Math.abs(w/n-DOOR)+(n%2?2:0); if(c<b-1e-9){b=c;best=n;} } return best; }
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
   const fixed=it.parts.reduce((a,p)=>a+(p.w||0),0), open=it.parts.filter(p=>p.w==null).length, rest=total-fixed; let x=0;
-  const list=it.parts.map(p=>{ const w=p.w??Math.max(0,rest/open), P=PARTS[p.t], q={p,x:p.x??x,w,auto:p.w==null,n:p.n??(P.front==='doors'?autoCount(w):P.n??1),counted:p.n==null}; x+=w; return q; });
+  const list=it.parts.map(p=>{ const w=p.w??Math.max(0,rest/open), P=PARTS[p.t], q={p,x:p.x??x,w,auto:p.w==null,n:p.n??(['doors','masala','glass'].includes(P.front)?autoCount(w):P.n??1),counted:p.n==null}; x+=w; return q; });
   return {list,left:open?0:Math.max(0,rest),over:rest<-.13?-rest:(open&&rest<=.13?Math.max(.01,-rest):0)};
 }
 // Shutters of a unit without sections: the number said, else the same as the unit below a loft, else calculated.
@@ -441,9 +444,9 @@ export function shutterCount(r,g){ const it=g.it; if(!FRONTED.includes(it.type)|
 export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.includes('w'), out=[];
   const base=it.type==='base', H=g.miss.includes('h')?null:g.h; let hh=H==null||it.drawers&&!it.parts?.length?null:base?(it.sl?it.h:it.sk!=null&&it.ct!=null?H-it.sk-it.ct:null):H-(it.sk||0); const h0=hh, size=w=>f(w)+(hh?' × '+f(hh):' wide');
   if(!W) return out;
-  if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], n=P.front==='doors'?q.n:0, dn=it.type==='top'&&q.p.dn||0; if(h0) hh=h0+dn; if(dn&&hh) out.push('Next box: height '+f(hh)+(q.p.gp<.1?', stands on the slab':', '+f(q.p.gp)+' above the slab'));
-      if(q.w<=0) out.push(P.label+': no width left'); else if(q.p.t==='scorner') out.push('S corner '+f(q.w)+': door '+size(q.p.dw||q.w)+(q.p.dm?', dummy '+f(q.p.dm):'')+', S trays inside the corner come out from this door'); else if(q.p.s===2) out.push('Dummy '+f(q.w)+' at the corner'); else if(q.p.t==='tandem') out.push('Tandem '+f(q.w)+': '+q.n+' boxes (cutlery, thali'+(q.n>2?', +'+(q.n-2):'')+')'); else if(q.p.t==='basket'&&q.p.n) out.push('Open wicker basket '+f(q.w)+': '+q.n+' baskets'); else if(q.p.s) out.push('Below wash basin '+f(q.w)+': '+q.n+(q.n>1?' shutters, each ':' shutter, ')+size(q.w/q.n)+(q.counted?' (calculated)':'')); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':''):q.p.n?': '+q.p.n:'')); }
-    hh=h0; if(S.left>.13) out.push('Not decided: '+f(S.left)); }
+  if(it.parts?.length){ const S=sections(it,g.w); for(const q of S.list){ const P=PARTS[q.p.t], gl=['masala','glass'].includes(P.front), n=P.front==='doors'||gl?q.n:0, dn=it.type==='top'&&q.p.dn||0; if(h0) hh=h0+dn; if(dn&&hh) out.push('Next box: height '+f(hh)+(q.p.gp<.1?', stands on the slab':', '+f(q.p.gp)+' above the slab'));
+      if(q.w<=0) out.push(P.label+': no width left'); else if(q.p.t==='scorner') out.push('S corner '+f(q.w)+': door '+size(q.p.dw||q.w)+(q.p.dm?', dummy '+f(q.p.dm):'')+', S trays inside the corner come out from this door'); else if(q.p.s===2) out.push('Dummy '+f(q.w)+' at the corner'); else if(q.p.t==='tandem') out.push('Tandem '+f(q.w)+': '+q.n+' boxes (cutlery, thali'+(q.n>2?', +'+(q.n-2):'')+')'); else if(q.p.t==='basket'&&q.p.n) out.push('Open wicker basket '+f(q.w)+': '+q.n+' baskets'); else if(q.p.s) out.push('Below wash basin '+f(q.w)+': '+q.n+(q.n>1?' shutters, each ':' shutter, ')+size(q.w/q.n)+(q.counted?' (calculated)':'')); else out.push(P.label+' '+f(q.w)+(q.auto?' (balance width)':'')+(n?': '+n+(gl?' glass':'')+(n>1?' shutters, each ':' shutter, ')+size(q.w/n)+(q.counted?' (calculated)':'')+(gl?', concealed light inside':''):q.p.n?': '+q.p.n:'')); }
+    hh=h0; if(it.type==='top'){ const L=ledRun(it,g.w); if(L>1) out.push('Concealed LED strip below the boxes: '+f(L)); } if(S.left>.13) out.push('Not decided: '+f(S.left)); }
   else { const n=shutterCount(r,g); if(n) out.push(n+(n>1?' shutters, each ':' shutter, ')+size(g.w/n)+(it.doors?'':' (calculated)')); }
   if(base&&it.h!=null&&hh==null&&out.length) out.push('Say skirting and granite thickness to get the shutter height');
   return out; }

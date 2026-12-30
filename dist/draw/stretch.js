@@ -1,6 +1,6 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s39';
-import {toRect} from './shape.js?v=d31';
+import {FIX} from '../site/parse.js?v=s40';
+import {toRect} from './shape.js?v=d32';
 export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
@@ -10,7 +10,7 @@ export function zones(r,b){ const L=b.w,c=toRect(b,r.l,r.w,b.type==='top'?12:24)
   if(b.type!=='top') for(const o of r.items){ if(o===b||o.type!==b.type||o.w==null) continue; const bk=['back','front'].includes(b.wall); if(bk===['back','front'].includes(o.wall)) continue; const q=toRect(o,r.l,r.w,24); if(bk?Math.min(c.z1,q.z1)-Math.max(c.z0,q.z0)<3:Math.min(c.x1,q.x1)-Math.max(c.x0,q.x0)<3) continue; // this slab starts at the front of the other one: a dummy there
     const [a,e]=local(b,c,q); if(Math.abs(e)<1.5) out.push({a:0,b:DUMMY,zone:'dummy'}); else if(Math.abs(a-L)<1.5) out.push({a:L-DUMMY,b:L,zone:'dummy'}); }
   const src=b.type==='top'?r.items.find(i=>i.id===b.above):b,top=b.type==='top',fx=(src?.fix||[]).find(f=>f.t===(top?'hob':'sink')); let foot=null;
-  if(fx){ const w=Math.min(FIX[fx.t].w,L)/2; let a=Math.max(0,fx.at-w),e=Math.min(L,fx.at+w); for(const z of out) if(a<z.b&&e>z.a){ if((a+e)/2<(z.a+z.b)/2) e=Math.min(e,z.a); else a=Math.max(a,z.b); } if(e-a>=MIN) foot={a,b:e,zone:fx.t}; }
+  if(fx){ const w=Math.min(FIX[fx.t].w,L)/2; const at=fx.at+(top?(src.x||0)-(b.x||0):0); let a=Math.max(0,at-w),e=Math.min(L,at+w); for(const z of out) if(a<z.b&&e>z.a){ if((a+e)/2<(z.a+z.b)/2) e=Math.min(e,z.a); else a=Math.max(a,z.b); } if(e-a>=MIN) foot={a,b:e,zone:fx.t}; }
   if(!top) for(const z of out.filter(z=>z.zone==='corner')){ // hidden behind the other slab: closed by itself with the 2 in dummy; what stands beside it is his choice
     if(z.a>DUMMY) z.a-=DUMMY; if(z.b<L-DUMMY) z.b+=DUMMY; z.zone='dummy'; if(foot&&foot.a<z.b&&foot.b>z.a){ if((foot.a+foot.b)/2<(z.a+z.b)/2) foot.b=Math.min(foot.b,z.a); else foot.a=Math.max(foot.a,z.b); if(foot.b-foot.a<MIN) foot=null; } }
   if(foot){ if(!top){ const lo=Math.max(0,...out.filter(z=>z.b<=foot.a+.1).map(z=>z.b)),hi=Math.min(L,...out.filter(z=>z.a>=foot.b-.1).map(z=>z.a)); if(foot.a-lo<SDOOR) foot.a=lo; if(hi-foot.b<SDOOR) foot.b=hi; } out.push(foot); } // the few inches beside the basin go with its shutters, never a unit alone
