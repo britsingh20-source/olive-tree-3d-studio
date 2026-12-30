@@ -181,3 +181,11 @@ Checked: `node check-draw.mjs` (287 passed), `node check-site.mjs` (202 passed),
 Bright saw a second strip beside the 2" dummy on the wash basin side. Causes: doors were drawn 1.7" inside the slab edge, an outline of the measured box crossed the strip, and the gap between doors was light. In drawn kitchens (`sl` set) the doors are now in line with the slab edge, the outline is not drawn, and door gaps are thin dark lines. A closed piece under 9" beside shutters joins the doors (`oneDoor`); the corner dummies stay. No measured size changes from the drawing correction.
 
 Checked: `node check-draw.mjs` (288 passed), `node check-site.mjs` (202 passed), and a render from the angle of his screenshot. Not tested on a real iPhone.
+
+## Exactly one dummy per side (30 Dec 2026)
+
+- A corner place used without the S corner (shutters, closed panel, any unit) always ends at the 2" dummy; the dummy and the hidden part behind the other slab are one automatic closed piece (`s:2`).
+- A customised S corner beside a corner dummy has no dummy of its own (`dm:0`); its door comes up to the corner dummy and may be wider than 1' 6" (up to 2' 2").
+- Saved kitchens are corrected when they open.
+
+Checked: `node check-draw.mjs` (292 passed), `node check-site.mjs` (202 passed), and a render from the angle of his screenshot. Not tested on a real iPhone.
