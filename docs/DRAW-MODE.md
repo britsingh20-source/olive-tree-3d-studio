@@ -200,3 +200,10 @@ Bright: the corner asked only for an S corner; he wanted cutlery, thali and oil 
 - Saved S corners keep their door; the hidden part becomes the automatic closed piece.
 
 Checked: `node check-draw.mjs` (306 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
+
+## Oil pull-out: left or right is always asked (30 Dec 2026)
+
+- Whenever an oil pull-out comes beside a cutlery + thali unit (button, voice or "Our usual system"), it is placed and then asked: left or right side of cutlery + thali (`os:1` on the part until answered; left and right as seen facing the unit). Saying the side in the same sentence skips the question.
+- Tapping either unit later offers "Oil on the left/right".
+
+Checked: `node check-draw.mjs` (321 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
