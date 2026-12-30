@@ -334,3 +334,13 @@ Checked: `node check-draw.mjs`, `node check-site.mjs` (202 passed), and one tap-
 - The stove and basin are found at the height of their own slab, not of the highest one, and not through what stands in front.
 
 Checked: `node check-draw.mjs` (6785 passed), `node check-site.mjs` (202 passed), and simulated finger drags on every kind of thing in a phone-size headless browser. Not tested on a real iPhone.
+
+## Version 51 - turn a unit, and the open box on the slab (31 Dec 2026)
+
+Asked: "The wall unit is placed on the wall only, I can't rotate it" and "open boxes without shutters that fill the 25-inch gap, for kettle, mixie".
+
+- **Turn this unit** (`turnUnit` in `move.js`): the unit faces the next side. It stays as near as possible to its place, its back goes to a wall when one is close, and it never goes into another unit at the same height or out of the room. If there is no place it says so. Offered first in the "what next" list, in every wall box question, in Move, and by voice ("turn it", "rotate this box"). Also for pantry, box unit, tall, crockery, fridge and other free units. Not for slabs, top boxes, lofts, TV and partition walls.
+- A wall box drawn more than 26 inches from the wall stays where it was drawn. Nearer than that it goes to the wall.
+- **Open box on the slab** (`vt:'g'`): no shutters. It stands on the slab and its height always follows the space up to the top box above it. If there is no top box above, 25 inches. Two ways: tap a top box and choose "Open box below it" (same width), or draw/add a wall box and choose "Open box on the slab". Refused over the wash basin or stove. In the quotation it is listed as an open box without shutters.
+
+Checked: Node checks, and taps in a phone-size Chromium window. Not checked on a real iPhone.

@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s50';
+import {autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s51';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
@@ -94,6 +94,9 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(it.type==='study'){const t=1;box(w,t,d,0,h-t,0,key);box(t,h-t,d-1,0,0,0,key);if(it.drawers){const q=Math.min(16,w*.4);carcass(w-q,0,q,h-t,d-1);for(let i=0;i<it.drawers;i++)box(q-.4,(h-t)/it.drawers-.4,.7,w-q+.2,i*(h-t)/it.drawers+.2,d-1,key);}else box(t,h-t,d-1,w-t,0,0,key);}
     else if(it.type==='pantry'){const p=Math.min(4,h*.1),n=it.shelves||Math.max(2,Math.round((h-p)/15)-1);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,h-p,d);for(let i=1;i<=n;i++)box(w-1.4,.75,d-1,.7,p+(h-p)*i/(n+1)-.38,.4,key);}
     else if(it.type==='boxunit'){const p=Math.min(4,h*.1),o=Math.max(p+6,Math.min(h-8,it.oh??h*.4)),fd=Math.max(d-.7,d*.5);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,o-p,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd);}
+    else if(it.type==='wallbox'&&it.vt==='g'){carcass(0,0,w,h,d);if(!ghost&&h>16&&d>8){const z=d*.5,put=(r0,r1,hh,x,y,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r0,hh,20),mat(c));m.position.set(x,y+hh/2,z);m.userData.id=it.id;G.add(m);};
+      if(w>=11){const x=w>=22?w*.3:w/2;box(7.5,5,7,x-3.75,.8,z-3.5,'#e9e6df');put(1,1,.8,x,2.4,'#3a3f3d');put(2.2,3,7,x,5.8,'#c3cbcd');put(3.1,2.6,1.2,x,12.8,'#2f3432');box(.8,5,1.2,x+3,6.6,z-.6,'#2f3432');}
+      if(w>=22){const x=w*.7;put(3.4,3.4,.8,x,.8,'#2f3432');put(3.3,2.5,7.5,x,1.6,'#b9c0c2');put(2.5,1.2,1,x,9.1,'#2f3432');box(.9,6,1.2,x+3.4,2.6,z-.6,'#2f3432');}}}
     else if(it.type==='wallbox'){const fd=Math.max(d-.7,d*.5),o=it.vt==='o'?Math.min(it.oh||12,h-8):0;if(o)carcass(0,0,w,o,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd);lit(ledM,w-.8,.3,.6,.4,-.35,fd-2.2);glow(w,13,0,-.3,.12);}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
     else if(it.type==='pillar'||it.type==='beam'||it.type==='partition')box(w,h,d,0,0,0,key);
