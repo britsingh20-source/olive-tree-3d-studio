@@ -266,3 +266,10 @@ Checked: `node check-draw.mjs` (397 passed), `node check-site.mjs` (202 passed),
 - When the top boxes run over a raised slab, the display box is offered there too.
 
 Checked: `node check-draw.mjs` (408 passed), `node check-site.mjs` (202 passed), and one tap-through and a render of a similar kitchen in a headless browser. Not tested on a real iPhone.
+
+## Single shutter (30 Dec 2026)
+
+- New choice below the slab and in the top boxes: one door of 18 inches (`shutters` with `one:1`, `n:1`). It then asks "handle on the left or right side?", because that decides the way it opens: handle left opens to the right, handle right opens to the left (`hd`). The same question comes when any shutters are changed to one door. In a place under 24 inches the single shutter takes the whole place.
+- A single shutter is not joined to the equal doors beside it. Tap any one-door unit, glass included, to change the handle side.
+
+Checked: `node check-draw.mjs` (423 passed), `node check-site.mjs` (202 passed), one tap-through and a close render of the handles in a headless browser. Not tested on a real iPhone.
