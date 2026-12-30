@@ -223,3 +223,10 @@ Checked: `node check-draw.mjs` (324 passed), `node check-site.mjs` (202 passed),
 - Quotation charges such a box as its own line with its own height.
 
 Checked: `node check-draw.mjs` (335 draw checks passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
+
+## Moving the whole floor on the screen (30 Dec 2026)
+
+- "Slide" (bottom right, on/off): one finger slides the whole view and does not grab units or the basin. In the top view, and beside the units in Move mode, one finger slides without it. Two fingers still zoom and slide.
+- "Fit": brings the whole room back into the screen from the present side. Also by voice: "fit", "full floor". Both are hidden while the pen is on.
+
+Checked: `node check-draw.mjs` (335 passed), `node check-site.mjs` (202 passed), and simulated finger touches in a phone-size headless browser (turn, slide, fit, Move mode, top view). Not tested on a real iPhone.
