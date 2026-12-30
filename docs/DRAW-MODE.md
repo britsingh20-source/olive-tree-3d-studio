@@ -311,3 +311,10 @@ Checked: `node check-draw.mjs` (6259 passed, including 154 slab cuts on four kit
 - Quotation lines `pantry` and `boxunit` have no rate yet.
 
 Checked: `node check-draw.mjs` (6300 passed), `node check-site.mjs` (202 passed), and one tap-through and a render in a headless browser. Not tested on a real iPhone.
+
+## Every top box is a separate box (30 Dec 2026)
+
+- Bright: the whole top unit was treated as one box. A stretch of shutters keeps equal doors but is now made of separate boxes of 2 doors, one of a single door when the count is odd (`ev:1`). Each can be tapped, changed, given its own height or doors (`fx:1`), or deleted; the others do not change. Long base shutters are split the same way (not below the wash basin). Saved kitchens are split on opening.
+- "Tap what you want to delete": while the bin asks, one tap deletes that box, slab, unit or shape (`binTap`). This replaces the door question of the last version for boxes of 1 or 2 doors.
+
+Checked: `node check-draw.mjs` (6753 passed), `node check-site.mjs` (202 passed), and simulated taps in a phone-size headless browser. Not tested on a real iPhone.
