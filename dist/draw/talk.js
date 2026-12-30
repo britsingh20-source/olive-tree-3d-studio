@@ -1,11 +1,12 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s45';
-import {question,choose,answer} from '../site/advise.js?v=s45';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d37';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d37';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d37';
-import {moveAsk,moveReply} from './move.js?v=d37';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d37';
+import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s46';
+import {question,choose,answer} from '../site/advise.js?v=s46';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d38';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d38';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d38';
+import {slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d38';
+import {moveAsk,moveReply} from './move.js?v=d38';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d38';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -58,7 +59,7 @@ export function relink(s,before){ const r=room(s); if(!r) return s;
   for(const it of [...r.items]) if(it.tv){ const o=before?.items.find(x=>x.id===it.id); if(o&&(o.w!==it.w||o.h!==it.h||o.lift!==it.lift)) buildTV(s,it.id); }
   for(const it of r.items) if(it.fs&&it.w!=null) it.x=it.fs.r?it.fs.b-it.w:it.fs.a; // a floor unit stands against the end he tapped
   for(const it of r.items) if(it.fit){ const o=before?.items.find(x=>x.id===it.id),a=r.items.find(x=>x.id===it.after),oa=before?.items.find(x=>x.id===it.after); if(o&&o.w!==it.w) it.fit=0; else if(a&&oa&&(a.d??24)!==(oa.d??24)) it.w+=(oa.d??24)-(a.d??24); } // the first side got thinner or deeper: still reach the wall
-  for(const it of r.items){ const o=before?.items.find(x=>x.id===it.id),len=['back','front'].includes(it.wall)?r.l:r.w; if(o&&o.x!=null&&it.x!=null&&o.w!==it.w&&!it.fit&&it.x===o.x&&o.x>1&&Math.abs(o.x+o.w-len)<1) it.x=len-it.w; } // it was touching the right corner: keep it there
+  for(const it of r.items){ const o=before?.items.find(x=>x.id===it.id),len=['back','front'].includes(it.wall)?r.l:r.w; if(o&&o.x!=null&&it.x!=null&&o.w!==it.w&&!it.fit&&it.x===o.x&&o.x>1&&it.hold!==it.w&&Math.abs(o.x+o.w-len)<1) it.x=len-it.w; } // it was touching the right corner: keep it there
   for(const it of r.items) if(it.parts?.some(p=>p.x!=null)){ it.parts=it.parts.filter(p=>p.x==null||p.x<len(it)-(p.t==='blank'?.5:3)); it.parts.forEach((p,i)=>{ const nx=it.parts[i+1]?.x??len(it); if(p.x!=null&&p.x+p.w>nx) p.w=nx-p.x; }); it.parts=it.parts.filter(p=>p.x==null||p.w>=(p.t==='blank'?.5:3)); }
   for(const it of r.items) if(it.fix) for(const y of it.fix){ const w=FIX[y.t].w/2; y.at=Math.max(Math.min(w,len(it)/2),Math.min(len(it)-w,y.at)); }
   for(const it of r.items) if(it.after!=null){ const a=r.items.find(x=>x.id===it.after); if(!a){ it.after=null; continue; } const d=a.d??24,len=['back','front'].includes(it.wall)?r.l:r.w; const right={back:'right',right:'front',front:'left',left:'back'}[it.wall]; if(a.wall===it.wall) continue; const o=before?.items.find(x=>x.id===it.id),X=a.wall===right?len-d-it.w:d;
@@ -79,7 +80,7 @@ const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIN
 const setKind=(s,id,ty,thin)=>{const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
 const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;return {...done(c,'Partition wall'),pen:true};});
-export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
+export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); if(s.slab&&room(s)&&slabCount(s)) return slabAsk(s); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
@@ -130,6 +131,7 @@ function more(r,it,G){
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
   if(it.type==='tvunit') K.unshift(tvMore(it));
+  if(['base','top'].includes(it.type)&&r.items.some(x=>x.type==='base'&&x.h!=null)) opts.push(act('Change a slab size','length, depth, height',/slab size|change.*slab|reduce/,st=>done(openSlab(st))));
   return [...K,partOpt(),...opts]; }
 const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // ---------- partition wall: length as drawn or said, then thickness and height ----------
@@ -152,7 +154,7 @@ function loftAsk(s,r,it){ const f=v=>fmt(v,s.unit),L=r.items.filter(x=>x.rc),q=L
 // ---------- a slab that stops a little before the wall: cover that piece too ----------
 function gapsAtWall(r,all){ const out=[]; for(const b of r.items){ if(b.type!=='base'||b.off>6||b.x==null||b.w==null||b.h==null||b.d==null) continue; const n=wlen(r,b.wall),used=taken(r,b.wall,b.id);
     for(const [end,a,e] of [['l',0,b.x],['r',b.x+b.w,n]]){ const g=e-a; if(g<.6||g>=24||(!all&&b.k?.['gap'+end])||used.some(([p,q])=>p<e-.6&&q>a+.6)) continue; out.push({b,end,g}); } } return out; }
-function fillEnd(x,end){ if(!x.parts.length) return; x.parts.sort((p,q)=>(p.x??0)-(q.x??0)); const p=end==='l'?x.parts[0]:x.parts.at(-1),g=end==='l'?p.x:x.w-p.x-p.w; if(!(g>.1)) return; if(p.t==='shutters'&&!p.s&&!p.one&&!p.eb&&g<18){ if(end==='l') p.x-=g; p.w+=g; p.n=null; } else x.parts.push({t:g<9?'blank':'shutters',x:end==='l'?0:x.w-g,w:g,n:null}); x.parts.sort((p,q)=>p.x-q.x); }
+export function fillEnd(x,end){ if(!x.parts.length) return; x.parts.sort((p,q)=>(p.x??0)-(q.x??0)); const p=end==='l'?x.parts[0]:x.parts.at(-1),g=end==='l'?p.x:x.w-p.x-p.w; if(!(g>.1)) return; if(p.t==='shutters'&&!p.s&&!p.one&&!p.eb&&g<18){ if(end==='l') p.x-=g; p.w+=g; p.n=null; } else x.parts.push({t:g<9?'blank':'shutters',x:end==='l'?0:x.w-g,w:g,n:null}); x.parts.sort((p,q)=>p.x-q.x); }
 function toTheWall(s,id,end,g){ const c=clone(s),r=room(c),b=findItem(c,id),n=wlen(r,b.wall),tops=r.items.filter(t=>t.type==='top'&&t.above===id&&t.w!=null&&Math.abs(end==='l'?t.x-b.x:t.x+t.w-b.x-b.w)<1);
   for(const x of [b,...tops]){ if(end==='l'){ for(const p of x.parts) if(p.x!=null) p.x+=x.x; for(const y of x.fix||[]) y.at+=x.x; x.w+=x.x; x.x=0; } else x.w=n-x.x; if(x.drawn) x.drawn.w=0; }
   wet(c); for(const x of [b,...tops]) if(x.parts.some(p=>p.x!=null)) fillEnd(x,end); return done(c,'Slab and shutters extended '+fmt(g,s.unit)+' to the wall'); }
@@ -184,7 +186,7 @@ function evenTop(r){ endBoxes(r); for(const x of r.items){ if(x.type!=='top'||!x
 // kitchens saved before 30 Dec: the boxes had moved to the corner but kept the slab's length, so they stopped short of its end
 export function longTops(s){ for(const r of s.rooms) for(const t of r.items){ const b=t.type==='top'&&t.after!=null&&r.items.find(x=>x.id===t.above); if(!b||t.x==null||b.x==null||Math.abs(t.w-b.w)>.1) continue; const end=b.x+b.w-t.x-t.w,st=t.x-b.x; if(end>.6&&st<-.6){ t.w+=end; fillEnd(t,'r'); } else if(st>.6&&end<-.6){ for(const p of t.parts) if(p.x!=null) p.x+=st; t.x-=st; t.w+=st; fillEnd(t,'l'); } } return s; }
 // ---------- tall unit, crockery and fridge: tap the place on the floor ----------
-const along=(r,w,x,z)=>({back:x,left:r.w-z,right:z,front:r.l-x}[w]);
+export const along=(r,w,x,z)=>({back:x,left:r.w-z,right:z,front:r.l-x}[w]);
 function taken(r,w,skip){ const used=[]; for(const g of layout(r).items){ if(g.it.id===skip||g.y>30||g.it.type==='window'||TYPES[g.it.type].point||g.it.rc) continue; const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.it.d??g.d),near={back:c.z0,left:c.x0,right:r.l-c.x1,front:r.w-c.z1}[w]; if(near>17) continue; const p=along(r,w,c.x0,c.z0),q=along(r,w,c.x1,c.z1); used.push([Math.min(p,q),Math.max(p,q)]); } return used; }
 export function wallFree(r,w){ const n=wlen(r,w),used=taken(r,w);
   const out=[]; let at=0; for(const [a,b] of used.sort((p,q)=>p[0]-q[0])){ if(a-at>=12) out.push({a:at,b:a}); at=Math.max(at,b); } if(n-at>=12) out.push({a:at,b:n}); return out; }
@@ -249,7 +251,7 @@ function lay(s,id,z,list,right){ const c=clone(s),x=findItem(c,id),r=room(c),f=v
   let a=sum>z.b-z.a?Math.max(R.a,Math.min(R.b-sum,right||z.rev?z.b-sum:z.a)):right||z.rev?z.b-sum:z.a; const named=[]; for(const p of list){ const g=p.w??Math.max(0,z.b-a); if(g<3) continue; x.parts.push({t:p.t,x:a,w:g,n:p.n??(p.t==='tandem'?2:null),...(p.dw?{dw:p.dw,dm:p.dm||0,side:p.side}:{}),...(p.own?{own:1}:{}),...(p.one?{one:1}:{}),...(p.hd?{hd:p.hd}:{}),...(p.hq?{hq:1}:{}),...(p.t==='oil'&&!p.set?{os:1}:{}),...(x.type==='top'&&z.zone==='corner'&&p.t!=='blank'?{ak:2}:{})}); a+=g; named.push((NAME[p.t]||PARTS[p.t].label)+' '+f(g)); }
   for(const q of gaps(x)) if(q.b-q.a<6&&q.a>=R.a-.1&&q.b<=R.b+.1){ x.parts.push({t:'blank',x:q.a,w:q.b-q.a,n:null}); named.push('filler '+f(q.b-q.a)); } // a gap too small for any unit
   x.parts.sort((p,q)=>(p.x??0)-(q.x??0)); c.target=id; c.part=null; return done(c,...named); }
-export function tapSection(s,id,along){ const c=clone(s),x=findItem(c,id); if(!x?.parts?.length) return null; const i=x.parts.findIndex(p=>p.x!=null&&p.s!==2&&along>=p.x&&along<=p.x+p.w); if(i<0) return null; for(const y of room(c).items) y.sel=null; x.sel=i; x.pend=null; c.target=id; return c; }
+export function tapSection(s,id,along){ const c=clone(s); c.slab=null; const x=findItem(c,id); if(!x?.parts?.length) return null; const i=x.parts.findIndex(p=>p.x!=null&&p.s!==2&&along>=p.x&&along<=p.x+p.w); if(i<0) return null; for(const y of room(c).items) y.sel=null; x.sel=i; x.pend=null; c.target=id; return c; }
 export function alongAt(s,id,x,z){ const r=room(s),b=findItem(s,id),c=toRect(b,r.l,r.w,24); return {back:x-c.x0,left:c.z1-z,right:z-c.z0,front:c.x1-x}[b.wall]; }
 const len=x=>x.w??partSum(x)??0, longest=(s,id)=>group(room(s),findItem(s,id)).reduce((a,b)=>len(b)>len(a)?b:a);
 function gap(all){ for(const x of all){ const a=x.fix?.find(y=>y.t==='sink'),b=x.fix?.find(y=>y.t==='hob'); if(a&&b&&Math.abs(a.at-b.at)-(FIX.sink.w+FIX.hob.w)/2<18) return ', but it is close to the '+'other one: about 2 feet between them is better'; } return ''; }
@@ -261,6 +263,8 @@ export function tapPlace(s,q,x,z,drag){ // a tap on the floor plan or the slab t
 export const reply=(s,q,text)=>kept(answerTo(s,q,text));
 function answerTo(s,q,text){ { const x=newFloor(s,text); if(x) return x; } // spoken or typed
   if(s.mv!=null&&!/partition|half wall/i.test(text)) return moveReply(s,q,tokenize(text.toLowerCase()),text.toLowerCase().trim());
+  if(s.slab&&!/partition|half wall/i.test(text)){ const x=slabReply(s,text); if(x) return x; s=clone(s); s.slab=null; q=ask(s); } // he went on to something else
+  else if(/\b(reduce|change|resize|shorten|increase|cut|edit|select)\b.*\b(slab|platform|counter)\b|\b(slab|platform|counter) (size|length)\b/i.test(text)&&!/thick|\b(from|below|above)\b/i.test(text)&&slabCount(s)){ const x=openSlab(s,q?.on??s.target); return x.slab.id&&/\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|half)\b/i.test(text)?slabReply(x,text)||done(x):done(x); }
   if(q?.on&&/^(delete|remove)\b/i.test(text)&&findItem(s,q.on)?.pend){ const c=clone(s); findItem(c,q.on).pend=null; return done(c); }
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
   const low=t.trim(), tk=tokenize(t), sizes=tk.some(x=>['dim','num'].includes(x.k)); let st=clone(s); st.loose=null; let it=findItem(st,q?.on??st.target);

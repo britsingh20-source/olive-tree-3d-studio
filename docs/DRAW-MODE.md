@@ -294,3 +294,11 @@ Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed),
 - "Turn" (bottom right; top right while the pen is on): the whole floor goes round on the screen, 45 degrees a tap in 3D and a quarter turn in the top view. Only the view turns; sizes, walls and left/right of units stay. It switches Slide off, so one finger turns the 3D again. By voice: "rotate the floor", "turn the floor left".
 
 Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed), and simulated finger touches in a phone-size headless browser, including drawing on a turned floor. Not tested on a real iPhone.
+
+## Each slab by itself (30 Dec 2026)
+
+- Bright: every slab must be selectable by itself, and its size reducible also after 2 or 3 units are placed. Tap the top or edge of a slab (in the top view, anywhere on it): "This slab: length, depth, height. What to change?" (`slab.js`, `state.slab`). Also "Change a slab size" in the list and by voice ("reduce the slab size", then "reduce 1 foot", "8 feet", "depth 18 inches", "cut on the left"). A tap on a unit below still changes the unit.
+- Length: the free end is cut; when both or neither end meets another slab he is asked left or right. Plain shutters give way first, then drawers and open units down to a least width; tandem and wicker keep 2 ft. A unit that cannot fit is named and removed only after "Yes". The wash basin, stove and chimney are never cut: he is told the least length. Top boxes that end at the same place are cut too.
+- Depth and height change only that slab. The bin deletes only the selected slab with its top boxes; without a selected slab it still deletes the whole L or U.
+
+Checked: `node check-draw.mjs` (6259 passed, including 154 slab cuts on four kitchen shapes), `node check-site.mjs` (202 passed), and simulated finger taps in a phone-size headless browser. Not tested on a real iPhone.
