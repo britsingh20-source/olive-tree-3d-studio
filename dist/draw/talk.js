@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s29';
-import {question,choose,answer} from '../site/advise.js?v=s29';
-import {noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d21';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d21';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d21';
-import {moveAsk,moveReply} from './move.js?v=d21';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d21';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s30';
+import {question,choose,answer} from '../site/advise.js?v=s30';
+import {noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d22';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d22';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d22';
+import {moveAsk,moveReply} from './move.js?v=d22';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d22';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -42,7 +42,9 @@ export function relink(s,before){ const r=room(s); if(!r) return s;
   noOverlap(r);
   for(const it of r.items) for(const p of it.parts||[]) if(p.t==='scorner'&&!p.own&&!zones(r,it).some(z=>z.dw&&Math.abs(z.a-p.x)<1&&Math.abs(z.b-p.x-p.w)<1)) p.t='gone'; // the corner itself changed: ask again
   for(const it of r.items) if(it.parts) it.parts=it.parts.filter(p=>p.t!=='gone');
-  const i=r.items.findIndex(x=>x.sel!=null),keep=i>=0?r.items[i].sel:null; wet(s); if(i>=0) r.items[i].sel=keep; return s; }
+  const i=r.items.findIndex(x=>x.sel!=null),keep=i>=0?r.items[i].sel:null; wet(s); oneDoor(r); if(i>=0&&r.items[i].parts[keep]) r.items[i].sel=keep; return s; }
+// a small closed piece beside shutters is not left as another dummy: the doors stretch over it
+function oneDoor(r){ for(const x of r.items){ if(!['base','top'].includes(x.type)||!x.parts) continue; for(let k=0;k<x.parts.length;k++){ const p=x.parts[k]; if(p.t!=='blank'||p.s||p.x==null||p.w>=9) continue; const L=x.parts[k-1],N=x.parts[k+1],ok=q=>q&&q.t==='shutters'&&q.s!==1&&q.x!=null; if(ok(L)&&Math.abs(L.x+L.w-p.x)<.7) L.w=p.x+p.w-L.x,L.n=null; else if(ok(N)&&Math.abs(p.x+p.w-N.x)<.7) N.w+=N.x-p.x,N.x=p.x,N.n=null; else continue; x.parts.splice(k--,1); } } }
 const KIND={kitchen:[['Base unit (slab)','base',/slab|counter|platform|base|bottom|cook/],['Tall unit','tall',/tall|pantry/],['Fridge','fridge',/fridge|refrig/],['Top unit','top',/top unit|upper|overhead|wall unit/],['Open shelves','shelf',/shel|rack/],['Window','window',/window/],['Door','door',/door/],['Pillar','pillar',/pillar|column/]],
   part:['Partition wall','partition',/partition|half wall|dwarf wall/],
   other:[['Wardrobe','wardrobe',/wardrobe|cupboard/],['TV unit','tvunit',/tv|television/],['Bed','bed',/\bbed\b|cot/],['Dressing unit','dresser',/dress/],['Study table','study',/study|table|desk/],['Bay window seat','seat',/bay|seat|sitting/],['Shoe rack','shoe',/shoe/],['Pooja unit','pooja',/pooja|puja/],['Crockery unit','crockery',/crockery/],['Entrance panelling','entpanel',/panel/],['Window','window',/window/],['Door','door',/door/]]};

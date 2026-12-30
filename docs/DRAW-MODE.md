@@ -175,3 +175,9 @@ Checked: `node check-draw.mjs` (279 passed), `node check-site.mjs` (202 passed),
 - **Slabs never lie over each other** (`noOverlap` in `stretch.js`): one ends at the front of the other. The higher slab gives way; at equal height, the later one. Units that stood in the overlapping piece are shortened or removed. This runs after every change and when a saved kitchen opens, so the overlapping length is no longer charged twice.
 
 Checked: `node check-draw.mjs` (287 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of a U kitchen with a higher third slab. Not tested on a real iPhone.
+
+## The joint reads as one piece (30 Dec 2026)
+
+Bright saw a second strip beside the 2" dummy on the wash basin side. Causes: doors were drawn 1.7" inside the slab edge, an outline of the measured box crossed the strip, and the gap between doors was light. In drawn kitchens (`sl` set) the doors are now in line with the slab edge, the outline is not drawn, and door gaps are thin dark lines. A closed piece under 9" beside shutters joins the doors (`oneDoor`); the corner dummies stay. No measured size changes from the drawing correction.
+
+Checked: `node check-draw.mjs` (288 passed), `node check-site.mjs` (202 passed), and a render from the angle of his screenshot. Not tested on a real iPhone.
