@@ -1,5 +1,5 @@
 // A project is one home: Kitchen, Dining, Bedroom... Each room stays one drawing; the project only groups them.
-import {summary} from '../site/parse.js?v=s43';
+import {summary} from '../site/parse.js?v=s44';
 export const roomOf=s=>s.rooms[0];
 export const roomsIn=(db,id)=>db.filter(s=>s.proj===id).sort((a,b)=>(a.made??0)-(b.made??0));
 export const loose=db=>db.filter(s=>!s.proj);

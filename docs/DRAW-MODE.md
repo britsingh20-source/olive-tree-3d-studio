@@ -281,3 +281,10 @@ Checked: `node check-draw.mjs` (423 passed), `node check-site.mjs` (202 passed),
 - A room opens without any unit selected.
 
 Checked: `node check-draw.mjs` (438 passed), `node check-site.mjs` (202 passed), one tap-through and a render of his arrangement in a headless browser. Not tested on a real iPhone.
+
+## Chimney 90 cm or 70 cm (30 Dec 2026)
+
+- Bright: chimneys are 90 cm (most kitchens) or 70 cm. Above the stove there are two choices; "chimney" alone means 90 cm. The place kept is 3 ft for 90 cm and 2 ft 4 in for 70 cm (rounded up so that it goes in; assumption), centred on the stove. Units already beside it give way, and a strip under 9" joins its neighbour. It moves with the stove. Tap it to switch the size.
+- Drawn as a hood with a duct, without a box around it.
+
+Checked: `node check-draw.mjs` (453 passed), `node check-site.mjs` (202 passed), one tap-through and a render in a headless browser. Not tested on a real iPhone.

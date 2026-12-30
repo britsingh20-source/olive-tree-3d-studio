@@ -1,6 +1,6 @@
 // Drawn units -> quotation lines. This page is public: no rate or billing factor is written here. They come from a private link and stay on the phone.
-import {micaText} from './mica.js?v=d35';
-import {ledRun,dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s43';
+import {micaText} from './mica.js?v=d36';
+import {ledRun,dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s44';
 export const CATS={kbox:'Kitchen boxes',kshut:'Kitchen shutters only',kloft:'Kitchen loft shutters',masala:'Masala boxes',kglass:'Display box, glass shutters (kitchen)',ktall:'Kitchen tall unit',crockery:'Crockery unit',wardrobe:'Wardrobe / dressing',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',louver:'Louver panelling',header:'Header panel (TV)',ledge:'TV ledge',display:'Side display box',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',other:'Other unit'};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100, kitchen=r=>/kitchen|pantry|utility/i.test(r.name);
 const SKIP=new Set(['fridge','window','door','pillar','beam','switch','ac','partition']);
@@ -16,7 +16,7 @@ export function linesOf(s){ const r=s.rooms[0],out=[],skip=[],K=kitchen(r),u=s.u
     if(cat==='tvpanel'&&it.tp&&W!=null&&H!=null){ const D=dressing(it,W,H),lv=D.lv.reduce((a,v)=>a+v.w,0),lh=D.lv[0]?.h||0,hh=D.hd?.h||0; // each part of the wall is charged once
       if(W-lv>.1||!lv) add(g,'u',n,cat,W-lv,H-hh); if(lv) add(g,'lv','Louver on the TV panel','louver',lv,lh); if(hh) add(g,'hd','Header panel on the TV panel','header',W,hh); continue; }
     add(g,'u',n,cat,W,H); }
-  const T=r.items.flatMap(i=>i.parts||[]),has=t=>T.filter(p=>p.t===t).length,fit=[]; if(has('tandem')) fit.push('cutlery and thali tandem'); if(has('basket')) fit.push('wicker basket'); if(has('rice')) fit.push('rice basket'); if(has('oil')) fit.push('oil pull-out'); if(has('pan')) fit.push('pan pull-out'); if(has('scorner')) fit.push('S corner'); const led=r.items.filter(i=>i.type==='top'&&i.w!=null).reduce((a,i)=>a+ledRun(i,i.w),0); if(led>1) fit.push('concealed LED strip below the top boxes, '+fmt(led,u));
+  const T=r.items.flatMap(i=>i.parts||[]),has=t=>T.filter(p=>p.t===t).length,fit=[]; if(has('tandem')) fit.push('cutlery and thali tandem'); if(has('basket')) fit.push('wicker basket'); if(has('rice')) fit.push('rice basket'); if(has('oil')) fit.push('oil pull-out'); if(has('pan')) fit.push('pan pull-out'); if(has('scorner')) fit.push('S corner'); for(const p of T) if(p.t==='chimney') fit.push('chimney place'+(p.cm?' for '+p.cm+' cm':'')); const led=r.items.filter(i=>i.type==='top'&&i.w!=null).reduce((a,i)=>a+ledRun(i,i.w),0); if(led>1) fit.push('concealed LED strip below the top boxes, '+fmt(led,u));
   return {room:r.name,lines:out,skip,fit}; }
 // rates: {cat:{a,b,f}} – a plywood, b prelam, f panel sq.ft for one face sq.ft (1 when billed on the face)
 export function price(l,rates,own){ const R=rates?.cats?.[l.cat],o=own?.[l.key],f=R?.f||1,mine=o&&l.face!=null&&Math.abs((o.face??-1)-l.face)<.06?o:null; const area=l.face==null?null:mine?.area??r2(l.face*f); return {...l,area,own:!!mine?.area,off:!!o?.off,check:l.face!=null&&!mine?.area&&f!==1,a:R?.a??null,b:R?.b??null,A:area!=null&&R?.a!=null?r2(area*R.a):null,B:area!=null&&R?.b!=null?r2(area*R.b):null}; }
