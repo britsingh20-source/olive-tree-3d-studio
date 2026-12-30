@@ -1,16 +1,16 @@
 // One slab at a time: tap it, then change its length, depth or height, also after the units are placed.
 // A shorter slab: the units on that end give way (plain shutters first); one that cannot fit is only removed after he says yes.
-import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s48';
-import {toRect,touches} from './shape.js?v=d40';
-import {zones} from './stretch.js?v=d40';
-import {relink,along,fillEnd} from './talk.js?v=d40';
+import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s49';
+import {toRect,touches} from './shape.js?v=d41';
+import {zones} from './stretch.js?v=d41';
+import {relink,along,fillEnd} from './talk.js?v=d41';
 const clone=x=>structuredClone(x),room=s=>s.rooms[s.cur],item=(s,id)=>room(s)?.items.find(i=>i.id===id),flat=w=>w==='back'||w==='front';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const slabs=r=>r.items.filter(b=>b.type==='base'&&b.w!=null&&b.x!=null&&b.h!=null),wall=(r,b)=>flat(b.wall)?r.l:r.w,END={l:'left',r:'right'};
 export function selectSlab(s,id){ const c=clone(s),b=item(c,id); if(!b||b.type!=='base'||b.w==null||b.x==null||b.h==null) return null; for(const y of room(c).items) y.sel=null; b.pend=null; c.slab={id}; c.target=id; return c; }
 // does another slab stand against this end?
 function joined(r,b,end){ const c=toRect(b,r.l,r.w,24); return r.items.filter(o=>{ if(o===b||o.type!=='base'||o.w==null||o.x==null||flat(o.wall)===flat(b.wall)) return false; const q=toRect(o,r.l,r.w,24); if(!touches(c,q,1.5)) return false; const p=along(r,b.wall,q.x0,q.z0)-b.x,e=along(r,b.wall,q.x1,q.z1)-b.x,lo=Math.min(p,e),hi=Math.max(p,e); return end==='l'?lo<=2&&hi<=48:hi>=b.w-2&&lo>=b.w-48; }); }
-const plain=p=>p.t==='shutters'&&!p.one,LEAST={shutters:12,blank:0,none:0,drawers:12,open:12,plate:15,glass:12,masala:12,oven:22,oil:10,pan:10,rice:18,basket:24,tandem:24,scorner:15,cylinder:15,dishwasher:24},ORDER=[p=>p.t==='blank'||p.t==='none',plain,p=>['drawers','open','plate','glass','masala'].includes(p.t),()=>true];
+const plain=p=>p.t==='shutters'&&!p.one,LEAST={shutters:12,blank:0,none:0,drawers:12,open:12,plate:15,glass:12,masala:12,lowopen:15,oven:22,oil:10,pan:10,rice:18,basket:24,tandem:24,scorner:15,cylinder:15,dishwasher:24},ORDER=[p=>p.t==='blank'||p.t==='none',plain,p=>['drawers','open','plate','glass','masala','lowopen'].includes(p.t),()=>true];
 // the units of x when its `end` is cut so that W is left
 function squeeze(r,x,end,W){ const L=x.w,turn=(p,n)=>end==='l'?{...p,x:n-p.x-p.w}:{...p},P=(x.parts||[]).filter(p=>p.x!=null&&!p.s).map(p=>turn(p,L)).sort((p,q)=>p.x-q.x); if(!P.length) return {parts:[],drop:[]};
   let s0=0; for(const z of zones(r,x)){ if(z.zone==='hob') continue; const a=end==='l'?L-z.b:z.a,b=end==='l'?L-z.a:z.b; if(b<=W+.5) s0=Math.max(s0,b); else if(z.zone==='sink'&&a<W) s0=W; }

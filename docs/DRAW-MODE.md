@@ -318,3 +318,12 @@ Checked: `node check-draw.mjs` (6300 passed), `node check-site.mjs` (202 passed)
 - "Tap what you want to delete": while the bin asks, one tap deletes that box, slab, unit or shape (`binTap`). This replaces the door question of the last version for boxes of 1 or 2 doors.
 
 Checked: `node check-draw.mjs` (6753 passed), `node check-site.mjs` (202 passed), and simulated taps in a phone-size headless browser. Not tested on a real iPhone.
+
+## Add button and wall box (30 Dec 2026)
+
+- Bright: there should be an option at the side for adding a box, and marking with the pen should ask what to add. "+ Add" (right side, hidden while the pen is on) asks "What do you want to add?" (`add.js`, `state.add`); a marked shape now asks "What do you want to add here?". By voice: "add", "add a wall box".
+- Wall box (`wallbox`), two types (`vt`): `c` closed shutters; `o` 1 ft open below with a 2 ft closed box above (`oh:12`, 3 ft in all). Then width, height (type c), depth and the free space above the slab, or the height from the floor where there is no slab. Its top can be put in line with the other boxes. LED strip below, as for every top box.
+- The second type is also a choice for one place in the top boxes (`lowopen`): that box comes 1 ft lower.
+- Quotation: charged with the kitchen boxes for the full height, the open part included (to be confirmed by him).
+
+Checked: `node check-draw.mjs`, `node check-site.mjs` (202 passed), and one tap-through and a render in a headless browser. Not tested on a real iPhone.

@@ -1,8 +1,8 @@
 // Mica (laminate) of every unit. Colours are only for the 3D; the brand and number are what he types.
-import {clone,findItem,itemName} from '../site/parse.js?v=s48';
+import {clone,findItem,itemName} from '../site/parse.js?v=s49';
 export const MICA=[['Walnut','g#7a5237',/walnut/],['Teak','g#b57d49',/teak/],['Light oak','g#d6b48a',/oak|light wood/],['Dark wenge','g#4a372c',/wenge|dark wood/],['Grey wood','g#a39c92',/gr[ea]y wood|ash/],['White','#f4f2ec',/white|frosty/],['Ivory','#e9dfca',/ivory|cream|off white/],['Beige','#cdbb9e',/beige|sandal/],['Light grey','#b9bbb9',/light gr[ea]y/],['Dark grey','#55585a',/dark gr[ea]y|charcoal/],['Black','#232425',/black/],['Olive green','#7d8f6d',/green|olive/],['Blue','#46607d',/blue/],['Peach','#dcae98',/peach|pink|rose/],['Red','#8f2f2a',/red|maroon/]];
 export const COLOURS=new Set(MICA.map(m=>m[1]));
-const TYPESET=new Set(['base','top','loft','tall','pantry','boxunit','crockery','wardrobe','dresser','worn','shoe','pooja','study','shelf','seat','tvunit','panel','entpanel','ledge','display','bed']);
+const TYPESET=new Set(['base','top','loft','tall','pantry','boxunit','wallbox','crockery','wardrobe','dresser','worn','shoe','pooja','study','shelf','seat','tvunit','panel','entpanel','ledge','display','bed']);
 export const takesMica=it=>TYPESET.has(it.type)&&it.rp!=='band'; // the piece above the ledge has the mica of the TV panelling
 export const micaText=it=>it.mc?.c||it.mc?.n?[MICA.find(m=>m[1]===it.mc.c)?.[0],it.mc.n].filter(Boolean).join(', '):'';
 const act=(label,detail,re,fn,sw)=>({label,detail,re,fn,sw}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
