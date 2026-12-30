@@ -230,3 +230,9 @@ Checked: `node check-draw.mjs` (335 draw checks passed), `node check-site.mjs` (
 - "Fit": brings the whole room back into the screen from the present side. Also by voice: "fit", "full floor". Both are hidden while the pen is on.
 
 Checked: `node check-draw.mjs` (335 passed), `node check-site.mjs` (202 passed), and simulated finger touches in a phone-size headless browser (turn, slide, fit, Move mode, top view). Not tested on a real iPhone.
+
+## Rice basket (30 Dec 2026)
+
+- New unit below the slab, 2 ft wide unless he says another size (`rice`). Drawn as one deep pull-out front with a handle; this look is an assumption. Not part of "Our usual system".
+
+Checked: `node check-draw.mjs` (345 passed), `node check-site.mjs` (202 passed), and one tap and reload in a phone-size headless browser. Not tested on a real iPhone.

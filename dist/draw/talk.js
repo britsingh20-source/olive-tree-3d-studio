@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s36';
-import {question,choose,answer} from '../site/advise.js?v=s36';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d28';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d28';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d28';
-import {moveAsk,moveReply} from './move.js?v=d28';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d28';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s37';
+import {question,choose,answer} from '../site/advise.js?v=s37';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d29';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d29';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d29';
+import {moveAsk,moveReply} from './move.js?v=d29';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d29';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -156,8 +156,8 @@ function where(s,r){ if(s.want==='partition') return {id:'wantpartition'+r.items
   const l=TYPES[s.want].label,f=v=>fmt(v,s.unit),W=['back','left','right','front'].map(w=>({w,g:wallFree(r,w).sort((a,b)=>b.b-b.a-a.b+a.a)[0]})).filter(x=>x.g);
   return {id:'want'+s.want+r.items.length,kind:'place',floor:s.want,on:s.target,pop:true,tip:'Tap where the '+l.toLowerCase()+' comes',text:'Where does the '+l.toLowerCase()+' come? Tap that place on the floor.',say:'Where does the '+l.toLowerCase()+' come? Tap that place.',opts:[...W.map(({w,g})=>act(WALLS[w],f(g.b-g.a)+' free',new RegExp({back:'back',left:'left',right:'right',front:'entrance|front'}[w]),st=>{ const q=wallFree(r,w).sort((a,b)=>b.b-b.a-a.b+a.a)[0]; return stand(st,w,q,g.b<wlen(r,w)-1); })),act('Not needed','',/^no\b|not|skip|cancel/,st=>{const c=clone(st);c.want=null;return done(c);})]}; }
 // ---------- one highlighted place at a time: "For this 3 feet, what should be placed?" ----------
-const PICK={plain:['tandem','basket','oil','drawers','shutters','cylinder','dishwasher'],sink:['shutters'],corner:['blank','shutters'],up:['shutters','masala','plate','open','oven'],uphob:['chimney','shutters','open'],upcorner:['corner','blank','shutters']};
-const STD={tandem:24,basket:24,oil:12},SET=36,NAME={corner:'Corner unit',blank:'Closed panel',tandem:'Cutlery + thali',scorner:'S corner'},WHOLE=['shutters','corner','blank','open','chimney','scorner']; // his usual widths
+const PICK={plain:['tandem','basket','rice','oil','drawers','shutters','cylinder','dishwasher'],sink:['shutters'],corner:['blank','shutters'],up:['shutters','masala','plate','open','oven'],uphob:['chimney','shutters','open'],upcorner:['corner','blank','shutters']};
+const STD={tandem:24,basket:24,rice:24,oil:12},SET=36,NAME={corner:'Corner unit',blank:'Closed panel',tandem:'Cutlery + thali',scorner:'S corner'},WHOLE=['shutters','corner','blank','open','chimney','scorner']; // his usual widths
 // cutlery and thali share one 2 ft tandem next to the basin (or the corner), then the 1 ft oil pull-out
 const combo=(z,L=Math.min(SET,z.b-z.a))=>{ const o={t:'oil',w:STD.oil},t={t:'tandem',w:L-STD.oil,n:2}; return z.rev?[o,t]:[t,o]; };
 // the oil pull-out beside a cutlery + thali unit: which side it stands on is always his choice
