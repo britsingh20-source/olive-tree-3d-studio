@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s31';
-import {question,choose,answer} from '../site/advise.js?v=s31';
-import {noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d23';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d23';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d23';
-import {moveAsk,moveReply} from './move.js?v=d23';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d23';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s32';
+import {question,choose,answer} from '../site/advise.js?v=s32';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d24';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d24';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d24';
+import {moveAsk,moveReply} from './move.js?v=d24';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d24';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -28,10 +28,8 @@ function wet(s){ const r=room(s),gone=[]; for(const x of r.items){ if(x.type!=='
     for(const d of Z.filter(z=>z.zone==='dummy')){ for(const p of x.parts) if(p.x!=null&&p.x<d.b-.1&&p.x+p.w>d.a+.1){ const e=p.x+p.w; if(d.a<1){ p.x=d.b; p.w=e-d.b; } else p.w=d.a-p.x; } x.parts=x.parts.filter(p=>p.w==null||p.w>=(p.t==='blank'?.5:3)); }
     if(z){ x.parts=x.parts.filter(p=>{ const hit=p.x!=null&&p.x<z.b-.6&&p.x+p.w>z.a+.6; if(hit){ gone.push((NAME[p.t]||PARTS[p.t].label)+' removed: only shutters below the wash basin'); x.sel=null; } return !hit; }); x.parts.push({t:'shutters',x:z.a,w:z.b-z.a,n:old&&Math.abs(old.w-(z.b-z.a))<1?old.n:null,s:1}); }
     for(const d of Z.filter(z=>z.zone==='dummy')) x.parts.push({t:'blank',x:d.a,w:d.b-d.a,n:null,s:2}); // both sides of a corner get a dummy
-    // a corner used without the S corner: its hidden part and the 2 in dummy are one closed piece of their own
-    for(const c of Z.filter(z=>z.dw)){ const on=x.parts.filter(p=>p.x!=null&&p.x<c.b-.6&&p.x+p.w>c.a+.6); if(!on.length||on.some(p=>p.t==='scorner')) continue; const a=c.side==='a'?c.a+c.dw:c.a,b=c.side==='a'?c.b:c.b-c.dw; for(const p of on){ const e=p.x+p.w; if(e<=a+.1||p.x>=b-.1) continue; if(c.side==='a') p.w=a-p.x; else { p.w=e-b; p.x=b; } } x.parts=x.parts.filter(p=>p.w==null||p.w>=(p.t==='blank'?.5:3)); x.parts.push({t:'blank',x:a,w:b-a,n:null,s:2}); }
     // an S corner beside a corner dummy needs no second dummy: its door comes right up to it
-    for(const p of x.parts) if(p.own&&Z.some(d=>d.zone==='dummy'&&(Math.abs(d.b-p.x)<.6||Math.abs(d.a-p.x-p.w)<.6))){ p.dm=0; p.dw=p.w<27?p.w:18; }
+    for(const p of x.parts) if(p.t==='scorner'&&Z.some(d=>d.zone==='dummy'&&(Math.abs(d.b-p.x)<.6||Math.abs(d.a-p.x-p.w)<.6))){ p.own=1; p.dm=0; p.dw=p.w<27?p.w:18; }
     x.parts.sort((a,b)=>(a.x??0)-(b.x??0)); } return gone; }
 export function relink(s,before){ const r=room(s); if(!r) return s;
   for(const it of r.items){ const o=before?.items.find(x=>x.id===it.id); if(o&&it.grp&&o.type===it.type) for(const x of group(r,it)) for(const k of ['d','h','lift','sk','ct']) if(it[k]!==o[k]&&x!==it&&!(['d','h'].includes(k)&&it.type==='base')) { x[k]=it[k]; if(x.drawn) x.drawn[k]=0; } }
@@ -44,7 +42,7 @@ export function relink(s,before){ const r=room(s); if(!r) return s;
   for(const it of r.items) if(it.fix) for(const y of it.fix){ const w=FIX[y.t].w/2; y.at=Math.max(Math.min(w,len(it)/2),Math.min(len(it)-w,y.at)); }
   for(const it of r.items) if(it.after!=null){ const a=r.items.find(x=>x.id===it.after); if(!a){ it.after=null; continue; } const d=a.d??24,len=['back','front'].includes(it.wall)?r.l:r.w; const right={back:'right',right:'front',front:'left',left:'back'}[it.wall]; if(a.wall===it.wall) continue; it.x=a.wall===right?len-d-it.w:d; }
   noOverlap(r);
-  for(const it of r.items) for(const p of it.parts||[]) if(p.t==='scorner'&&!p.own&&!zones(r,it).some(z=>z.dw&&Math.abs(z.a-p.x)<1&&Math.abs(z.b-p.x-p.w)<1)) p.t='gone'; // the corner itself changed: ask again
+  for(const it of r.items) for(const p of it.parts||[]) if(p.t==='scorner'&&!p.own&&!zones(r,it).some(z=>z.zone==='dummy'&&z.a<p.x+p.w+1&&z.b>p.x-1)) p.t='gone'; // the corner itself changed: ask again
   for(const it of r.items) if(it.parts) it.parts=it.parts.filter(p=>p.t!=='gone');
   const i=r.items.findIndex(x=>x.sel!=null),keep=i>=0?r.items[i].sel:null; wet(s); oneDoor(r); if(i>=0&&r.items[i].parts[keep]) r.items[i].sel=keep; return s; }
 // a small closed piece beside shutters is not left as another dummy: the doors stretch over it
@@ -148,14 +146,13 @@ function where(s,r){ if(s.want==='partition') return {id:'wantpartition'+r.items
 // ---------- one highlighted place at a time: "For this 3 feet, what should be placed?" ----------
 const PICK={plain:['tandem','basket','oil','drawers','shutters','cylinder','dishwasher'],sink:['shutters'],corner:['blank','shutters'],up:['shutters','masala','plate','open','oven'],uphob:['chimney','shutters','open'],upcorner:['corner','blank','shutters']};
 const STD={tandem:24,basket:24,oil:12},SET=36,NAME={corner:'Corner unit',blank:'Closed panel',tandem:'Cutlery + thali',scorner:'S corner'},WHOLE=['shutters','corner','blank','open','chimney','scorner']; // his usual widths
-const sc=z=>({t:'scorner',w:z.b-z.a,dw:z.dw,dm:z.dm,side:z.side}), plainCorner=z=>z.dw?(z.side==='a'?[{t:'shutters',w:z.dw},{t:'blank',w:z.b-z.a-z.dw}]:[{t:'blank',w:z.b-z.a-z.dw},{t:'shutters',w:z.dw}]):[{t:'blank',w:z.b-z.a}];
 // cutlery and thali share one 2 ft tandem next to the basin (or the corner), then the 1 ft oil pull-out
 const combo=(z,L=Math.min(SET,z.b-z.a))=>{ const o={t:'oil',w:STD.oil},t={t:'tandem',w:L-STD.oil,n:2}; return z.rev?[o,t]:[t,o]; };
 const put=(st,id,z,t,n)=>{ const L=z.b-z.a; if(WHOLE.includes(t)||L<13||(z.zone&&z.zone!=='plain')) return lay(st,id,z,[{t,w:L,n}]); if(STD[t]&&z.zone) return lay(st,id,z,[{t,w:Math.min(STD[t],L),n}]); const c=clone(st); findItem(c,id).pend={t,a:z.a,b:z.b,n:n??null,rev:z.rev}; return done(c); };
 // customised: an S corner in the very place he is asked about, its door beside the nearest corner
 function ownCorner(st,id,z){ const x=findItem(st,id),L=z.b-z.a,Z=zones(room(st),x).filter(o=>['dummy','corner'].includes(o.zone)),low=Z.some(o=>Math.abs(o.b-z.a)<.6),high=Z.some(o=>Math.abs(o.a-z.b)<.6),atLow=low||(!high&&z.a<x.w-z.b),by=Z.some(o=>o.zone==='dummy'&&(atLow?Math.abs(o.b-z.a):Math.abs(o.a-z.b))<.6),W=by?18:20,w=L-W<9?L:W,a=atLow?z.a:z.b-w,dw=by?w:Math.min(18,w); return lay(st,id,{a,b:a+w,zone:'own'},[{t:'scorner',w,dw,dm:!by&&w-dw>=2?2:0,side:atLow?'b':'a',own:1}]); }
 function usual(s,id){ let c=clone(s); const ids=basinFirst(room(c),group(room(c),findItem(c,id))).map(x=>x.id),all=()=>ids.flatMap(i=>runs(room(c),findItem(c,i)).map(z=>({i,z,L:z.b-z.a})));
-  for(const p of all()) if(p.z.zone==='corner') c=lay(c,p.i,p.z,p.z.dw?[sc(p.z)]:plainCorner(p.z)).state;
+  for(const p of all()) if(p.L>=18&&p.z.zone==='plain'&&besideCorner(room(c),findItem(c,p.i),p.z)?.hid) c=ownCorner(c,p.i,p.z).state; // our system has the S corner; customised, anything may stand there
   for(const [min,make] of [[SET-3,z=>combo(z)],[STD.basket,()=>[{t:'basket',w:STD.basket,n:2}]]]){ const p=all().find(p=>p.L>=min-.1); if(p) c=lay(c,p.i,p.z,make(p.z)).state; }
   for(let k=0;k<60;k++){ const p=all()[0]; if(!p) break; c=lay(c,p.i,p.z,[{t:p.L<9?'blank':'shutters',w:p.L>=SET+11.9?SET:p.L}]).state; } // the balance: shutters of 3 ft and 1.5 ft
   c.target=id; return done(c,'Our usual system is placed. Tap any unit to change it'); }
@@ -164,11 +161,11 @@ function stretch(s,r,G,it){
   const e=G.find(x=>x.sel!=null&&x.parts[x.sel]); if(e){ const p=e.parts[e.sel],nm=(NAME[p.t]||PARTS[p.t].label),x=p.x??0; return {id:e.id+'sel'+e.sel,kind:'choice',on:e.id,pop:true,mark:{id:e.id,a:x,b:x+p.w},text:p.s?'Below the wash basin, '+f(p.w)+': only shutters. How many?':'This '+f(p.w)+' is '+nm.toLowerCase().replace('s corner','S corner')+'. Change it?',say:p.s?'How many shutters?':'Change this?',cnt:p.s||['tandem','basket'].includes(p.t),opts:[...(p.s?[1,2,3]:['tandem','basket'].includes(p.t)?[2,3]:[]).map(n=>act(n+' '+(p.s?(n>1?'shutters':'shutter'):p.t==='tandem'?'boxes':'baskets'),'',/^$/,st=>{const c=clone(st),y=findItem(c,e.id);y.parts[y.sel].n=n;y.sel=null;return done(c,nm+': '+n);})),...(p.s?[]:[1]).map(()=>act('Change','',/change|yes|remove|delete/,st=>{const c=clone(st),y=findItem(c,e.id);y.parts.splice(y.sel,1);y.sel=null;return done(c,nm+' removed');})),act('Keep','',/keep|no|ok/,st=>{const c=clone(st);findItem(c,e.id).sel=null;return done(c);})]}; }
   const w=G.find(x=>x.pend); if(w){ const p=w.pend,L=p.b-p.a,nm=(NAME[p.t]||PARTS[p.t].label); return {id:w.id+'w'+p.a+p.t,kind:'stretchw',on:w.id,pop:true,mark:{id:w.id,a:p.a,b:p.b},text:nm+': how much of this '+f(L)+'?',say:nm+', how wide?',opts:[act('Whole '+f(L),'',/whole|full|all|entire/,st=>lay(st,w.id,p,[{t:p.t,w:L,n:p.n}])),...[9,12,18,24,30,36].filter(v=>v<L-2).reverse().map(v=>act(f(v),'',/^$/,st=>lay(st,w.id,p,[{t:p.t,w:v,n:p.n}])))]}; }
   for(const x of up?[]:G){ const i=x.parts.findIndex(p=>p.t==='basket'&&p.n==null&&p.x!=null); if(i<0) continue; const p=x.parts[i]; return {id:x.id+'cnt'+i,kind:'choice',cnt:1,on:x.id,pop:true,mark:{id:x.id,a:p.x,b:p.x+p.w},text:'Wicker baskets here: 2 or 3?',say:'2 or 3 wicker baskets?',opts:[2,3].map(n=>act(n+' baskets','',/^$/,st=>{const c=clone(st);findItem(c,x.id).parts[i].n=n;return done(c,n+' wicker baskets');}))}; }
-  for(const x of up?G:basinFirst(r,G)){ const z=free(r,x)[0]; if(!z) continue; const L=z.b-z.a,fresh=!up&&G.every(y=>y.parts.every(p=>p.s)),where={hob:'Above the stove, ',corner:'In this corner, '}[z.zone]||'';
-    const list=[...PICK[up?(z.zone==='hob'?'uphob':z.zone==='corner'?'upcorner':'up'):z.zone],...(!up&&z.zone==='plain'&&L>=15?['scorner']:[])];
+  for(const x of up?G:basinFirst(r,G)){ const z=free(r,x)[0]; if(!z) continue; const L=z.b-z.a,fresh=!up&&G.every(y=>y.parts.every(p=>p.s)),cn=!up&&z.zone==='plain'&&besideCorner(r,x,z),where=cn?'Beside this corner, ':{hob:'Above the stove, ',corner:'In this corner, '}[z.zone]||'';
+    const S=!up&&z.zone==='plain'&&L>=(cn?12:15)?['scorner']:[],list=[...(cn?S:[]),...PICK[up?(z.zone==='hob'?'uphob':z.zone==='corner'?'upcorner':'up'):z.zone],...(cn?[]:S)];
     return {id:x.id+'at'+z.a,kind:'stretch',on:x.id,z,pop:true,mark:{id:x.id,a:z.a,b:z.b},text:where?where+f(L)+': what should be placed?':'For this '+f(L)+', what should be placed?',say:where?where.replace(', ','')+', what should be placed?':'For this space, what should be placed?',
-      opts:[...(fresh?[act('Our usual system','fills everything',/usual|our system|standard|\bsystem\b/,st=>usual(st,x.id))]:[]),...(z.dw?[act('S corner',f(z.dw)+' door',/\b(s|ess|es|yes) (corner|carousel|shape)|scorner|corner unit|^corner$/,st=>lay(st,x.id,z,[sc(z)]))]:[]),...(!up&&z.zone==='plain'&&L>=SET-3?[act('Cutlery + thali + oil',f(Math.min(SET,L)-STD.oil)+' + '+f(STD.oil),/^$/,st=>lay(st,x.id,z,combo(z)))]:[]),
-        ...list.map(t=>t==='scorner'?act('S corner','here',/^$/,st=>ownCorner(st,x.id,z)):act(NAME[t]||PARTS[t].label,!up&&z.zone==='plain'&&STD[t]&&L>=STD[t]?f(STD[t]):'',/^$/,st=>z.zone==='corner'&&!up&&t==='shutters'&&z.dw?lay(st,x.id,z,plainCorner(z)):put(st,x.id,z,t))),act('All the rest shutters','',/rest|everything|all shutters/,st=>{const c=clone(st);for(const y of group(room(c),findItem(c,x.id)))for(const q of free(room(c),y)){let a=q.a;for(const p of q.zone==='corner'?plainCorner(q):[{t:'shutters',w:q.b-q.a}]){y.parts.push({t:p.t,x:a,w:p.w,n:null});a+=p.w;}}for(const y of room(c).items)if(y.parts)y.parts.sort((a,b)=>(a.x??0)-(b.x??0));return done(c,'Shutters in all the remaining places');})]}; }
+      opts:[...(fresh?[act('Our usual system','fills everything',/usual|our system|standard|\bsystem\b/,st=>usual(st,x.id))]:[]),...(!up&&z.zone==='plain'&&L>=SET-3?[act('Cutlery + thali + oil',f(Math.min(SET,L)-STD.oil)+' + '+f(STD.oil),/^$/,st=>lay(st,x.id,z,combo(z)))]:[]),
+        ...list.map(t=>t==='scorner'?act('S corner',cn?'at this corner':'here',/^$/,st=>ownCorner(st,x.id,z)):act(NAME[t]||PARTS[t].label,!up&&z.zone==='plain'&&STD[t]&&L>=STD[t]?f(STD[t]):'',/^$/,st=>put(st,x.id,z,t))),act('All the rest shutters','',/rest|everything|all shutters/,st=>{const c=clone(st);for(const y of group(room(c),findItem(c,x.id)))for(const q of free(room(c),y)){y.parts.push({t:'shutters',x:q.a,w:q.b-q.a,n:null});}for(const y of room(c).items)if(y.parts)y.parts.sort((a,b)=>(a.x??0)-(b.x??0));return done(c,'Shutters in all the remaining places');})]}; }
   return null; }
 // put sections side by side into a place; a bigger size may grow into free space beside it
 function lay(s,id,z,list,right){ const c=clone(s),x=findItem(c,id),r=room(c),f=v=>fmt(v,s.unit); x.pend=null; const sum=list.reduce((a,p)=>a+(p.w??0),0),R=run(r,x,z); if(sum>R.b-R.a+.6) return {state:s,changes:[],notes:['Only '+f(R.b-R.a)+' is free here'],understood:false,why:'Only '+f(R.b-R.a)+' is free here. Say a smaller size.'};
@@ -205,13 +202,12 @@ export function reply(s,q,text){ // spoken or typed
     const X=findItem(s,q.on),z=q.z||X.pend; { const o=q.opts.find(o=>o.re.test(low)); if(o&&(q.kind==='stretch'?!/shutter/.test(low):true)) return o.fn(s); }
     if(/\b(rest|everything|remaining)\b.*shutter|all shutter/.test(low)&&!tk.some(x=>x.k==='part'&&x.v!=='shutters')&&q.kind==='stretch') return q.opts.find(o=>o.label==='All the rest shutters').fn(s);
     const nope=why=>no(s,why);
-    if(X.type==='base'&&/\b(s|ess|es|yes)[ -]?(corner|carousel|shape)|scorner/.test(low)){ const G=group(r,X),y=[X,...G.filter(x=>x!==X)].map(x=>({x,z:free(r,x).find(z=>z.dw)})).find(y=>y.z); return y?lay(s,y.x.id,y.z,[sc(y.z)]):z.b-z.a>=12?ownCorner(s,q.on,z):no(s,'This place is too small for an S corner door.'); }
+    if(X.type==='base'&&/\b(s|ess|es|yes)[ -]?(corner|carousel|shape)|scorner/.test(low)){ const G=group(r,X),y=besideCorner(r,X,z)||G.some(x=>x.parts.some(p=>p.t==='scorner'))?null:G.map(x=>({x,z:free(r,x).find(z=>z.b-z.a>=12&&besideCorner(r,x,z)?.hid)})).find(y=>y.z); return y?ownCorner(s,y.x.id,y.z):z.b-z.a>=12?ownCorner(s,q.on,z):no(s,'This place is too small for an S corner door.'); }
     let cnt=null; text=text.toLowerCase().replace(/\b(2|3|two|three)\s+(?=(?:open )?(?:wicker|basket|tandem|box))/,(m,v)=>{cnt={two:2,three:3}[v]||+v;return '';}).replace(/\b((?:wicker )?baskets?|wicker|tandem(?: box(?:es)?)?)\s+(2|3|two|three)\b(?!\s*(?:feet|foot|ft|inch|'|"))/,(m,a,v)=>{cnt={two:2,three:3}[v]||+v;return a;}).replace(/\bwicker\b(?! basket)/g,'wicker basket');
     const dims=tokenize(text).filter(x=>x.k==='dim'||x.k==='num').map(x=>x.k==='dim'?x.v:x.v>8?x.v:x.v*12);
     if(X.type==='base'&&z.zone!=='corner'&&/cutler|cutlar/.test(low)&&/thali|plate/.test(low)&&dims.length<2){ const all=run(r,X,z),oil=/\boil\b/.test(low),L=dims[0]??Math.min(SET,Math.max(z.b-z.a,all.b-all.a)); if(oil&&L>=SET-3) return lay(s,q.on,z,combo(z,L)); if(dims.length) return lay(s,q.on,z,[{t:'tandem',w:L,n:cnt??2}]); text='tandem'; }
     const tmp=newState('t'); let u=apply(tmp,'kitchen').state; u=apply(u,'new '+(X.type==='top'?'top unit':'base unit')).state; Object.assign(u.rooms[0].items[0],{w:z.b-z.a,h:X.h||30,d:X.d||24}); u=apply(u,text.toLowerCase().replace(/corner unit|carousel/g,'corner').replace(/closed( panel)?|dead|blank/g,'open box')).state; let ps=u.rooms[0].items[0].parts.map(p=>({...p})); if(/closed|dead|blank/.test(low)) ps=ps.map(p=>p.t==='open'?{...p,t:'blank'}:p);
-    if(cnt) ps.forEach(p=>{if(['tandem','basket'].includes(p.t))p.n=cnt;}); if(z.zone==='corner'&&!z.dw) ps=ps.filter(p=>p.t!=='scorner'); if(X.type==='base'&&z.zone==='corner'&&ps.some(p=>!['shutters','blank','corner','open'].includes(p.t))){ // his choice in the corner: it stands where it can open, the hidden part is closed
-      if(!z.dw) return lay(s,q.on,z,[{...ps[0],w:z.b-z.a}]); const reach=z.dw+(z.dm||0),W=ps.map(p=>p.w??reach/ps.length),sum=W.reduce((a,b)=>a+b,0); if(sum>reach+.6) return nope('Only '+fmt(reach,s.unit)+' can open here. The rest is behind the other slab.'); const u=ps.map((p,i)=>({...p,w:W[i]})),hid={t:'blank',w:z.b-z.a-sum}; return lay(s,q.on,z,z.side==='a'?[...u,hid]:[hid,...u]); }
+    if(cnt) ps.forEach(p=>{if(['tandem','basket'].includes(p.t))p.n=cnt;});
     const nums=dims; if(q.kind==='stretchw'&&!ps.length&&nums.length) return lay(s,q.on,z,[{t:z.t,w:nums[0]}],/right/.test(low)); if(q.kind==='stretchw'&&/whole|full|all|entire/.test(low)) return q.opts[0].fn(s);
     if(ps.length){ if(ps.length===1&&ps[0].w==null){ const i=q.opts.findIndex(o=>o.label===(NAME[ps[0].t]||PARTS[ps[0].t].label)); if(i>=0&&!cnt) return q.opts[i].fn(s); return put(s,q.on,z,ps[0].t,ps[0].n); }
       const last=ps.at(-1); if(ps.some(p=>p.w==null&&p!==last)) ps=ps.filter(p=>p.w!=null||p===last); return lay(s,q.on,z,ps,/right (side|end)/.test(low)); }

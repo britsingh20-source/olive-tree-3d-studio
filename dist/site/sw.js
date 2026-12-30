@@ -1,5 +1,5 @@
 // Keeps site mode usable with weak signal: network first, last good copy when offline.
-const C='olive-site-v31',FILES=['./','app.js?v=s31','model.js?v=s31','parse.js?v=s31','film.js?v=s31','measure.js?v=s31','advise.js?v=s31','pan.js?v=s31','ar.js?v=s31','brain.js?v=s31','hand.js?v=s31','../vendor/three.module.js','../vendor/three.core.js','../vendor/OrbitControls.js'];
+const C='olive-site-v32',FILES=['./','app.js?v=s32','model.js?v=s32','parse.js?v=s32','film.js?v=s32','measure.js?v=s32','advise.js?v=s32','pan.js?v=s32','ar.js?v=s32','brain.js?v=s32','hand.js?v=s32','../vendor/three.module.js','../vendor/three.core.js','../vendor/OrbitControls.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('olive-site-')&&x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;

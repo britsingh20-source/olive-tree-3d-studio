@@ -189,3 +189,14 @@ Checked: `node check-draw.mjs` (288 passed), `node check-site.mjs` (202 passed),
 - Saved kitchens are corrected when they open.
 
 Checked: `node check-draw.mjs` (292 passed), `node check-site.mjs` (202 passed), and a render from the angle of his screenshot. Not tested on a real iPhone.
+
+## The corner is a normal place (30 Dec 2026)
+
+Bright: the corner asked only for an S corner; he wanted cutlery, thali and oil pull-out there, 3 ft from the corner, with the balance going to the other units.
+
+- The part hidden behind the other slab and the 2" dummy are closed automatically on every corner (`s:2`), before anything is chosen. Zones no longer reserve an 18" S corner door.
+- The place beside the corner ("Beside this corner, 3' 0"") takes any unit. S corner is one of the choices. Widths run from the corner outward; the rest is asked next.
+- "Our usual system" still puts the S corner on the side with the hidden part.
+- Saved S corners keep their door; the hidden part becomes the automatic closed piece.
+
+Checked: `node check-draw.mjs` (306 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
