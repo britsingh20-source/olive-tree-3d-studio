@@ -162,3 +162,9 @@ Bright: 2' 6" is the base clearance; the slab, about 4 to 5 inches, comes above 
 Saved kitchens are read once by `clearHeight`: a height of 2' 8" or more was the slab top, so 4" is taken off; a smaller one is kept as the clear height.
 
 Checked: `node check-draw.mjs` (272 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run. Not tested on a real iPhone.
+
+## Customised kitchens: his choice comes first (30 Dec 2026)
+
+Bright said "S corner" for a 2' 2" place beside a corner that already had one, and the app refused. Now an S corner is taken in the place being asked: 1' 6" door and dummy, at the end nearest the corner (`own:1` on the section, so the corner rules do not remove it). It is also a button for every place of 1' 3" or more. If a normal corner place is still free, saying "S corner" uses that first. Other units are accepted in a corner too: they stand in the part that can open and the hidden part is closed.
+
+Checked: `node check-draw.mjs` (279 passed), `node check-site.mjs` (202 passed), and a headless 393x720 browser run of his U-shaped case. Not tested on a real iPhone.
