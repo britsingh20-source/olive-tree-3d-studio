@@ -273,3 +273,11 @@ Checked: `node check-draw.mjs` (408 passed), `node check-site.mjs` (202 passed),
 - A single shutter is not joined to the equal doors beside it. Tap any one-door unit, glass included, to change the handle side.
 
 Checked: `node check-draw.mjs` (423 passed), `node check-site.mjs` (202 passed), one tap-through and a close render of the handles in a headless browser. Not tested on a real iPhone.
+
+## The box above a raised slab is as wide as that slab (30 Dec 2026)
+
+- Bright: a 1 ft shutter stood above a 42 inch slab that is 2 ft (or 1.5 ft) deep. The end box (`eb:1`) is now always exactly the slab's depth, glass or shutters by choice, and follows when that depth changes. The question also comes when a plate rack or masala box stands beside it; before, only plain shutters were recognised.
+- The rest is shared from this box outward (`endFit`): plain shutters give way first, then plate rack and open boxes (not under 15"), masala boxes last (not under 12"). A chimney or a box with its own height never moves.
+- A room opens without any unit selected.
+
+Checked: `node check-draw.mjs` (438 passed), `node check-site.mjs` (202 passed), one tap-through and a render of his arrangement in a headless browser. Not tested on a real iPhone.
