@@ -207,3 +207,10 @@ Checked: `node check-draw.mjs` (306 passed), `node check-site.mjs` (202 passed),
 - Tapping either unit later offers "Oil on the left/right".
 
 Checked: `node check-draw.mjs` (321 passed), `node check-site.mjs` (202 passed), and one tap-through in a phone-size headless browser. Not tested on a real iPhone.
+
+## Walls are optional (30 Dec 2026)
+
+- Bright: an open kitchen has no walls (one slab is an island facing the dining), so only the units matter. In 3D a wall is now shown only behind something that hangs on it (top unit, loft, TV wall). `r.wl` = `all` or `none` overrides this: "Show walls / Hide walls" button at the bottom left, or by voice ("remove the walls", "open kitchen", "show the walls").
+- House plan: after tapping a wall there is "No wall here", which opens that whole side (`noWall`).
+
+Checked: `node check-draw.mjs` (324 passed), `node check-site.mjs` (202 passed), and the room button and typed words in a phone-size headless browser. "No wall here" was checked only in the Node test. Not tested on a real iPhone.

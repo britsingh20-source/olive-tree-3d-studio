@@ -1,6 +1,6 @@
 // The house plan: finished rooms stand side by side, with doors between them. All lengths in inches, seen from above.
-import {layout,TYPES} from '../site/parse.js?v=s33';
-import {toRect} from './shape.js?v=d25';
+import {layout,TYPES} from '../site/parse.js?v=s34';
+import {toRect} from './shape.js?v=d26';
 export const WALL=4.5; // only for drawing the wall between two rooms
 export const SIDES=['back','right','front','left']; // clockwise from the top
 const R=s=>s.rooms[0], uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
@@ -32,6 +32,7 @@ const along=(s,p,side,v)=>{ const n=sideLen(s,side),o=line(s,p,side,0,1).a,e=lin
 export function doorAt(plan,rs,x,z,tol=22){ let best=null; for(const s of placed(plan,rs)) for(const side of SIDES){ const L=line(s,plan.rooms[s.key],side),u=L.flat?x:z,v=L.flat?z:x,d=Math.abs(v-L.c-L.out*WALL/2); if(d<tol&&u>L.a-6&&u<L.b+6&&(!best||d<best.d-.5)) best={d,s,side,u}; } if(!best) return null; const {s,side,u}=best,n=sideLen(s,side),w=Math.min(36,n-2); return {k:s.key,side,at:Math.max(w/2,Math.min(n-w/2,along(s,plan.rooms[s.key],side,u))),w,t:'door'}; }
 export function setDoor(plan,rs,d,w){ const s=rs.find(x=>x.key===d.k),n=sideLen(s,d.side); w=Math.min(w,n); return {...d,w,t:'door',at:Math.max(w/2,Math.min(n-w/2,d.at))}; }
 export function openUp(plan,rs,d){ const s=rs.find(x=>x.key===d.k),b=beside(plan,rs,s,d.side); if(!b) return null; const p=plan.rooms[d.k],a=along(s,p,d.side,b.a),e=along(s,p,d.side,b.b); return {...d,t:'open',at:(a+e)/2,w:Math.abs(e-a)}; }
+export function noWall(rs,d){ const n=sideLen(rs.find(x=>x.key===d.k),d.side); return {...d,t:'open',at:n/2,w:n}; } // an open side, like an open kitchen
 export const doorLine=(plan,rs,d)=>{ const s=rs.find(x=>x.key===d.k); return line(s,plan.rooms[d.k],d.side,d.at-d.w/2,d.at+d.w/2); };
 export const doorName=(plan,rs,d)=>{ const s=rs.find(x=>x.key===d.k),L=doorLine(plan,rs,d),n=placed(plan,rs).find(o=>o.key!==d.k&&SIDES.some(t=>{const B=line(o,plan.rooms[o.key],t);return B.flat===L.flat&&B.out!==L.out&&Math.abs(B.c-L.c)<=14&&uni(B.a,B.b,L.a,L.b)>6;})); return n?R(s).name+' – '+R(n).name:'Outside door of '+R(s).name; };
 // every wall of the house as pieces, with the doors left open

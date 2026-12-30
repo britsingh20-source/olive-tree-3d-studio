@@ -1,11 +1,11 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s33';
-import {question,choose,answer} from '../site/advise.js?v=s33';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d25';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d25';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d25';
-import {moveAsk,moveReply} from './move.js?v=d25';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d25';
+import {TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s34';
+import {question,choose,answer} from '../site/advise.js?v=s34';
+import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d26';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d26';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d26';
+import {moveAsk,moveReply} from './move.js?v=d26';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d26';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -77,7 +77,7 @@ function askNext(s){
     const x=loose[0]; return {id:x.id+'len',kind:'sizes',on:x.id,mark:{id:x.id},pop:true,text:'Length of this side? You drew '+f(x.w)+'.',say:'Length of this side?',opts:[act('Keep '+f(x.w),'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b(?!.*\ball\b)/,st=>{const c=clone(st);findItem(c,x.id).drawn.w=0;return done(c,n+': '+f(x.w)+' kept');}),act('Keep all','as drawn',/all/,st=>{const c=clone(st);for(const y of group(room(c),findItem(c,it.id)))y.drawn={};return done(c,n+': sizes kept as drawn');})]}; }
   const m=G.find(x=>missing(r,x).length);
   if(it.type==='base') for(const [k,nm,vals] of [['h','Height below the slab',[30,32,36]],['d','Depth',[24,18]]]){ if(k==='d'&&G.length<2) continue; const nd=G.find(x=>x[k]==null); if(!nd) continue; // every side has its own height and depth
-    const set=(st,v,all)=>{const c=clone(st);for(const x of group(room(c),findItem(c,nd.id)))if(x[k]==null&&(all||x.id===nd.id)){x[k]=v;if(x.drawn)x.drawn[k]=0;}c.target=nd.id;return done(c,nm+(G.length<2?'':' on the '+(all?'other sides':WALLS[nd.wall].toLowerCase()))+' '+f(v)+(k==='h'?'. Slab top '+f(v+(nd.sl??SLAB)):''));},fresh=G.every(x=>x[k]==null),last=k==='h'&&G.find(x=>x.h!=null)?.h,V=last?[last,...vals.filter(v=>v!==last)]:vals;
+    const set=(st,v,all)=>{const c=clone(st);for(const x of group(room(c),findItem(c,nd.id)))if(x[k]==null&&(all||x.id===nd.id)){x[k]=v;if(x.drawn)x.drawn[k]=0;}c.target=nd.id;return done(c,nm+(G.length<2?'':' on the '+(all?'other sides':WALLS[nd.wall].toLowerCase().replace('wall','side')))+' '+f(v)+(k==='h'?'. Slab top '+f(v+(nd.sl??SLAB)):''));},fresh=G.every(x=>x[k]==null),last=k==='h'&&G.find(x=>x.h!=null)?.h,V=last?[last,...vals.filter(v=>v!==last)]:vals;
     return {id:nd.id+(k==='h'?'height':'depth'),kind:'depth',dim:k,on:nd.id,mark:{id:nd.id},pop:true,text:nm+(G.length<2?'?':k==='h'?' on this side?':' of this side?'),say:nm+(G.length<2?'?':' on this side?'),opts:[...V.map(v=>act(f(v),v===last?'same as before':k==='h'&&v===30?'usual':'',/^$/,st=>set(st,v))),...(fresh&&G.length>1?[act('All sides '+f(vals[0]),'',/^$/,st=>set(st,vals[0],true))]:[])]}; }
   if(it.type==='base'&&!m){ const lead=G[0],k=lead.k||{},all=r.items.filter(x=>x.type==='base'), has=t=>all.find(x=>x.fix?.some(y=>y.t===t));
     for(const [t,key] of [['sink','basin'],['hob','stove']]){ const F=FIX[t],nm=F.label.toLowerCase(),at=has(t);
