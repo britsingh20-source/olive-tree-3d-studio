@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s66';
-import {question,choose,answer} from '../site/advise.js?v=s66';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d58';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d58';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d58';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d58';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d58';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d58';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d58';
+import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s67';
+import {question,choose,answer} from '../site/advise.js?v=s67';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d59';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d59';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d59';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d59';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d59';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d59';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d59';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');

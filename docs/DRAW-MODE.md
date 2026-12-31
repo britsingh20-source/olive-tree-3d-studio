@@ -496,3 +496,14 @@ Asked: "In the quotation I didn't know which measurement is for what. When I cli
 - The quotation PDF made from the project link must carry the same picture beside each item.
 
 Checked: Node checks (2 × 7 × 2 ft: pantry 76, tall unit 64 sq.ft), and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 67 - the quotation says exactly where an item is (31 Dec 2026)
+
+Asked with a picture of "Kitchen base unit 2, back wall": "This item, exactly where is it?" The small picture was washed out by a partition in front, and the number said nothing.
+
+- Names tell the side: "Below the slab, wash basin side / stove side / island", "Top boxes, stove side", "Shutters under the wash basin".
+- Each card has a larger picture and a **floor map** from above: the item orange, Stove and Basin written in.
+- "Has:" lists the units in that line with their widths.
+- In the picture, partitions and units on other sides that would stand in front are left out.
+
+Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
