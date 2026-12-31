@@ -795,3 +795,5 @@ Checked: a phone-size Chromium window. Not checked on a real iPhone.
 - Finishes in the walk are now kept by project name, so they stay when a unit is added.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+Short project links: `#f=<file>.<key>` opens `dist/draw/plans/<file>.bin`, locked with AES-GCM; the key is only in the link. Long `#p=` links can be damaged by a chat app.

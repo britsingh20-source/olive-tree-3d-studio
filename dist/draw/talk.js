@@ -1,16 +1,16 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s95';
-import {question,choose,answer} from '../site/advise.js?v=s95';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d87';
-import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d87';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d87';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d87';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d87';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d87';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d87';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d87';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d87';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d87';
+import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s96';
+import {question,choose,answer} from '../site/advise.js?v=s96';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d88';
+import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d88';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d88';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d88';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d88';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d88';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d88';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d88';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d88';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d88';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');

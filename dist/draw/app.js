@@ -1,21 +1,21 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s95';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d87';
-import {selectSlab} from './slab.js?v=d87';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d87';
-import {tapDoor,noDoor} from './doors.js?v=d87';
-import {wardFix} from './ward.js?v=d87';
-import {archFit} from './arch.js?v=d87';
-import {MICA,COLOURS} from './mica.js?v=d87';
-import {build as buildTV} from './tv.js?v=d87';
-import {openHouse,closeHouse,wire} from './house.js?v=d87';
-import {sizeText} from './quote.js?v=d87';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d87';
-import {clean,marks as openings} from './plan.js?v=d87';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s95';
-import {recognise,toRect,wallsShown} from './shape.js?v=d87';
-import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d87';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s96';
+import {openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d88';
+import {selectSlab} from './slab.js?v=d88';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d88';
+import {tapDoor,noDoor} from './doors.js?v=d88';
+import {wardFix} from './ward.js?v=d88';
+import {archFit} from './arch.js?v=d88';
+import {MICA,COLOURS} from './mica.js?v=d88';
+import {build as buildTV} from './tv.js?v=d88';
+import {openHouse,closeHouse,wire} from './house.js?v=d88';
+import {sizeText} from './quote.js?v=d88';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d88';
+import {clean,marks as openings} from './plan.js?v=d88';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s96';
+import {recognise,toRect,wallsShown} from './shape.js?v=d88';
+import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d88';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -179,6 +179,6 @@ $('list').onclick=()=>{mic(false);const text=summary(named(state)).replace(/Base
   const share=async d=>{try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text||d.url);toast('Copied');}}catch(x){if(x.name!=='AbortError')toast('Could not share. Use Copy list.');}};$('s1').onclick=()=>share({text});$('s2').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('Copied');}catch{toast('Copying is blocked here');}};$('s3').onclick=()=>share({title:state.rooms[0].name,url:location.origin+location.pathname+'#s='+pack(state)});};
 if(!renderer){$('start').innerHTML='<div><h1>3D is not available in this browser</h1><p>Open this page in Safari or Chrome.</p></div>';}
 else if(location.hash.startsWith('#r=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();try{takeRates(t);toast('Your rates are saved on this phone');}catch{toast('This rates link is incomplete. Open it again from the chat.');}}
-else if(location.hash.startsWith('#p=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();unpackProject(t,safe).then(o=>{if(!o)throw 0;const id=uid(),had=homes.some(h=>h.name===o.name);homes.unshift({id,name:o.name+(had?' (copy)':'')});o.rooms.forEach((r,i)=>{r.key='k'+uid();r.proj=id;r.made=i+1;r.at=Date.now();});db=keep([...o.rooms,...db]);Object.assign(homes.find(h=>h.id===id),{plan:planBack(o.plan,o.rooms),quote:reKey(o.quote,Object.fromEntries(o.rooms.map((r,i)=>[i,r.key])))});{const pl=homes.find(h=>h.id===id).plan;if(pl?.ex)for(const r of o.rooms)if(!r.rooms[0].op){const m=openings(clean(pl,o.rooms),r);if(m.length)r.rooms[0].op=m;}}proj=id;write();lists();}).catch(()=>toast('This project link is incomplete. Copy it again.'));}
+else if(/^#[pf]=/.test(location.hash)){const t=location.hash.slice(3),short=location.hash[1]==='f';history.replaceState(null,'',location.pathname);home();(short?openLocked(t):Promise.resolve(t)).then(t=>unpackProject(t,safe)).then(o=>{if(!o)throw 0;const id=uid(),had=homes.some(h=>h.name===o.name);homes.unshift({id,name:o.name+(had?' (copy)':'')});o.rooms.forEach((r,i)=>{r.key='k'+uid();r.proj=id;r.made=i+1;r.at=Date.now();});db=keep([...o.rooms,...db]);Object.assign(homes.find(h=>h.id===id),{plan:planBack(o.plan,o.rooms),quote:reKey(o.quote,Object.fromEntries(o.rooms.map((r,i)=>[i,r.key])))});{const pl=homes.find(h=>h.id===id).plan;if(pl?.ex)for(const r of o.rooms)if(!r.rooms[0].op){const m=openings(clean(pl,o.rooms),r);if(m.length)r.rooms[0].op=m;}}proj=id;write();lists();}).catch(()=>toast('This project link is incomplete. Copy it again.'));}
 else if(location.hash.startsWith('#s=')){let s=null;try{const b=atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/'));s=safe(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))));}catch{}history.replaceState(null,'',location.pathname);if(s)open(s);else{home();toast('This link is incomplete. Ask for it again.');}}
 else home();
