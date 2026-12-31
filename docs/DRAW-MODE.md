@@ -745,3 +745,13 @@ Asked: "You just add the wardrobe. The shutters I will be calculating and adding
 - Wardrobes saved before lose their doors and ask the shelves once; until then 3 shelves are taken and the line says so.
 
 Checked: Node checks and drawing an L in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 91: one shutter at a time
+
+- `doors.js` and `doorsOf(r,it)` in `parse.js`: the shutters of a wardrobe (`wsh`) and of a floor box are single doors on the free front. Fields: `dh` (one `l`/`r` per shutter, the handle side), `dc` (number of shutters), `cl`/`cr` (2 inch dummy at the left/right end, 0 or 1).
+- After "Add the shutters", and for a floor box: each end that is in a corner asks "2 inch dummy, or no dummy?", then the handles: in pairs, all left, all right, or one by one.
+- Tapping a shutter chooses only that shutter (`ds`): handle left or right, the dummy for the shutter beside a corner, the number of shutters, or the whole unit.
+- The dummy is inside the shutter area of the quotation; the area does not change.
+- "No loft" and "concrete slab" now count for all sides of an L wardrobe.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
