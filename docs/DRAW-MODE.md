@@ -540,3 +540,13 @@ Asked: "For S corner also consider the depth as box. If I place a shutter with t
 Checked: Node checks with his example (3.75 + 2.25 sq.ft), and a phone-size Chromium window. Not checked on a real iPhone.
 
 Confirmed by him (31 Dec 2026): the shelf behind only shutters is charged at the kitchen box rate per sq.ft; there is no shelf under the wash basin. Version 70 already does both.
+
+## Version 71 - glass shutters cost more (31 Dec 2026)
+
+Asked: "Why is the masala box taken as 3 into 2, 6? We put the box there, with a glass shutter. For a glass shutter the rate should be higher, because we cut it by CNC and put the glass."
+
+- Masala, plate and display boxes have two lines: the **plywood box** at the kitchen box rate, without its front (factor minus 1), and the **glass shutter with CNC** on its front at its own rate ("Glass shutter with CNC" in Rates). The old flat masala and display box rates are no longer used.
+- 3 × 2 ft: box 19.8 sq.ft and glass shutter 6 sq.ft. Until he gives the glass rate it shows "no rate" and is not in the total. No rate is written in this public repo.
+- The plate box is counted with glass because it is drawn with glass doors; he has not said yet what he gives there.
+
+Checked: Node checks with 3 × 2 ft, and a phone-size Chromium window. Not checked on a real iPhone.
