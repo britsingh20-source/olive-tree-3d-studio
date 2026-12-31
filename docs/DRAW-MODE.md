@@ -507,3 +507,15 @@ Asked with a picture of "Kitchen base unit 2, back wall": "This item, exactly wh
 - In the picture, partitions and units on other sides that would stand in front are left out.
 
 Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 68 - box with shutters, or only shutters (31 Dec 2026)
+
+Asked: "We place shutters in the box area and also in the panel area, like under the wash basin. If the box calculation comes there it will go huge. For shutter placement you have to ask me: box shutter or panel area shutter."
+
+- Each time shutters are placed below the slab or in the top boxes, the tool asks: **Box with shutters** or **Only shutters** (`boxAsk`, part flag `so`: 0 box, 1 only shutters, missing = not said yet). Several places filled in one go are one question. Doors that come by themselves are asked too. Shutters under the wash basin stay only shutters.
+- Quotation: only shutters are their own line at the "Kitchen shutters only" rate on width × height; the box line has the rest. Doors with different answers are not joined when the lengths are shared again.
+- Afterwards: tap the shutters, "Make it only shutters" / "Make it a box with shutters", or change it in the quotation when the line is open.
+- Tall unit, pantry, box unit, crockery and wall box: "Make it only shutters" in their list; then no structural box is counted.
+- Kitchens saved before this keep box with shutters until he changes it.
+
+Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
