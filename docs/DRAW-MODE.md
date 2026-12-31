@@ -686,3 +686,11 @@ Asked: "In the floor box the handles are placed just above the floor. That shoul
 - `doorsOn(…, up)`: a floor box has its handles at the top of the doors. A single or last odd door: top right. Two doors side by side: at the top where they meet, like the kitchen base units. Wall boxes keep them at the bottom.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 85 - floor box at the wardrobe rate (31 Dec 2026)
+
+Asked: "The floor box gets the wardrobe rate."
+
+- The floor box uses the wardrobe row of Rates on its real panel area (no wardrobe factor). Its own row is gone.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
