@@ -694,3 +694,12 @@ Asked: "The floor box gets the wardrobe rate."
 - The floor box uses the wardrobe row of Rates on its real panel area (no wardrobe factor). Its own row is gone.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 86 - ledges by running feet (31 Dec 2026)
+
+He gave the ledge rate per running foot.
+
+- Every ledge, on the wall panelling and on the TV wall, is charged by its length. The row in Rates is "Ledge (TV and wall panelling), per running foot". The depth is shown but not counted.
+- The rate went to his phone by a private `#r=` link, not into this repo.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

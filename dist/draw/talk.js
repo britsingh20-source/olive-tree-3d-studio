@@ -1,14 +1,14 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s85';
-import {question,choose,answer} from '../site/advise.js?v=s85';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d77';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d77';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d77';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d77';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d77';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d77';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d77';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d77';
+import {ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s86';
+import {question,choose,answer} from '../site/advise.js?v=s86';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d78';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d78';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d78';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d78';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d78';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d78';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d78';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d78';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
