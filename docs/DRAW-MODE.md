@@ -678,3 +678,11 @@ Asked: "On wall panelling we should place ledges, like on the TV panel. While do
 - Quotation: each ledge is its own line, length × depth, in the ledge row of Rates, shared with the TV ledge.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 84 - floor box handles at the top (31 Dec 2026)
+
+Asked: "In the floor box the handles are placed just above the floor. That should be in top right."
+
+- `doorsOn(…, up)`: a floor box has its handles at the top of the doors. A single or last odd door: top right. Two doors side by side: at the top where they meet, like the kitchen base units. Wall boxes keep them at the bottom.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

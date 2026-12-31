@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s83';
+import {ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s84';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
@@ -47,7 +47,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
       if(!n)shelves(x0,y0+low,fw,fh-low,z);};
     const shelves=(x0,y0,fw,fh,dd)=>{const k=it.shelves??2;for(let i=1;i<=k;i++)box(fw-1.4,.7,dd-.6,x0+.7,y0+fh*i/(k+1)-.35,.4,key);};
     const carcass=(x0,y0,bw,bh,bd,open)=>{const t=Math.min(.7,bw/4,bh/4);box(t,bh,bd,x0,y0,0,key);box(t,bh,bd,x0+bw-t,y0,0,key);if(!open)box(bw-2*t,t,bd,x0+t,y0,0,key);box(bw-2*t,t,bd,x0+t,y0+bh-t,0,key);box(bw-2*t,bh-2*t,.3,x0+t,y0+t,0,inner);};
-    const doorsOn=(x0,y0,fw,fh,z,k)=>{const n=k||autoCount(fw),q=fw/n;for(let i=0;i<n;i++){box(q-.3,fh-.3,.7,x0+i*q+.15,y0+.15,z,key);box(.5,Math.min(5.5,fh*.4),.5,x0+(n===1&&it.hd==='l'?1.2:n===1||i%2===0&&i<n-1||n%2&&i===n-1?(i+1)*q-1.7:i*q+1.2),y0+1.5,z+.7,'#3f423f');}};
+    const doorsOn=(x0,y0,fw,fh,z,k,up)=>{const n=k||autoCount(fw),q=fw/n;for(let i=0;i<n;i++){box(q-.3,fh-.3,.7,x0+i*q+.15,y0+.15,z,key);box(.5,Math.min(5.5,fh*.4),.5,x0+(n===1&&it.hd==='l'?1.2:n===1||i%2===0&&i<n-1||n%2&&i===n-1?(i+1)*q-1.7:i*q+1.2),up?y0+fh-1.8-Math.min(5.5,fh*.4):y0+1.5,z+.7,'#3f423f');}}; // up: a low box on the floor has its handles at the top of the doors, a box on the wall at the bottom
     const tags=[],lit=(m,bw,bh,bd,x,y,z)=>{const o=box(bw,bh,bd,x,y,z,'#fff3cf');if(!ghost)o.material=m;return o;},glow=(bw,bh,x,yTop,z)=>{if(ghost)return;const o=new T.Mesh(new T.PlaneGeometry(bw,bh),glowM);o.position.set(x+bw/2,yTop-bh/2,z);o.renderOrder=2;G.add(o);},
       glassDoors=(x0,y0,fw,fh,z,n,hd)=>{const q=fw/n,t=1.1,k='#3a3f3d';for(let i=0;i<n;i++){const a=x0+i*q+.15,b=q-.3;for(const[u,v,s,r]of[[a,y0+.15,b,t],[a,y0+fh-t-.15,b,t],[a,y0+t,t,fh-2*t],[a+b-t,y0+t,t,fh-2*t]])box(s,r,.7,u,v,z,k);const o=lit(glassM,b-2*t,fh-2*t,.3,a+t,y0+t,z+.2);o.renderOrder=3;box(.4,5,.5,x0+(n===1?(hd==='l'?1.5:fw-1.9):i%2?i*q+1.2:(i+1)*q-1.6),y0+1.5,z+.7,'#c9ced0');}};
     const fronts=(Y0,FH,z)=>{ // kitchen sections, left to right
@@ -100,7 +100,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(bare)carcass(0,0,w,h,d);
     else if(it.type==='wallbox'){const fd=Math.max(d-.7,d*.5),o=it.vt==='o'?Math.min(it.oh||12,h-8):0;if(o)carcass(0,0,w,o,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd,unitDoors(it,w));lit(ledM,w-.8,.3,.6,.4,-.35,fd-2.2);glow(w,13,0,-.3,.12);}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
-    else if(it.type==='floorbox'){const fd=Math.max(d-.7,d*.5),n=autoCount(w),q=w/n;carcass(0,0,w,h,fd);if(it.fd)for(let i=0;i<n;i++){box(q-.3,h-.3,.7,i*q+.15,.15,fd,key);box(Math.min(6,q*.4),.4,.5,(i+.5)*q-Math.min(6,q*.4)/2,h*.68,fd+.7,'#3f423f');}else doorsOn(0,0,w,h,fd);}
+    else if(it.type==='floorbox'){const fd=Math.max(d-.7,d*.5),n=autoCount(w),q=w/n;carcass(0,0,w,h,fd);if(it.fd)for(let i=0;i<n;i++){box(q-.3,h-.3,.7,i*q+.15,.15,fd,key);box(Math.min(6,q*.4),.4,.5,(i+.5)*q-Math.min(6,q*.4)/2,h*.68,fd+.7,'#3f423f');}else doorsOn(0,0,w,h,fd,0,1);}
     else if(it.type==='arch'){const j=Math.min(3,w*.12),l=Math.min(.75,d*.2),k='#8a5a34',b='#6b4326'; // straight wood panel: 3 inch bend on both faces, 9 inch through the opening
       for(const z of[0,d-l]){box(j,h,l,0,0,z,k);box(j,h,l,w-j,0,z,k);box(w-2*j,j,l,j,h-j,z,k);}box(j-.4,h-.4,d-2*l,.2,0,l,b);box(j-.4,h-.4,d-2*l,w-j+.2,0,l,b);box(w-2*j,j-.4,d-2*l,j,h-j+.2,l,b);}
     else if(it.type==='pillar'||it.type==='beam'||it.type==='partition'){box(w,h,d,0,0,0,key);const P=pergola(it);if(P){const k='#8a5a34',H=P-h,n=Math.max(2,Math.round((w-1.5)/4.5)),q=(w-1.5)/n;box(w,1.5,d,0,h,0,k);box(w,2.5,d,0,P-2.5,0,k);for(let i=0;i<=n;i++)box(1.5,H-4,d,i*q,h+1.5,0,k);}} // the slats are drawn 1.5 inch wide, about 3 inches apart
