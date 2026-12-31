@@ -404,3 +404,13 @@ Asked: "If only 1 feet is available we can't put a door, it looks awkward. Get t
 - The reply line says what was taken from which unit. Saved kitchens are corrected when opened.
 
 Checked: Node checks on kitchens of 23 lengths with four sets of units, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 58 - a place below 10 inches is shared, never asked (31 Dec 2026)
+
+Reported with a picture: "For this 0' 8\", what should be placed?" No unit or shutter fits in 8 inches; it should be equally distributed to the other units there, the shutters under the wash basin too.
+
+- When nothing bigger is left on that side, a gap below **10 inches** is shared in equal parts (`shareLittle`) by the S corner, cutlery + thali, baskets, drawers, shutters and the shutters below the basin. The basin does not move, so only the units on the same side of it take part.
+- Oil and pan pull-outs grow only to 12 inches, an S corner to 24, a 2 ft unit to 27, a single door to 21. If nothing can grow, a closed panel fills it.
+- The reply line says who got it. The basin shutters keep the new width (`g`) while the basin stays inside them. Bigger empty places are asked first. Saved kitchens are corrected when opened.
+
+Checked: Node checks on 11 slab lengths, 3 basin places and 4 sets of units, and a phone-size Chromium window. Not checked on a real iPhone.

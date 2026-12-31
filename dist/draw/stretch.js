@@ -1,6 +1,6 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s57';
-import {toRect} from './shape.js?v=d49';
+import {FIX} from '../site/parse.js?v=s58';
+import {toRect} from './shape.js?v=d50';
 export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
@@ -18,6 +18,8 @@ export function zones(r,b){ const L=b.w,c=toRect(b,r.l,r.w,b.type==='top'?12:24)
   if(!top) for(const z of out.filter(z=>z.zone==='corner')){ // hidden behind the other slab: closed by itself with the 2 in dummy; what stands beside it is his choice
     if(z.a>DUMMY) z.a-=DUMMY; if(z.b<L-DUMMY) z.b+=DUMMY; z.zone='dummy'; if(foot&&foot.a<z.b&&foot.b>z.a){ if((foot.a+foot.b)/2<(z.a+z.b)/2) foot.b=Math.min(foot.b,z.a); else foot.a=Math.max(foot.a,z.b); if(foot.b-foot.a<MIN) foot=null; } }
   if(foot&&!top) for(const z of out.filter(z=>z.by!=null)) if(foot&&foot.a<z.b&&foot.b>z.a){ if((foot.a+foot.b)/2<(z.a+z.b)/2) foot.b=z.a; else foot.a=z.b; if(foot.b-foot.a<MIN) foot=null; }
+  // the shutters below the basin took a share of a place too small for any unit: they stay that wide while the basin is inside
+  const own=!top&&foot&&b.parts?.find(p=>p.s===1&&p.g&&p.x<=foot.a+.6&&p.x+p.w>=foot.b-.6&&!out.some(z=>z.a<p.x+p.w-.6&&z.b>p.x+.6)); if(own){ out.push({a:own.x,b:own.x+own.w,zone:'sink'}); foot=null; }
   if(foot){ if(!top){ const lo=Math.max(0,...out.filter(z=>z.b<=foot.a+.1).map(z=>z.b)),hi=Math.min(L,...out.filter(z=>z.a>=foot.b-.1).map(z=>z.a)); if(foot.a-lo<SDOOR) foot.a=lo; if(hi-foot.b<SDOOR) foot.b=hi; } out.push(foot); } // the few inches beside the basin go with its shutters, never a unit alone
   return out.sort((x,y)=>x.a-y.a); }
 export function gaps(b){ let at=0; const out=[]; for(const p of [...b.parts].filter(p=>p.x!=null).sort((x,y)=>x.x-y.x)){ if(p.x-at>.6) out.push({a:at,b:p.x}); at=Math.max(at,p.x+p.w); } if(b.w-at>.6) out.push({a:at,b:b.w}); return out; }
