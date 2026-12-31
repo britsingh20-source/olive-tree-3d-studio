@@ -570,3 +570,15 @@ Asked: "In this S corner space, from the left side it is 10.5 feet, you calculat
 - Only shutters or a pull-out on both sides: still a dummy, listed under "Not charged".
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 74 - plate rack open below, tall unit and pantry at the base unit rate (31 Dec 2026)
+
+Asked: "In the plate rack there will be no bottom sheet, for the water to drain. For the tall unit and pantry calculate with the kitchen base unit rate. No shelves in the tall unit, 3 shelves in the pantry, 20 inches deep when it is 2 feet deep."
+
+- Plate rack: the bottom board (width × depth) is taken off the sq.ft, shown in its sheet, and left out in the 3D. Example 3 ft wide × 1 ft deep: 3 sq.ft less.
+- Tall unit and pantry use the kitchen box rate on their real panel area (no factor). Their own rows in Rates are gone.
+- Pantry shelves: `PSHELF` = 20 inches deep, or the depth of the unit when that is less. 2 × 7 × 2 ft: tall unit 64 sq.ft, pantry 64 + 10 = 74 sq.ft.
+- These units now ask for their depth in the quotation when it is missing.
+- The box unit still has its own rate row; he has not said its rate.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
