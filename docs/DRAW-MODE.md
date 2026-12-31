@@ -806,3 +806,5 @@ Short project links: `#f=<file>.<key>` opens `dist/draw/plans/<file>.bin`, locke
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
 
 Version 98: the two sides of an L always meet in the corner (`meet`), also when the pen turned early or an outline was drawn. An L made before is closed when its room is opened (`closeL`).
+
+Version 99: a floor box below a TV unit whose own base box is taken away is first shown ending with the TV unit, then asked: "Fit to the TV unit" or a size, counted from the wall corner (`fitAsk`, `fitTV` in `tv.js`; `tf` 1 fits and follows the TV unit, 0 his own size). Later: "Fit to the TV unit" or "Size below the TV" in its choices.

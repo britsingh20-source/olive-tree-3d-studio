@@ -1,5 +1,5 @@
 // Olivetree's TV wall, floor to ceiling: 4 in skirting gap, base box 1 ft high and 16 in deep, wood panelling up to the lintel with a ledge 10 in below it, then PVC louver or header panel. Display boxes at the side in some.
-import {clone,create,findItem,fmt} from '../site/parse.js?v=s98';
+import {clone,create,findItem,fmt} from '../site/parse.js?v=s99';
 export const TV={gap:4,box:12,deep:16,ledge:9,board:1,below:10};
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // all parts are made again from the answers, so a new width or lintel changes every one of them
@@ -11,6 +11,20 @@ export function build(s,id){ const r=s.rooms[0],t=findItem(s,id),v=t?.tv; if(!v|
 // the base box is taken away (nb): the panelling then ends on the floor box that stands there
 function under(r,t){ const H=r.items.filter(b=>b.type==='floorbox'&&b.wall===t.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&t.x!=null&&Math.min(b.x+b.w,t.x+t.w)-Math.max(b.x,t.x)>6).map(b=>b.h); return H.length?Math.max(...H):null; }
 export const settle=(s,r)=>{ for(const t of [...r.items]) if(t.tv&&t.nb&&(under(r,t)??(t.lift??TV.gap)+(t.h??TV.box))!==t.tv.bt) build(s,t.id); };
+// ---------- a floor box below the TV unit, where its own base box is taken away: it ends exactly with the TV unit (tf 1), or has the size he gives (tf 0) ----------
+const RIGHT={back:'right',right:'front',front:'left',left:'back'};
+export function tvOver(r,b){ if(b?.type!=='floorbox'||b.off>6||b.x==null) return null; const bw=b.w??24; return r.items.find(t=>t.tv&&t.nb&&t.wall===b.wall&&t.x!=null&&t.w!=null&&Math.min(b.x+bw,t.x+t.w)-Math.max(b.x,t.x)>6)||null; }
+// which end of this side is in the corner of its L: that end never moves
+const cornerEnd=(r,b)=>{ const o=b.after!=null?r.items.find(x=>x.id===b.after):b.grp?r.items.find(x=>x.after===b.id):null; return !o||o.wall===b.wall?null:RIGHT[b.wall]===o.wall?'b':'a'; };
+export function tvSpan(r,b,t=tvOver(r,b)){ if(!t) return null; const c=cornerEnd(r,b),a=c==='a'?b.x:t.x,e=c==='b'?b.x+b.w:t.x+t.w; return e-a>=18?{x:a,w:e-a,c}:null; }
+export function fitTV(r,b){ const q=tvSpan(r,b); if(!q) return false; if(b.w==null||Math.abs(q.w-b.w)>.05) b.dc=null; b.x=q.x; b.w=q.w; b.tf=1; b.drawn={...b.drawn,w:0}; if(b.fs) b.fs=null; return true; }
+export function fitAll(r,before){ for(const b of r.items) if(b.tf===1){ const o=before?.items.find(x=>x.id===b.id),t=tvOver(r,b); if(!t){ delete b.tf; continue; } if(o&&o.tf===1&&(o.w!==b.w||o.x!==b.x)) b.tf=0; } }
+export const refit=r=>{ for(const b of r.items) if(b.tf===1) fitTV(r,b); };
+// lengths are told from the wall corner, like the TV unit itself; of an L the other side may stand in that corner (off)
+const wallLen=(r,b)=>['back','front'].includes(b.wall)?r.l:r.w,offOf=(r,b,q)=>q.c==='a'?b.x:q.c==='b'?wallLen(r,b)-b.x-b.w:0;
+export function fitAsk(s,r,G){ for(const b of G){ const t=tvOver(r,b),q=t&&tvSpan(r,b,t); if(!q||b.tf!=null) continue; const f=v=>fmt(v,s.unit),off=offOf(r,b,q),L=q.w+off,max=q.c?wallLen(r,b):wallLen(r,b)-q.x,set=(st,v)=>{ if(v-off<12) return no(st,'That is too small.'); if(v>max+.6) return no(st,'Only '+f(max)+' is there on this wall.'); const c=clone(st),x=findItem(c,b.id),w=v-off; x.x=q.c==='b'?b.x+b.w-w:q.c?b.x:q.x; x.w=w; x.tf=0; x.dc=null; x.fs=null; x.drawn={...x.drawn,w:0}; c.target=x.id; return done(c,'Floor box below the TV: '+f(v)+(v>L+.6?', '+f(v-L)+' more than the TV unit':v<L-.6?', '+f(L-v)+' less than the TV unit':'')); };
+    return {id:b.id+'tvfit',kind:'num',on:b.id,mark:{id:b.id},pop:true,text:'Floor box below the TV: fit to the TV unit, or say the size?',say:'Fit to the TV unit, or say the size?',set,opts:[act('Fit to the TV unit',f(L)+', ends with the TV',/\bfit|\btv\b|exact|same|^(yes|ok|okay)\b/,st=>{ const c=clone(st),x=findItem(c,b.id); fitTV(c.rooms[0],x); c.target=x.id; return done(c,'Floor box fits the TV unit: '+f(L)); }),...[12,24,36].map(k=>L+k).filter(v=>v<=max).map(v=>act(f(v),f(v-L)+' more than the TV',/^$/,st=>set(st,v)))]}; } return null; }
+export const fitMore=(r,b)=>tvSpan(r,b)?[act(b.tf===1?'Size below the TV':'Fit to the TV unit',b.tf===1?'fits the TV now':fmt(tvSpan(r,b).w+offOf(r,b,tvSpan(r,b)))+', ends with the TV',/\bfit|below the tv/,st=>{ const c=clone(st),x=findItem(c,b.id); if(b.tf===1) x.tf=null; else fitTV(c.rooms[0],x); c.target=x.id; return done(c,...(b.tf===1?[]:['Floor box fits the TV unit'])); })]:[];
 export const isTV=it=>it.type==='tvunit';
 export const parts=(r,id)=>r.items.filter(x=>x.rp&&x.on===id);
 export function start(st,id){ const c=clone(st),r=c.rooms[0],t=findItem(c,id); r.items=r.items.filter(x=>!(x.on===id&&(x.rp||x.type==='panel'))); Object.assign(t,{tv:{},nb:0,tsel:null,h:TV.box,d:TV.deep,lift:TV.gap}); if(t.drawn){ t.drawn.d=0; t.drawn.h=0; } c.target=id; return c; }
