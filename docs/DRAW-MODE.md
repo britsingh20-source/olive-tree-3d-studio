@@ -776,6 +776,6 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 - `model.js`: every door, drawer, basket and pull-out carries `userData.leaf` (kind, place, size, handle side). `walk.js` joins the other boxes per unit and turns or slides each leaf by itself.
 - Tour: hall, kitchen, dining, bedrooms; each unit is a step with name and size. Tap a door to open it, tap the floor or use the round pad to walk. A* over a 4 inch grid keeps the walk out of walls and units.
 - "Finish" gives a colour to one unit (masala box, plate rack and display box have their own); kept on the phone; "Send finishes" shares the list. Until then the colours are only for the time being.
-- Room heights are not measured, so the ceiling is drawn at 11 feet. Doors come from the plan; `plan.pass` is an open space between rooms. No doors marked: the side with an arch, a pergola or an open kitchen is open.
+- Room heights are not measured, so the ceiling is drawn at 11 feet. Doors come from the plan; `plan.pass` is an open space between rooms. No doors marked (`openings`): the side with an arch, a pergola or an open kitchen is open, then every closed room gets a door, over a passage when there is a space of 2.5 to 9 feet between the rooms. Without `#p=` the page opens a home from this phone's drawings, so `/walk/` alone is a short link.
 
 Checked: Node checks, a path between all steps of a real plan, and a phone-size Chromium window. Not checked on a real iPhone.
