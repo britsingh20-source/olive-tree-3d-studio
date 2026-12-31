@@ -703,3 +703,13 @@ He gave the ledge rate per running foot.
 - The rate went to his phone by a private `#r=` link, not into this repo.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 87 - floor boxes in a corner (31 Dec 2026)
+
+Asked with a picture of two floor boxes in a corner: "Why three handles?" The 3 feet box had two doors, one of them hidden behind the box on the next wall; its handle still showed.
+
+- `freeFront` in `parse.js`: the part of a floor box's front that no unit on the next wall covers. Doors or drawers are drawn only there; the covered part is a closed panel without a handle.
+- A floor box with one door gets "Handle on the left side / right side".
+- The sq.ft in the quotation is not changed: the full front is still counted. He has not said yet if the covered part should be taken off.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

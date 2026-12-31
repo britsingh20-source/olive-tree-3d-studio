@@ -1,14 +1,14 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s86';
-import {question,choose,answer} from '../site/advise.js?v=s86';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d78';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d78';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d78';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d78';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d78';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d78';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d78';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d78';
+import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s87';
+import {question,choose,answer} from '../site/advise.js?v=s87';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d79';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d79';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d79';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d79';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d79';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d79';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d79';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d79';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -220,7 +220,7 @@ function more(r,it,G){
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
   if(it.type==='partition'&&it.h!=null){ const A=archReady(r).filter(g=>g.by); const pg=pergMore(it),a=A.length?[act('Entrance arch','wood, '+(A.length>1?'fits the gap':'fits the '+fmt(A[0].w)+' gap'),ARCH,archStart)]:[]; K.unshift(...(pergola(it)?[...a,...pg]:[...pg,...a])); }
   if(isHall(r)) for(const [t,l,re] of [['tvunit','TV unit',/\btv\b/],['floorbox','Floor box',/floor/],['panel','Wall panelling',/panel/]]) K.unshift(act(r.items.some(x=>t==='panel'?x.wp:x.type===t)?'Another '+l[0].toLowerCase().replace('t','T')+l.slice(1):l,{panel:'on the wall',floorbox:'low box on the floor'}[t]||'our TV design',re,st=>{ const c=clone(st); c.want=t; return done(c,l); }));
-  K.unshift(...archMore(it),...hallMore(it));
+  K.unshift(...archMore(it),...hallMore(it,r));
   K.splice(K[0]?.label==='Turn this unit'?1:0,0,...leafMore(it),...coverMore(it));
   opts.unshift(...sizeMore(it,'ft'));
   if(it.type==='pantry'&&it.shelves) opts.push(act('Change the shelves',it.shelves+' now',/shelf|shelves/,st=>{const c=clone(st);findItem(c,it.id).shelves=null;c.target=it.id;return done(c);}));
@@ -244,7 +244,7 @@ function hallAsk(s,r,it){ const f=v=>fmt(v,s.unit),B={on:it.id,mark:{id:it.id},p
   if(!P&&it.d==null) return ask1('d','depth',8,30,[[16,'like our TV box'],[18],[14],[20]]);
   const p=P?it:r.items.find(x=>x.wp&&x.w!=null&&x.h!=null&&!x.k?.fb&&boxBelow(r,x)?.id===it.id),b=p&&!p.k?.fb&&boxBelow(r,p); if(p&&b){ const set=(st,no)=>{ const c=clone(st),x=findItem(c,p.id); x.k={...x.k,fb:1}; x.nt=no; c.target=it.id; return done(c,no?'No panelling behind the floor box':'Wall panelling also behind the floor box'); }; return {id:p.id+'hallfb',kind:'choice',on:p.id,mark:{id:p.id},pop:true,text:'Wall panelling: does it also come behind the floor box?',say:'Does the panelling come behind the floor box?',opts:[act('No, not behind the box','that part is not charged',/^no\b|\bnot\b|above|start/,st=>set(st,1)),act('Yes, full wall','also behind the box',/^yes\b|full|behind/,st=>set(st,0))]}; }
   return null; }
-const hallMore=it=>{ const re=(l,k,d,rx)=>act(l,d,rx,st=>{ const c=clone(st),x=findItem(c,it.id); if(k==='w') x.drawn={...x.drawn,w:1}; else x[k]=null; if(k==='h'&&x.wp) x.ly=null; c.target=x.id; return done(c); }),lq=(l,d,rx,v)=>act(l,d,rx,st=>{ const c=clone(st),x=findItem(c,it.id); x.lq=v; c.target=x.id; return done(c); }); if(it.wp) return [...(it.lg>0?[lq('Change the ledge height',ledges(it).map(y=>fmt(y)).join(', ')+' now',/ledge.*(height|up|down)|(height|move).*ledge/,0),lq('Change the ledge depth',fmt(it.ld||LEDGE)+' now',/ledge.*(depth|deep)|depth.*ledge/,'d')]:[]),re(it.lg>0?'Change the ledges':'Add a ledge','lg',it.lg>0?it.lg+' now':'on the panelling',/ledge/),re('Change its height','h',fmt(it.h)+' from the floor',/height/),re('Change its width','w',fmt(it.w),/width|wide|length/)]; if(it.type!=='floorbox') return []; return [act(it.fd?'Make it shutters':'Make it drawers',it.fd?'drawers now':'shutters now',it.fd?/shutter|door/:/drawer/,st=>{ const c=clone(st),x=findItem(c,it.id); x.fd=x.fd?0:1; c.target=x.id; return done(c,'Floor box with '+(x.fd?'drawers':'shutters')); }),re('Change its height','h',fmt(it.h),/height/),re('Change its width','w',fmt(it.w),/width|wide|length/),re('Change its depth','d',fmt(it.d),/depth|deep/)]; };
+const hallMore=(it,r)=>{ const re=(l,k,d,rx)=>act(l,d,rx,st=>{ const c=clone(st),x=findItem(c,it.id); if(k==='w') x.drawn={...x.drawn,w:1}; else x[k]=null; if(k==='h'&&x.wp) x.ly=null; c.target=x.id; return done(c); }),lq=(l,d,rx,v)=>act(l,d,rx,st=>{ const c=clone(st),x=findItem(c,it.id); x.lq=v; c.target=x.id; return done(c); }); if(it.wp) return [...(it.lg>0?[lq('Change the ledge height',ledges(it).map(y=>fmt(y)).join(', ')+' now',/ledge.*(height|up|down)|(height|move).*ledge/,0),lq('Change the ledge depth',fmt(it.ld||LEDGE)+' now',/ledge.*(depth|deep)|depth.*ledge/,'d')]:[]),re(it.lg>0?'Change the ledges':'Add a ledge','lg',it.lg>0?it.lg+' now':'on the panelling',/ledge/),re('Change its height','h',fmt(it.h)+' from the floor',/height/),re('Change its width','w',fmt(it.w),/width|wide|length/)]; if(it.type!=='floorbox') return []; return [act(it.fd?'Make it shutters':'Make it drawers',it.fd?'drawers now':'shutters now',it.fd?/shutter|door/:/drawer/,st=>{ const c=clone(st),x=findItem(c,it.id); x.fd=x.fd?0:1; c.target=x.id; return done(c,'Floor box with '+(x.fd?'drawers':'shutters')); }),...(!it.fd&&(V=>autoCount(V.b-V.a)===1)(freeFront(r,it))?[act('Handle on the '+(it.hd==='l'?'right':'left')+' side',(it.hd==='l'?'left':'right')+' now',/handle/,st=>{ const c=clone(st),x=findItem(c,it.id); x.hd=x.hd==='l'?'r':'l'; c.target=x.id; return done(c,'Handle on the '+(x.hd==='l'?'left':'right')); })]:[]),re('Change its height','h',fmt(it.h),/height/),re('Change its width','w',fmt(it.w),/width|wide|length/),re('Change its depth','d',fmt(it.d),/depth|deep/)]; };
 // ---------- partition wall: length as drawn or said, then thickness and height ----------
 function partAsk(s,r,G){ const f=v=>fmt(v,s.unit),mk=(x,k,text,opts,all,inch)=>{ const set=(st,v)=>{ if(k==='d'&&v>18) return no(st,'That is too thick for a wall. Say 4.5 inch or 9 inch.'); const c=clone(st); for(const y of all?group(room(c),findItem(c,x.id)):[findItem(c,x.id)]){ y[k]=v; if(y.drawn) y.drawn[k]=0; } c.target=x.id; const m=group(room(c),findItem(c,x.id)).find(y=>y.ret!=null); if(k==='h'&&m&&findItem(c,m.ret)){ c.target=m.ret; m.ret=null; } return done(c,'Partition wall: '+{w:'length',d:'thickness',h:'height'}[k]+' '+f(v)); };
     return {id:x.id+'part'+k,kind:'num',inch,on:x.id,mark:{id:x.id},pop:true,text,say:text.split('? ')[0]+'?',set,opts:opts.map(([l,v,d,re])=>act(l,d||'',re||/^$/,st=>set(st,v)))}; };
