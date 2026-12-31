@@ -625,3 +625,15 @@ He gave the rates of the pergola (per sq.ft) and the arch panel (per running foo
 - Pergola: length × height, per sq.ft. The rates went to his phone by a private `#r=` link, not into this repo.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 79 - living hall: wall panelling and floor box (31 Dec 2026)
+
+Asked: "In the living area hall we should provide a wall panelling, then a floor box."
+
+- A room named living or hall starts with "What comes in this hall?": Wall panelling, Floor box, TV unit, and the others. No kitchen slab question. Both are also offered after every unit there, under Add, and by voice in every room except where the words mean something else.
+- **Wall panelling** (`panel` with `wp`): tap the wall, width, height (lintel 7 feet, or to the ceiling when known). Charged as wall panelling, also when a TV unit is on that wall.
+- **Floor box** (`floorbox`): "floor box" is taken as a low box on the floor against the wall. Width, height, depth; shutters or drawers (`fd`). Real panel area: 2 sides, top and bottom, back, front. Own row in Rates.
+- When the box stands in front of the panelling it asks if the panelling also comes behind it. No: only that piece is left out (`nt`, `notch()`), in the 3D and in the sq.ft. Beside the box the panelling goes down to the floor.
+- A choice that asks for a place turns the pen off, so a tap on the floor places the unit.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

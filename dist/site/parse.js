@@ -13,6 +13,7 @@ export const TYPES = {
   top:{label:'Top unit',need:'whd',w:96,h:24,d:12,lift:57,sq:1},
   tvunit:{label:'TV unit',need:'whd',w:72,h:18,d:16,sq:1},
   panel:{label:'Wall panel',need:'wh',w:96,h:96,d:1.5,sq:1},
+  floorbox:{label:'Floor box',need:'whd',w:72,h:18,d:16,sq:1}, // low box on the floor in the living hall, shutters or drawers
   ledge:{label:'Ledge',need:'whd',w:72,h:2,d:9,lift:82},
   display:{label:'Display box',need:'whd',w:15,h:66,d:12,lift:16,sq:1},
   entpanel:{label:'Entrance panelling',need:'wh',w:60,h:96,d:1.5,sq:1},
@@ -55,6 +56,7 @@ add('item','wardrobe','wardrobe|wardrobes|ward robe|wardrop|wardrope|wardroom|wa
 add('item','loft','loft unit|loft box|loft|lofts|lost|loft area|lofted|லாஃப்ட்|லாப்ட்|லாஃப்ட்|லோஃப்ட்');
 add('item','tall','tall unit|tall');
 add('item','pantry','pantry|pantry unit|tall pantry|pantry shelf|pantry shelves|pantry rack');
+add('item','floorbox','floor box|floor boxes|floorbox|flour box|floor unit|floor storage|low box|low unit');
 add('item','wallbox','wall box|wall boxes|wallbox|wall hung box|wall hanging box|hanging box|side box|wall mounted box');
 add('item','boxunit','box unit|open box unit|open closed box|open and closed box|open and close box|side box unit');
 add('item','base','base unit|base|bottom unit|base cabinet|base box|bottom box|counter|counter top|countertop|lower unit');
@@ -246,10 +248,12 @@ export function curRoom(s){ return s.rooms[s.cur]||room(s,'Room 1'); }
 export const findItem = (s,id) => curRoomRO(s)?.items.find(i=>i.id===id)||null;
 const curRoomRO = s => s.rooms[s.cur]||null;
 const TVNAME={panel:'TV panelling',band:'TV panelling above the ledge',ledge:'TV ledge',side:'Side display box'};
-export function itemName(r,it){ if(it.rp) return it.rp==='top'?(it.pk==='hd'?'Header panel':'PVC louver'):TVNAME[it.rp]; if(it.tv) return 'TV base box'; const same=r.items.filter(x=>x.type===it.type); if(it.type==='wallbox'){ const o=openBox(it),k=same.filter(x=>openBox(x)===o); return (o?'Open box':'Wall box')+(k.length>1?' '+(k.indexOf(it)+1):''); } return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
+export function itemName(r,it){ if(it.rp) return it.rp==='top'?(it.pk==='hd'?'Header panel':'PVC louver'):TVNAME[it.rp]; if(it.tv) return 'TV base box'; if(it.wp){ const k=r.items.filter(x=>x.wp); return 'Wall panelling'+(k.length>1?' '+(k.indexOf(it)+1):''); } const same=r.items.filter(x=>x.type===it.type); if(it.type==='wallbox'){ const o=openBox(it),k=same.filter(x=>openBox(x)===o); return (o?'Open box':'Wall box')+(k.length>1?' '+(k.indexOf(it)+1):''); } return TYPES[it.type].label+(same.length>1?' '+(same.indexOf(it)+1):''); }
 // a wall box without shutters: p = place not chosen yet, w = on the wall, g = fills the space from the slab to the top boxes
 // pergola partition: slats standing on the partition wall, up to this height from the floor (lintel level); nothing above it
 export const LINTEL=84,pergola=it=>it.type==='partition'&&it.pg>0&&it.h!=null&&it.pg>it.h+3?it.pg:0;
+// wall panelling left out behind the floor box (nt): the piece that is cut out, from the left end of the panelling
+export function notch(r,p){ if(!p.wp||!p.nt||p.x==null||p.w==null) return null; const b=r.items.find(b=>b.type==='floorbox'&&b.wall===p.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&Math.min(b.x+b.w,p.x+p.w)-Math.max(b.x,p.x)>1); if(!b) return null; const a=Math.max(b.x,p.x)-p.x,e=Math.min(b.x+b.w,p.x+p.w)-p.x; return {x:a,w:e-a,h:Math.min(b.h,(p.h??999)-6)}; }
 export const openBox=it=>it.type==='wallbox'&&['p','w','g'].includes(it.vt);
 export function create(s,type){
   const r=curRoom(s), it={id:s.seq++,type,w:null,h:null,d:null,wall:type==='entpanel'&&!s.facing?'front':s.wall,wallSet:false,x:null,fr:null,lift:null,on:null,beside:null,doors:null,drawers:null,shelves:null,cover:false,sk:null,ct:null,parts:[],notes:[]};

@@ -1,15 +1,16 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s78';
-import {toRect} from './shape.js?v=d70';
-import {turnAct,canTurn} from './move.js?v=d70';
-import {MICA} from './mica.js?v=d70';
-import {archStart} from './arch.js?v=d70';
-import {along} from './talk.js?v=d70';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s79';
+import {toRect} from './shape.js?v=d71';
+import {turnAct,canTurn} from './move.js?v=d71';
+import {MICA} from './mica.js?v=d71';
+import {archStart} from './arch.js?v=d71';
+import {along} from './talk.js?v=d71';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
-const HEAD={wallbox:['Wall box','with shutters',/^(?!.*open).*(wall ?box|hanging|side box|\bbox\b(?! unit))/],openbox:['Open box','no shutters',/open.*box|box.*open|without shutter|no shutter/],pantry:['Pantry unit','shelves inside, with doors',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};
-export function addAsk(s,kitchen,more){ const L=kitchen?['wallbox','openbox','boxunit','pantry','tall','crockery','fridge']:['wallbox','openbox','wardrobe','dresser','study','crockery','shoe','pooja'];
-  return {id:'addwhat',kind:'choice',text:'What do you want to add?',say:'What do you want to add?',opts:[...(kitchen?[]:[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]),...L.map(t=>act(...HEAD[t],st=>{const c=clone(st);c.add=null;c.want=t;return done(c,HEAD[t][0]);})),act(kitchen?'Slab':'Something else','draw with the pen',/slab|pen|draw|something|other/,st=>{const c=clone(st);c.add=null;c.target=null;return {...done(c),pen:true};}),...(kitchen?[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]:[]),...more,act('Nothing','go back',/^(no|nothing|cancel|back|close)\b/,st=>{const c=clone(st);c.add=null;return done(c);})]}; }
+export const isHall=r=>/living|\bhall\b/i.test(r?.name||'')&&!/dining|kitchen/i.test(r.name);
+const HEAD={panel:['Wall panelling','on the wall',/panel/],floorbox:['Floor box','low box on the floor',/floor|low box/],tvunit:['TV unit','our TV design',/\btv\b|television/],wallbox:['Wall box','with shutters',/^(?!.*open).*(wall ?box|hanging|side box|\bbox\b(?! unit))/],openbox:['Open box','no shutters',/open.*box|box.*open|without shutter|no shutter/],pantry:['Pantry unit','shelves inside, with doors',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};
+export function addAsk(s,kitchen,more){ const L=isHall(room(s))?['panel','floorbox','tvunit','wallbox','openbox','crockery','shoe','pooja']:kitchen?['wallbox','openbox','boxunit','pantry','tall','crockery','fridge']:['wallbox','openbox','wardrobe','dresser','study','crockery','shoe','pooja'];
+  return {id:'addwhat',kind:'choice',text:'What do you want to add?',say:'What do you want to add?',opts:[...(kitchen||isHall(room(s))?[]:[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]),...L.map(t=>act(...HEAD[t],st=>{const c=clone(st);c.add=null;c.want=t;return done(c,HEAD[t][0]);})),act(kitchen?'Slab':'Something else','draw with the pen',/slab|pen|draw|something|other/,st=>{const c=clone(st);c.add=null;c.target=null;return {...done(c),pen:true};}),...(kitchen||isHall(room(s))?[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]:[]),...more,act('Nothing','go back',/^(no|nothing|cancel|back|close)\b/,st=>{const c=clone(st);c.add=null;return done(c);})]}; }
 // Open box without shutters that stands on the slab and fills the space up to the top boxes: for the kettle, the mixie (vt 'g').
 // Its height always follows that space.
 const hit=(p,q)=>Math.min(p.x1,q.x1)-Math.max(p.x0,q.x0)>1&&Math.min(p.z1,q.z1)-Math.max(p.z0,q.z0)>1,rect=(r,o,d)=>toRect({...o,w:o.w??12},r.l,r.w,d);
