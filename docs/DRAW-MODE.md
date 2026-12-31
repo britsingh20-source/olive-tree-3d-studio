@@ -755,3 +755,10 @@ Checked: Node checks and drawing an L in a phone-size Chromium window. Not check
 - "No loft" and "concrete slab" now count for all sides of an L wardrobe.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 92: breadth of a wardrobe
+
+- A finished wardrobe, dresser, study, shoe unit, pooja, shelf or bed has "Change its breadth" (`broadAsk`, transient `bq`). It offers only the free length on that wall and grows to the free side.
+- A narrow unit (not much broader than deep) also has "Fix it on the back wall" and so on (`fixAct`, `turnUnit(s,id,to)`): for a unit drawn sideways by mistake. If it is under 18 inches the breadth is asked next. Under 18 inches these two come first in the list.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

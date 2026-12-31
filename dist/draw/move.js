@@ -1,8 +1,8 @@
 // The Move button: slide any unit and see the free length on each side. Room inches; units never go through each other.
-import {space,inWay} from './add.js?v=d83';
-import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s91';
-import {archTo,archMoveText} from './arch.js?v=d83';
-import {toRect} from './shape.js?v=d83';
+import {space,inWay} from './add.js?v=d84';
+import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s92';
+import {archTo,archMoveText} from './arch.js?v=d84';
+import {toRect} from './shape.js?v=d84';
 const room=s=>s.rooms[0], len=(r,w)=>['back','front'].includes(w)?r.l:r.w, uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c), AX={x:['x0','x1'],z:['z0','z1']};
 const flat=w=>w==='back'||w==='front', free=(it,g)=>(g.off||0)>.5||it.type==='partition'||it.type==='arch';
 // give every unit its own place first, so moving one never shifts another
@@ -33,10 +33,12 @@ function turnOnWall(s,it,r,c){ const w=c.me.w,d=it.d??c.me.d,cx=(c.q.x0+c.q.x1)/
   for(const W of near){ const n=len(r,W); if(w>n+.05) continue; const at=v=>({back:{x0:v,x1:v+w,z0:0,z1:d},front:{x0:v,x1:v+w,z0:r.w-d,z1:r.w},left:{x0:0,x1:d,z0:v,z1:v+w},right:{x0:r.l-d,x1:r.l,z0:v,z1:v+w}})[W],[p,m]=flat(W)?['x0','x1']:['z0','z1'],c0=(flat(W)?cx:cz)-w/2,ok=v=>{const q=at(v);return !c.obs.some(o=>uni(q.x0,q.x1,o.x0,o.x1)>.1&&uni(q.z0,q.z1,o.z0,o.z1)>.1);},v=[c0,0,n-w,...c.obs.flatMap(o=>[o[m],o[p]-w])].map(v=>Math.max(0,Math.min(n-w,v))).filter(ok).sort((a,b)=>Math.abs(a-c0)-Math.abs(b-c0))[0]; if(v==null) continue;
     it.wall=W; it.x=W==='left'||W==='front'?n-v-w:v; it.off=0; it.fs=null; it.after=null; it.fit=0; it.fr=null; it.beside=null; it.hold=it.w; return s; }
   return null; }
-export function turnUnit(state,id){ const s=freeze(clone(state)),it=findItem(s,id),r=room(s),c=canTurn(it)&&scene(s,id); if(!c) return null; if(it.type==='wallbox') return turnOnWall(s,it,r,c); const W={back:'right',right:'front',front:'left',left:'back'}[it.wall],w=c.me.w,d=it.d??c.me.d,dx=flat(W)?w:d,dz=flat(W)?d:w,cx=(c.q.x0+c.q.x1)/2-dx/2,cz=(c.q.z0+c.q.z1)/2-dz/2; if(dx>r.l+.05||dz>r.w+.05) return null;
+export function turnUnit(state,id,to){ const s=freeze(clone(state)),it=findItem(s,id),r=room(s),c=canTurn(it)&&scene(s,id); if(!c) return null; if(it.type==='wallbox') return turnOnWall(s,it,r,c); const W=to||{back:'right',right:'front',front:'left',left:'back'}[it.wall],w=c.me.w,d=it.d??c.me.d,dx=flat(W)?w:d,dz=flat(W)?d:w,cx=(c.q.x0+c.q.x1)/2-dx/2,cz=(c.q.z0+c.q.z1)/2-dz/2; if(dx>r.l+.05||dz>r.w+.05) return null;
   const X=[cx,0,r.l-dx,...c.obs.flatMap(o=>[o.x1,o.x0-dx])].map(v=>Math.max(0,Math.min(r.l-dx,v))),Z=[cz,0,r.w-dz,...c.obs.flatMap(o=>[o.z1,o.z0-dz])].map(v=>Math.max(0,Math.min(r.w-dz,v))); let best=null;
-  for(const x of X) for(const z of Z){ if(c.obs.some(o=>uni(x,x+dx,o.x0,o.x1)>.1&&uni(z,z+dz,o.z0,o.z1)>.1)) continue; const back={back:z,left:x,right:r.l-x-dx,front:r.w-z-dz}[W],k=Math.hypot(x-cx,z-cz)-(back<.1?14:0); if(!best||k<best.k-.01) best={k,x,z,back}; }
+  for(const x of X) for(const z of Z){ if(c.obs.some(o=>uni(x,x+dx,o.x0,o.x1)>.1&&uni(z,z+dz,o.z0,o.z1)>.1)) continue; const back={back:z,left:x,right:r.l-x-dx,front:r.w-z-dz}[W],k=Math.hypot(x-cx,z-cz)-(back<.1?to?1e4:14:0); if(!best||k<best.k-.01) best={k,x,z,back}; }
   if(!best) return null; it.wall=W; it.x={back:best.x,left:r.w-best.z-dz,right:best.z,front:r.l-best.x-dx}[W]; it.off=best.back<.1?0:best.back; it.fs=null; it.after=null; it.fit=0; it.fr=null; it.beside=null; it.hold=it.w; return s; }
+// Drawn sideways by mistake: put its back straight on the other wall, so that it faces the room from there.
+export const fixAct=(r,it)=>['back','left','right','front'].filter(w=>w!==it.wall&&flat(w)!==flat(it.wall)&&(w!=='front'||r.items.some(x=>x.wall==='front'))).map(w=>({label:'Fix it on the '+WALLS[w].toLowerCase(),detail:'faces '+{back:'the front',left:'the right side',right:'the left side',front:'the back'}[w],re:new RegExp('\\b'+w+'\\b.*\\bwall\\b|\\bfac(e|ing)\\b.*\\b'+{back:'front',left:'right',right:'left',front:'back'}[w]+'\\b'),fn:st=>{ const o=turnUnit(st,it.id,w); if(!o) return {state:st,changes:[],notes:[],understood:false,why:'There is no free place on the '+WALLS[w].toLowerCase()+'. Move or delete something there first.'}; const x=findItem(o,it.id); if(x.w<18) x.bq=1; return done(o,'Fixed on the '+WALLS[w].toLowerCase()); }}));
 export const turnAct=id=>({label:'Turn this unit',detail:'faces the next side',re:/\b(turn|rotate)\b/,fn:st=>{ const mv=st.mv,o=turnUnit(st,id); if(!o) return {state:st,changes:[],notes:[],understood:false,why:'There is no place to turn it here. Move it to a free place first.'}; const n=findItem(o,id),bad=n.vt==='g'&&n.type==='wallbox'&&(!space(room(o),n)?'It would come off the slab.':inWay(room(o),n)&&'The '+inWay(room(o),n)+' is there.'); if(bad) return {state:st,changes:[],notes:[],understood:false,why:'I cannot turn it here. '+bad}; if(mv!=null) o.mv=mv; return done(o,n.type==='wallbox'?'Fixed on the '+WALLS[n.wall].toLowerCase():'Turned'); }});
 export const cornerOf=(s,id)=>{ const c=scene(freeze(clone(s)),id); return c&&{x0:c.q.x0,z0:c.q.z0}; };
 // the free length on each side, with where to draw it

@@ -1,16 +1,16 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s91';
-import {question,choose,answer} from '../site/advise.js?v=s91';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d83';
-import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d83';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d83';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d83';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d83';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d83';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d83';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d83';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d83';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d83';
+import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s92';
+import {question,choose,answer} from '../site/advise.js?v=s92';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d84';
+import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d84';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d84';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d84';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d84';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d84';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d84';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d84';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d84';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d84';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -183,6 +183,7 @@ function askNext(s){
   if(loose.length){
     if(G.length===1) return {id:it.id+'size',kind:'sizes',text:n+': length, depth and height? You drew '+f(it.w)+(it.d!=null?' × '+f(it.d):' long')+'.',say:'Length, depth and height?',opts:[keep(['w','d'],'Keep '+f(it.w)+(it.d!=null?' × '+f(it.d):''))]};
     const x=loose[0]; return {id:x.id+'len',kind:'sizes',on:x.id,mark:{id:x.id},pop:true,text:'Length of this side? You drew '+f(x.w)+'.',say:'Length of this side?',opts:[act('Keep '+f(x.w),'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b(?!.*\ball\b)/,st=>{const c=clone(st);findItem(c,x.id).drawn.w=0;return done(c,n+': '+f(x.w)+' kept');}),act('Keep all','as drawn',/all/,st=>{const c=clone(st);for(const y of group(room(c),findItem(c,it.id)))y.drawn={};return done(c,n+': sizes kept as drawn');})]}; }
+  if(it.bq){ const q=broadAsk(s,r,it,n); if(q) return q; }
   if(it.type==='wardrobe'){ const q=wardAsk(s,r,it)||shutAsk(s,r,it,G); if(q) return q; }
   const m=G.find(x=>missing(r,x).length);
   if(it.type==='base') for(const [k,nm,vals] of [['h','Height below the slab',[30,32,36]],['d','Depth',[24,18]]]){ if(k==='d'&&G.length<2) continue; const nd=G.find(x=>x[k]==null); if(!nd) continue; // every side has its own height and depth
@@ -209,6 +210,11 @@ function askNext(s){
   if(q&&!q.id.startsWith('next')){ if(it.type==='base') q={...q,text:q.text.replace(/base unit/i,x=>x[0]==='B'?'Kitchen slab':'kitchen slab').replace('Base unit 1','Kitchen slab')}; if(m&&G.length>1) q={...q,text:q.text.replace(/ \d+(?= (height|depth))/,'')}; return {...q,on:(m||it).id}; }
   const opts=more(r,it,G);
   return {id:'next'+r.items.length+it.id,kind:'choice',text:n+' is ready. What next?',say:n+' is ready. What next?',opts}; }
+// Breadth of a finished unit, along the wall behind it. Only the free length is offered; it grows to the side that is free.
+const BROAD=['wardrobe','dresser','study','shoe','pooja','shelf','bed'];
+function broadAsk(s,r,it,n){ const f=v=>fmt(v,s.unit),sd=sidesOf(s,it.id),max=Math.min(wlen(r,it.wall),it.w+(sd||[]).reduce((t,x)=>t+Math.max(0,x.free||0),0)); const set=(st,v)=>{ if(v<6) return no(st,'That is too small.'); if(v>max+.6) return no(st,'Only '+f(max)+' is free here. Say a smaller breadth, or move the unit first.'); const c=clone(st),x=findItem(c,it.id); x.bq=0; x.ds=null; c.target=x.id; if(Math.abs(v-x.w)<.05) return done(c,n+': breadth '+f(v)); const o=reply(c,null,'width '+Math.min(v,max)+' inches'); if(o.understood&&it.x!=null&&!it.grp&&sd?.length>1){ const y=findItem(o.state,it.id),lo=it.x-sd.find(g=>g.dir===(it.wall==='back'||it.wall==='right'?-1:1)).free; y.x=Math.max(lo,Math.min(lo+max-y.w,it.x)); } return o.understood?{...o,changes:[n+': breadth '+f(Math.min(v,max))]}:o; };
+  return {id:it.id+'broad',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:n+': breadth? It is '+f(it.w)+' now.',say:n+', what breadth?',set,opts:[act('Keep '+f(it.w),'',/^(yes|ok|okay|keep|same)\b/,st=>set(st,it.w)),...[18,24,30,36,48,60,72,84,96].filter(v=>v<=max-.6&&Math.abs(v-it.w)>.6).map(v=>act(f(v),'',/^$/,st=>set(st,v))),...(max>it.w+.6?[act('Full free space',f(max),/full|whole|fill|all/,st=>set(st,max))]:[])]}; }
+const broadMore=it=>BROAD.includes(it.type)&&it.w!=null&&!it.rp&&it.on==null?[act('Change its breadth',fmt(it.w)+' now',/breadth|width|wide|length/,st=>{ const c=clone(st),x=findItem(c,it.id); x.bq=1; c.target=x.id; return done(c); })]:[];
 // choices once a unit is complete
 function more(r,it,G){
   const opts=[act('Draw another','',/\bdraw\b|another|next|more/,st=>{const c=clone(st);c.target=null;return {...done(c),pen:true};})], b0=it.type==='base'?it:isKitchen(r)?r.items.find(x=>x.type==='base'&&!(x.off>6)):null, B0=(b0?group(r,b0):[]).filter(b=>!(b.off>6)),low=Math.min(...B0.map(b=>b.h??999)), B=B0.filter(b=>!(b.h!=null&&b.h>=low+7)), K=[]; // no top boxes over a raised island or bar counter
@@ -225,7 +231,9 @@ function more(r,it,G){
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
   if(it.type==='partition'&&it.h!=null){ const A=archReady(r).filter(g=>g.by); const pg=pergMore(it),a=A.length?[act('Entrance arch','wood, '+(A.length>1?'fits the gap':'fits the '+fmt(A[0].w)+' gap'),ARCH,archStart)]:[]; K.unshift(...(pergola(it)?[...a,...pg]:[...pg,...a])); }
   if(isHall(r)) for(const [t,l,re] of [['tvunit','TV unit',/\btv\b/],['floorbox','Floor box',/floor/],['panel','Wall panelling',/panel/]]) K.unshift(act(r.items.some(x=>t==='panel'?x.wp:x.type===t)?'Another '+l[0].toLowerCase().replace('t','T')+l.slice(1):l,{panel:'on the wall',floorbox:'low box on the floor'}[t]||'our TV design',re,st=>{ const c=clone(st); c.want=t; return done(c,l); }));
-  K.unshift(...shown,...(it.type==='wardrobe'?doorMore(it):[]),...wardMore(it,r),...archMore(it),...hallMore(it,r));
+  if(BROAD.includes(it.type)){ const i=K.findIndex(o=>o.label==='Turn this unit'),t=i>=0?K.splice(i,1):[]; opts.unshift(...t); }
+  const B2=BROAD.includes(it.type)?[...broadMore(it),...(canTurn(it)&&it.w<=(it.d??0)+12?fixAct(r,it):[])]:[],W2=[...(it.type==='wardrobe'?doorMore(it):[]),...wardMore(it,r)]; if(it.w<18) W2.unshift(...B2); else W2.splice(1,0,...B2);
+  K.unshift(...shown,...W2,...archMore(it),...hallMore(it,r));
   K.splice(K[0]?.label==='Turn this unit'?1:0,0,...leafMore(it),...coverMore(it));
   opts.unshift(...sizeMore(it,'ft'));
   if(it.type==='pantry'&&it.shelves) opts.push(act('Change the shelves',it.shelves+' now',/shelf|shelves/,st=>{const c=clone(st);findItem(c,it.id).shelves=null;c.target=it.id;return done(c);}));
