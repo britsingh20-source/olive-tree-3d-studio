@@ -391,3 +391,16 @@ Reported with pictures: empty places below the slab could not be filled. "From t
 - With a pantry or tall unit at one end, filling starts at the other end (`cuts`). When only the piece beside the pantry is left, 9 to 42 inches, it becomes a **door by itself** (`doorRest`): one door up to 21 inches, two above. Tap it to change it. Saved kitchens get this door when opened. A slab with no units yet is not filled by itself.
 
 Checked: Node checks, and taps on the same empty places in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 57 - no 1 foot door: the shortage comes from the other units (31 Dec 2026)
+
+Asked: "If only 1 feet is available we can't put a door, it looks awkward. Get the shortage of 6 or 8 inches from cutlery thali and the other units, 2 inches each. Cutlery thali and oil can be made in 34 inches; 32 and 30 also."
+
+- A door narrower than **18 inches** below the slab is widened to 18 (`widen`). First the shutters beside it share their length again. Otherwise the shortage comes from the units beside it: up to 2 inches from each, cutlery + thali first, then more from the wide ones.
+- Lowest widths, my reading of what he said: cutlery + thali 30 inches (a 2 ft one 22), oil and pan pull-out 10, baskets 22, rice basket 16. The S corner, the dummies and the shutters below the wash basin are never touched.
+- When 18 cannot be reached, 15 to 18 is accepted. Below 15 no door is made and the place is asked.
+- A single shutter or a number of doors that he chose himself is left alone.
+- The piece beside a pantry becomes a door by itself up to 37 inches (was 42), so a 2 ft basket can still be chosen in a bigger place.
+- The reply line says what was taken from which unit. Saved kitchens are corrected when opened.
+
+Checked: Node checks on kitchens of 23 lengths with four sets of units, and a phone-size Chromium window. Not checked on a real iPhone.
