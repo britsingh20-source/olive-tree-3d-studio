@@ -713,3 +713,14 @@ Asked with a picture of two floor boxes in a corner: "Why three handles?" The 3 
 - The sq.ft in the quotation is not changed: the full front is still counted. He has not said yet if the covered part should be taken off.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 88 - TV side display box: real box, shelves, shutter apart (31 Dec 2026)
+
+Asked: "For the TV side display box calculate the box size and how many shelves. An open box has the plywood and prelam rate we already have, the same as the wardrobe. The glass shutter is different, the HDHMR shutter is different. Most of these carry glass shutters." He also gave the PVC louver rate per sq.ft.
+
+- After the width it asks depth (12 inch usual), number of shelves, and the front: glass shutter, open, or HDHMR shutter (`sd`, `sn`, `sf` in `tv`; `df` on the display part). TV units made before are asked once when tapped; until then the box is open with 3 shelves.
+- Quotation: "Side display box, left / right": 2 sides, top and bottom, back and shelves at the wardrobe rate. The shutter is its own line on the front: glass at the CNC glass rate, HDHMR at the shutter rate. The old display box row in Rates is gone.
+- The wardrobe itself still uses its front and factor: its inside partitions and shelves are not drawn yet.
+- The louver rate went to his phone by a private `#r=` link, not into this repo.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

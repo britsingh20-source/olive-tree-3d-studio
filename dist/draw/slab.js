@@ -1,9 +1,9 @@
 // One slab at a time: tap it, then change its length, depth or height, also after the units are placed.
 // A shorter slab: the units on that end give way (plain shutters first); one that cannot fit is only removed after he says yes.
-import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s87';
-import {toRect,touches} from './shape.js?v=d79';
-import {zones} from './stretch.js?v=d79';
-import {relink,along,fillEnd} from './talk.js?v=d79';
+import {fmt,TYPES,PARTS,WALLS,FIX,tokenize} from '../site/parse.js?v=s88';
+import {toRect,touches} from './shape.js?v=d80';
+import {zones} from './stretch.js?v=d80';
+import {relink,along,fillEnd} from './talk.js?v=d80';
 const clone=x=>structuredClone(x),room=s=>s.rooms[s.cur],item=(s,id)=>room(s)?.items.find(i=>i.id===id),flat=w=>w==='back'||w==='front';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const slabs=r=>r.items.filter(b=>b.type==='base'&&b.w!=null&&b.x!=null&&b.h!=null),wall=(r,b)=>flat(b.wall)?r.l:r.w,END={l:'left',r:'right'};
