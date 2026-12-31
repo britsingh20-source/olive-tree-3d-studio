@@ -779,3 +779,10 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 - Room heights are not measured, so the ceiling is drawn at 11 feet. Doors come from the plan; `plan.pass` is an open space between rooms. No doors marked (`openings`): the side with an arch, a pergola or an open kitchen is open, then every closed room gets a door, over a passage when there is a space of 2.5 to 9 feet between the rooms. Without `#p=` the page opens a home from this phone's drawings, so `/walk/` alone is a short link.
 
 Checked: Node checks, a path between all steps of a real plan, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 95: colour, design and handle of every unit in the walk
+
+- "Change" at a unit in `/walk/`: Colour (15 micas, any other colour, slab tops), Design (plain, fluted, frame, line grooves, glass), Handle (short, long, knob, edge profile, none), the mica number, and "Same for whole room". Kept on the phone per unit as `room:unit[:part]` with `#d`, `#h`, `#n`; all in the "Send finishes" list.
+- Wall and TV panelling take the designs too, except glass.
+
+Checked: a phone-size Chromium window. Not checked on a real iPhone.
