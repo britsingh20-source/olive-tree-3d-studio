@@ -1,14 +1,15 @@
 // The Move button: slide any unit and see the free length on each side. Room inches; units never go through each other.
-import {space,inWay} from './add.js?v=d67';
-import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s75';
-import {toRect} from './shape.js?v=d67';
+import {space,inWay} from './add.js?v=d68';
+import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s76';
+import {archTo,archMoveText} from './arch.js?v=d68';
+import {toRect} from './shape.js?v=d68';
 const room=s=>s.rooms[0], len=(r,w)=>['back','front'].includes(w)?r.l:r.w, uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c), AX={x:['x0','x1'],z:['z0','z1']};
-const flat=w=>w==='back'||w==='front', free=(it,g)=>(g.off||0)>.5||it.type==='partition';
+const flat=w=>w==='back'||w==='front', free=(it,g)=>(g.off||0)>.5||it.type==='partition'||it.type==='arch';
 // give every unit its own place first, so moving one never shifts another
 export function freeze(s){ const r=room(s); for(const g of layout(r).items){ const it=g.it; if(it.x!=null||it.on!=null||g.miss.includes('w')) continue; it.x=it.wall==='left'?r.w-g.a-g.w:g.a; it.fr=null; it.beside=null; } return s; }
 const rectOf=(r,g)=>toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.it.d??(g.it.type==='box'?24:g.d));
 const follows=(r,id)=>r.items.filter(x=>x.above===id||x.on===id||(x.rc&&false));
-function scene(s,id){ const r=room(s),L=layout(r).items,me=L.find(g=>g.it.id===id); if(!me) return null; const skip=new Set([id,...follows(r,id).map(x=>x.id)]),up=r.items.find(x=>x.id===id); if(up.on!=null) skip.add(up.on); // what stands on it or carries it is not in the way
+function scene(s,id){ const r=room(s),L=layout(r).items,me=L.find(g=>g.it.id===id); if(!me) return null; const skip=new Set([id,...follows(r,id).map(x=>x.id)]),up=r.items.find(x=>x.id===id); if(up.on!=null) skip.add(up.on); if(up.type==='partition') for(const x of r.items) if(x.type==='arch'&&x.af) skip.add(x.id); /* the arch takes the gap that is left */ // what stands on it or carries it is not in the way
   const y0=me.y,y1=me.y+me.h; return {r,me,q:rectOf(r,me),obs:L.filter(g=>!skip.has(g.it.id)&&!g.miss.includes('w')&&!TYPES[g.it.type].point&&uni(y0,y1,g.y,g.y+g.h)>.5&&!(['window','mirror','panel','entpanel'].includes(g.it.type)&&g.it.type!==up.type)).map(g=>rectOf(r,g))}; }
 export function canMove(s,id){ const r=room(s),it=findItem(s,id); if(!it) return ''; if(it.w==null) return 'Give its length first, then move it.'; if(it.grp&&it.type!=='partition'&&r.items.some(x=>x.grp===it.grp&&x.id!==id&&x.wall!==it.wall)) return 'This one is joined at the corner, so it stays there. Change its length instead.'; return null; }
 const axes=(it,g)=>free(it,g)?['x','z']:[flat(it.wall)?'x':'z'];
@@ -18,7 +19,7 @@ function write(s,id,q){ const r=room(s),it=findItem(s,id),ox=it.x,x={back:q.x0,l
 // a part of the TV wall moves the whole TV unit
 export const carrier=(s,id)=>{const it=findItem(s,id);return it?.rp&&findItem(s,it.on)?it.on:id;};
 // put its first corner near (x0,z0); returns null when there is no room
-export function slide(state,id,x0,z0,tol=3){ const s=freeze(clone(state)),c=scene(s,id); if(!c||canMove(s,id)) return null; const it=findItem(s,id),w=c.q.x1-c.q.x0,d=c.q.z1-c.q.z0,ax=axes(it,c.me),q={...c.q};
+export function slide(state,id,x0,z0,tol=3){ const s=freeze(clone(state)),c=scene(s,id); if(!c||canMove(s,id)) return null; const it=findItem(s,id); if(it.type==='arch') return archTo(s,id,x0+(c.q.x1-c.q.x0)/2,z0+(c.q.z1-c.q.z0)/2); const w=c.q.x1-c.q.x0,d=c.q.z1-c.q.z0,ax=axes(it,c.me),q={...c.q};
   if(ax.length===1){ const a=ax[0],[p,m]=AX[a],n=q[m]-q[p],v=settle(a==='x'?x0:z0,n,a==='x'?c.r.l:c.r.w,blocks(c.obs,q,a),tol); if(v==null) return null; q[p]=v; q[m]=v+n; return write(s,id,q); }
   const t={x0,z0,x1:x0+w,z1:z0+d},try1=(first)=>{ const o={...t}; o.x0=Math.max(0,Math.min(c.r.l-w,o.x0)); o.x1=o.x0+w; o.z0=Math.max(0,Math.min(c.r.w-d,o.z0)); o.z1=o.z0+d; for(const a of first?['x','z']:['z','x']){ const [p,m]=AX[a],n=o[m]-o[p],v=settle(o[p],n,a==='x'?c.r.l:c.r.w,blocks(c.obs,o,a),tol); if(v==null) return null; o[p]=v; o[m]=v+n; } return o; },far=o=>o?Math.hypot(o.x0-x0,o.z0-z0):1e9,A=try1(1),B=try1(0),o=far(A)<=far(B)?A:B; return o?write(s,id,o):null; }
 // taken to another wall with the finger
@@ -44,6 +45,7 @@ export function setGap(state,id,i,v){ const S=sidesOf(state,id),g=S[i]; if(!g) r
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export function moveAsk(s){ const f=v=>fmt(v,s.unit),end=act('Done','',/^(done|ok|okay|finish|stop|close)\b/,st=>{const c=clone(st);c.mv=null;return done(c,'Moved');}),it=s.mv&&findItem(s,s.mv); if(!it) return {id:'move',kind:'move',text:'Tap the unit you want to move. Only that one will move.',say:'Tap the unit you want to move.',opts:[end]};
   const r=room(s),n=itemName(r,it).replace('Base unit','Kitchen slab'),bad=canMove(s,it.id); if(bad) return {id:'movex'+it.id,kind:'move',mark:{id:it.id},text:n+': '+bad,say:bad,opts:[end]};
+  if(it.type==='arch') return {id:'movearch'+it.id,kind:'move',mark:{id:it.id},text:archMoveText(),say:'Slide the arch to a gap.',opts:[end]};
   const S=sidesOf(s,it.id),i=Math.min(s.ms||0,S.length-1),g=S[i],both=S.filter(o=>o.a===g.a).reduce((a,o)=>a+o.free,0),set=(st,v)=>{ const o=setGap(st,it.id,i,v); return o?.state?done(Object.assign(o.state,{mv:it.id,ms:i}),n+': '+f(v)+' on the orange side'):{state:st,changes:[],notes:[],understood:false,why:o?.why||'It does not fit there.'}; };
   return {id:'move'+it.id+'s'+i,kind:'move',mark:{id:it.id},gaps:S,gap:i,set,text:n+': slide it with your finger, or say the orange size.',say:'Slide it, or say the orange size.',opts:[end,act('Other side','',/other|next side|opposite/,st=>{const c=clone(st);c.mv=it.id;c.ms=(i+1)%S.length;return done(c);}),act('Touch here','no gap',/touch|zero|no gap|end/,st=>set(st,0)),act('Middle',f(both/2)+' each side',/middle|cent(er|re)/,st=>set(st,both/2)),...(canTurn(it)?[turnAct(it.id)]:[])]}; }
 export function moveReply(s,q,tk,low){ const v=tk.filter(x=>x.k==='dim'||x.k==='num'); if(q.set&&v.length===1) return q.set(s,v[0].k==='dim'?v[0].v:v[0].v>12?v[0].v:v[0].v*12); const o=q.opts.find(o=>o.re.test(low)); return o?o.fn(s):{state:s,changes:[],notes:[],understood:false,why:q.set?'Slide it, or say one size like “2 feet”.':'Tap a unit first.'}; }

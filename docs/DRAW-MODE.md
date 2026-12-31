@@ -593,3 +593,17 @@ Asked: "Above this partition wall we place a pergola partition, up to 7 feet lin
 - Quotation: "Pergola partition", length × height above the wall, own row in Rates, no rate yet. The brick wall is not charged.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 76 - entrance arch panel in wood (31 Dec 2026)
+
+Asked: "Near this pergola panel we place an entrance arch panel in wood. There should be a default arch. When we grab it and set it, it should fit exactly to the available gap."
+
+- New type `arch` (`arch.js`). One default design: wood panel with a round arched opening and a darker band around it.
+- Offered after a partition wall ("Entrance arch, fits the 3' 0" gap"), in **Add** for every room, and by voice ("entrance arch").
+- `archGaps`: the free gaps in line with a partition wall, then the open sides of the room. One gap beside a partition: it goes in at once. More: he taps the gap. On an open side longer than 5 feet it is 3 feet wide and its width is asked, with "Fill the gap".
+- Width = the gap, thickness = the partition, height = the top of the pergola, otherwise 7 feet.
+- Finger (Move): it jumps to the gap nearest to the finger and takes that size. When the partition or room changes, it fits again (`af`).
+- A partition drawn by hand that stops less than 6 inches before the side is pushed to touch it when the arch is placed, and the app says so.
+- Quotation: "Entrance arch", full width × height, own row in Rates, no rate yet.
+
+Checked: Node checks and a phone-size Chromium window, with dragging. Not checked on a real iPhone.
