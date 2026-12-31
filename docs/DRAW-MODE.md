@@ -528,3 +528,13 @@ Reported with a picture of the L corner beside the wash basin: "It is made as on
 - Exception, my reading: with an **S corner** beside it the box goes into the corner, so that depth stays in the box.
 
 Checked: Node checks, and old against new in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 70 - corner depth and the shelf behind only shutters (31 Dec 2026)
+
+Asked: "For S corner also consider the depth as box. If I place a shutter with the box, that also. In only shutters there is a shelf inside; calculate that shelf alone. A 1.5 feet shutter, 1.5 feet depth: that area."
+
+- The corner depth is **box** when an S corner or a shutter with its box stands beside it. Beside only shutters it is a dummy and not charged. Beside a pull-out or basket also not charged (he did not speak of these).
+- **Only shutters** have a second line, "Shelf inside": width × depth, one shelf, 1.5 ft deep, or the unit's own depth when that is less (top boxes 1 ft). It is charged as board at the kitchen box rate per sq.ft, without the box factor (my reading; the rate was asked). Same for a tall unit, box unit, crockery or wall box made only shutters.
+- Shutters under the wash basin have no shelf line (asked).
+
+Checked: Node checks with his example (3.75 + 2.25 sq.ft), and a phone-size Chromium window. Not checked on a real iPhone.
