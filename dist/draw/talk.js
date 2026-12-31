@@ -1,16 +1,16 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s94';
-import {question,choose,answer} from '../site/advise.js?v=s94';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d86';
-import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d86';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d86';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d86';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d86';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d86';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d86';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d86';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d86';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d86';
+import {freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s95';
+import {question,choose,answer} from '../site/advise.js?v=s95';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d87';
+import {tvAsk,tvOld,tvMore,boxMore,build as buildTV} from './tv.js?v=d87';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d87';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d87';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d87';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d87';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d87';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d87';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d87';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d87';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -164,7 +164,7 @@ export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); if(s.del?.id!
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
   if(!it&&isHall(r)&&!r.items.length){ const A=addAsk(s,false,[partOpt()]); return {...A,id:'draw0hall',text:'What comes in this hall? Choose, or draw it with the pen.',say:'What comes in this hall?',opts:A.opts.filter(o=>o.label!=='Nothing')}; }
-  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':'Take the pen and draw the slab on the floor.',say:r.items.length?'Draw the next one.':'Now draw the slab on the floor.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),partOpt()]};
+  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':isKitchen(r)?'Take the pen and draw the slab on the floor.':'Take the pen and draw the first unit, or tap Add.',say:r.items.length?'Draw the next one.':isKitchen(r)?'Now draw the slab on the floor.':'Now draw the first unit.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),partOpt()]};
   const G=group(r,it),n=name(r,it);
   if(it.join&&it.type==='box'){ const b=r.items.find(x=>x.id===it.join); if(b) return {id:it.id+'join',kind:'choice',pop:true,text:'Is this part of the same slab?',say:'Is this part of the same slab?',opts:[
     act('Yes, same slab','',/^(yes|same|ok|okay|part|join)|slab|base/,st=>{const c=clone(st),R=room(c),B=R.items.find(x=>x.id===b.id),g=B.grp||B.id,me=group(R,findItem(c,it.id));B.grp=g;const br=toRect(B,R.l,R.w,24);for(const x of me){const xr=toRect(x,R.l,R.w,24);if(touches(xr,br)){const p=toWall({...flush(xr,br),line:true},R.l,R.w);Object.assign(x,{wall:p.wall,x:p.x,w:p.w,off:p.off});if(x.wall!==B.wall)x.after=B.id;}x.type='base';x.grp=g;x.d=null;x.h=null;x.join=null;x.sk=B.sk;x.ct=B.ct;if(x.drawn)x.drawn.d=0;}

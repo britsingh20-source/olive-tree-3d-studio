@@ -786,3 +786,12 @@ Checked: Node checks, a path between all steps of a real plan, and a phone-size 
 - Wall and TV panelling take the designs too, except glass.
 
 Checked: a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 96: a house from the architect's plan
+
+- `plan.ex` (`cleanEx` in `plan.js`): zones that are not furnished (stairs, passage, toilets, courtyard), windows, outside doors, railings and openings between zones, in plan inches. It travels in the project link and stays when the plan is edited. The first floor stands below the ground floor in the same plan (`up`: from this z on).
+- `room.op`: the doors, windows and open sides of a room, drawn as frames in the room drawing. They are not units: no questions, no quotation.
+- `/walk/` builds the real walls, windows with glass, shut outside doors, stairs, a courtyard open to the sky and railings. The two floors are joined by a jump, not by walking on the stairs. The storey is drawn at 11 feet.
+- Finishes in the walk are now kept by project name, so they stay when a unit is added.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

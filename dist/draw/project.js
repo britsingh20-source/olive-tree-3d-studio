@@ -1,5 +1,5 @@
 // A project is one home: Kitchen, Dining, Bedroom... Each room stays one drawing; the project only groups them.
-import {summary} from '../site/parse.js?v=s94';
+import {summary} from '../site/parse.js?v=s95';
 export const roomOf=s=>s.rooms[0];
 export const roomsIn=(db,id)=>db.filter(s=>s.proj===id).sort((a,b)=>(a.made??0)-(b.made??0));
 export const loose=db=>db.filter(s=>!s.proj);
@@ -10,9 +10,9 @@ export const keep=db=>{ let n=0; return db.filter(s=>s.proj||n++<30); }; // proj
 export const progress=rs=>({all:rs.length,done:rs.filter(s=>s.ok).length});
 export function projectText(p,rs){ return ['*'+p.name+'*',...rs.map(s=>summary(s).split('\n').slice(2).join('\n').replace(/Base unit/g,'Kitchen slab'))].join('\n\n'); }
 // ---------- one link that carries the whole home ----------
-const byIndex=(plan,rs)=>{ if(!plan) return null; const i=Object.fromEntries(rs.map((s,n)=>[s.key,n])); return {rooms:Object.fromEntries(Object.entries(plan.rooms).filter(([k])=>k in i).map(([k,v])=>[i[k],v])),doors:plan.doors.filter(d=>d.k in i).map(d=>({...d,k:i[d.k]}))}; };
+const byIndex=(plan,rs)=>{ if(!plan) return null; const i=Object.fromEntries(rs.map((s,n)=>[s.key,n])); return {rooms:Object.fromEntries(Object.entries(plan.rooms).filter(([k])=>k in i).map(([k,v])=>[i[k],v])),doors:plan.doors.filter(d=>d.k in i).map(d=>({...d,k:i[d.k]})),...(plan.ex?{ex:plan.ex}:{})}; };
 // after opening a link the rooms have new keys
-export const planBack=(plan,rs)=>plan&&typeof plan.rooms==='object'?{rooms:Object.fromEntries(Object.entries(plan.rooms||{}).filter(([k])=>rs[k]).map(([k,v])=>[rs[k].key,v])),doors:(Array.isArray(plan.doors)?plan.doors:[]).filter(d=>rs[d?.k]).map(d=>({...d,k:rs[d.k].key}))}:null;
+export const planBack=(plan,rs)=>plan&&typeof plan.rooms==='object'?{rooms:Object.fromEntries(Object.entries(plan.rooms||{}).filter(([k])=>rs[k]).map(([k,v])=>[rs[k].key,v])),doors:(Array.isArray(plan.doors)?plan.doors:[]).filter(d=>rs[d?.k]).map(d=>({...d,k:rs[d.k].key})),...(plan.ex?{ex:plan.ex}:{})}:null;
 // quotation corrections follow their room; the rates are never put in a link
 export const reKey=(q,to)=>{ const o={}; for(const [k,v] of Object.entries(q&&typeof q==='object'?q:{}).slice(0,400)){ const i=k.indexOf(':'),n=to[k.slice(0,i)]; if(n==null||!v) continue; const w={}; for(const x of ['area','face']) if(typeof v[x]==='number'&&isFinite(v[x])) w[x]=v[x]; if(v.off) w.off=1; o[n+k.slice(i)]=w; } return o; };
 const b64=b=>{let x='';b.forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}, un64=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));

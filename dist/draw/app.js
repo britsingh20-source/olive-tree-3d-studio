@@ -1,21 +1,21 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s94';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d86';
-import {selectSlab} from './slab.js?v=d86';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d86';
-import {tapDoor,noDoor} from './doors.js?v=d86';
-import {wardFix} from './ward.js?v=d86';
-import {archFit} from './arch.js?v=d86';
-import {MICA,COLOURS} from './mica.js?v=d86';
-import {build as buildTV} from './tv.js?v=d86';
-import {openHouse,closeHouse,wire} from './house.js?v=d86';
-import {sizeText} from './quote.js?v=d86';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d86';
-import {clean} from './plan.js?v=d86';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s94';
-import {recognise,toRect,wallsShown} from './shape.js?v=d86';
-import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d86';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s95';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d87';
+import {selectSlab} from './slab.js?v=d87';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d87';
+import {tapDoor,noDoor} from './doors.js?v=d87';
+import {wardFix} from './ward.js?v=d87';
+import {archFit} from './arch.js?v=d87';
+import {MICA,COLOURS} from './mica.js?v=d87';
+import {build as buildTV} from './tv.js?v=d87';
+import {openHouse,closeHouse,wire} from './house.js?v=d87';
+import {sizeText} from './quote.js?v=d87';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d87';
+import {clean,marks as openings} from './plan.js?v=d87';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s95';
+import {recognise,toRect,wallsShown} from './shape.js?v=d87';
+import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d87';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -27,7 +27,7 @@ const save=()=>{if(!state)return;state.at=Date.now();db=keep([state,...db.filter
 const num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<5000?v:null,int=v=>{const n=num(v);return n==null?null:Math.min(60,Math.round(n));};
 function safe(o){const r=o?.rooms?.[0];if(!r||num(r.l)==null||num(r.w)==null)return null;const s=newState(String(o.name||'Room').slice(0,60));s.unit=['ft','in','mm'].includes(o.unit)?o.unit:'ft';
   s.rooms=[{name:String(r.name||'Room').slice(0,60),l:num(r.l),w:num(r.w),h:num(r.h),...(['all','none'].includes(r.wl)?{wl:r.wl}:{}),...(r.so?{so:1}:{}),notes:[],loftq:(Array.isArray(r.loftq)?r.loftq:[]).slice(0,4).filter(w=>Object.hasOwn(WALLS,w)),items:(Array.isArray(r.items)?r.items:[]).slice(0,80).filter(i=>Object.hasOwn(TYPES,i.type)&&Number.isInteger(i.id)).map(i=>{const c={id:i.id,type:i.type,wall:Object.hasOwn(WALLS,i.wall)?i.wall:'back',wallSet:true,cover:!!i.cover,fit:i.fit?1:0,notes:[],q:{},drawn:{},grp:int(i.grp)||0,...(['c','o','g','p','w'].includes(i.vt)?{vt:i.vt}:{}),...(['l','r'].includes(i.hd)?{hd:i.hd}:{}),...(i.sf?{sf:1}:{}),...(i.type==='wardrobe'?{...(i.wb?{wb:1}:{}),...(i.wsh?{wsh:1}:{}),...(int(i.sn)!=null?{sn:Math.min(12,Math.max(0,int(i.sn)))}:{}),...(int(i.ps)>0?{ps:int(i.ps)}:{})}:{}),...(['g','o','h'].includes(i.df)?{df:i.df}:{}),...(i.type==='arch'?{af:i.af?1:0}:{}),...(i.type==='panel'&&i.wp?{wp:1,...(i.nt?{nt:1}:{}),...(int(i.lg)!=null?{lg:Math.min(6,Math.max(0,int(i.lg)))}:{}),...(Array.isArray(i.ly)?{ly:i.ly.slice(0,6).map(num)}:{}),...(num(i.ld)>0?{ld:i.ld}:{})}:{}),...(i.type==='floorbox'&&i.fd?{fd:1}:{}),...(typeof i.dh==='string'&&/^[lr]{1,30}$/.test(i.dh)?{dh:i.dh}:{}),...(int(i.dc)>0?{dc:Math.min(30,int(i.dc))}:{}),...(i.cl===0||i.cl===1?{cl:i.cl}:{}),...(i.cr===0||i.cr===1?{cr:i.cr}:{}),...(i.type==='partition'&&num(i.pg)>0?{pg:i.pg}:{}),...(i.type==='partition'&&i.pga?{pga:1}:{}),...(i.so?{so:1}:{}),...(num(i.dfor)!=null?{dfor:i.dfor}:{})};for(const k of['x','w','h','d','lift','off','sk','ct','fr','rest','restSeq','space','gp','oh'])c[k]=num(i[k]);for(const k of['on','beside','same','mate','after','above'])c[k]=Number.isInteger(i[k])?i[k]:null;for(const k of['doors','drawers','shelves'])c[k]=int(i[k]);for(const k of['kind','doors','rest','side','loft','panel','plain'])if(i.q?.[k])c.q[k]=1;for(const k of['w','d'])if(i.drawn?.[k])c.drawn[k]=1;c.parts=(Array.isArray(i.parts)?i.parts:[]).slice(0,40).filter(p=>p&&Object.hasOwn(PARTS,p.t)).map(p=>({t:p.t,w:num(p.w),n:int(p.n),...(num(p.x)!=null?{x:p.x}:{}),...(p.hk?{hk:1}:{}),...(p.own?{own:1}:{}),...(p.os?{os:1}:{}),...(p.one?{one:1}:{}),...(p.eb?{eb:1}:{}),...(p.ev?{ev:1}:{}),...(p.fx?{fx:1}:{}),...(p.g?{g:1}:{}),...(p.so===0||p.so===1?{so:p.so}:{}),...(num(p.od)?{od:p.od}:{}),...(p.og?{og:1}:{}),...([90,70].includes(p.cm)?{cm:p.cm}:{}),...(['l','r'].includes(p.hd)?{hd:p.hd}:{}),...(p.hq?{hq:1}:{}),...(num(p.gp)!=null?{gp:p.gp,dn:num(p.dn)||0}:{}),...(p.ak?{ak:p.ak===2?2:1}:{}),...(p.s?{s:p.s===2?2:1}:{}),...(num(p.dw)!=null?{dw:p.dw,dm:num(p.dm)||0,side:p.side==='b'?'b':'a'}:{})}));c.shape=['straight','L','U','T','island','joined'].includes(i.shape)?i.shape:null;c.k={};for(const k of['basin','stove','units','gapl','gapr','tvk','dl','dr','fb'])if(i.k?.[k])c.k[k]=1;c.rp=['panel','band','ledge','top','side'].includes(i.rp)?i.rp:null;c.pk=['lv','hd'].includes(i.pk)?i.pk:null;if(num(i.ox)!=null)c.ox=i.ox;if(i.tv)c.tv=Object.fromEntries([...['lin','th','sw','sd','ld','sn'].filter(k=>num(i.tv[k])!=null).map(k=>[k,i.tv[k]]),...(['lv','hd','no'].includes(i.tv.top)?[['top',i.tv.top]]:[]),...(['n','l','r','b'].includes(i.tv.side)?[['side',i.tv.side]]:[]),...(['g','o','h'].includes(i.tv.sf)?[['sf',i.tv.sf]]:[])]);if(i.mc)c.mc={...(COLOURS.has(i.mc.c)?{c:i.mc.c}:{}),...(typeof i.mc.n==='string'?{n:i.mc.n.slice(0,40)}:{}),...(i.mc.later?{later:1}:{})};c.tp=i.tp?{lv:i.tp.lv===1?1:num(i.tp.lv?.w)?{w:i.tp.lv.w,...(['l','r','m','b','f'].includes(i.tp.lv.at)?{at:i.tp.lv.at}:{})}:0,hd:i.tp.hd===1?1:num(i.tp.hd?.h)?{h:i.tp.hd.h}:0}:null;c.rc=i.rc?1:0;if(num(i.sl)!=null)c.sl=i.sl;c.ask=i.ask?1:0;c.fs=i.fs&&num(i.fs.a)!=null&&num(i.fs.b)!=null?{a:i.fs.a,b:i.fs.b,r:i.fs.r?1:0}:null;c.pend=null;c.sel=null;c.fix=(Array.isArray(i.fix)?i.fix:[]).slice(0,4).filter(y=>y&&Object.hasOwn(FIX,y.t)&&num(y.at)!=null).map(y=>({t:y.t,at:y.at}));return c;})}];
-  s.cur=0;s.seq=1+Math.max(0,...s.rooms[0].items.map(i=>i.id));return freshTV(s);}
+  s.cur=0;s.seq=1+Math.max(0,...s.rooms[0].items.map(i=>i.id));{const op=(Array.isArray(r.op)?r.op:[]).slice(0,30).filter(o=>o&&['door','window','open'].includes(o.t)&&['back','left','right','front'].includes(o.wall)&&num(o.x)!=null&&num(o.w)>0).map(o=>({t:o.t,wall:o.wall,x:num(o.x),w:num(o.w),...(num(o.s)?{s:num(o.s)}:{}),...(num(o.h)?{h:num(o.h)}:{})}));if(op.length)s.rooms[0].op=op;}return freshTV(s);}
 const pack=s=>{const b=new TextEncoder().encode(JSON.stringify({name:s.name,unit:s.unit,rooms:s.rooms}));let x='';b.forEach(c=>x+=String.fromCharCode(c));return btoa(x).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 // projects: Sample Home holds its kitchen, dining and bedrooms
 const PKEY='olive-draw-projects-v1';let homes=[],proj=null;try{const d=JSON.parse(localStorage.getItem(PKEY)||'[]');if(Array.isArray(d))homes=d.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string');}catch{}
@@ -179,6 +179,6 @@ $('list').onclick=()=>{mic(false);const text=summary(named(state)).replace(/Base
   const share=async d=>{try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text||d.url);toast('Copied');}}catch(x){if(x.name!=='AbortError')toast('Could not share. Use Copy list.');}};$('s1').onclick=()=>share({text});$('s2').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('Copied');}catch{toast('Copying is blocked here');}};$('s3').onclick=()=>share({title:state.rooms[0].name,url:location.origin+location.pathname+'#s='+pack(state)});};
 if(!renderer){$('start').innerHTML='<div><h1>3D is not available in this browser</h1><p>Open this page in Safari or Chrome.</p></div>';}
 else if(location.hash.startsWith('#r=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();try{takeRates(t);toast('Your rates are saved on this phone');}catch{toast('This rates link is incomplete. Open it again from the chat.');}}
-else if(location.hash.startsWith('#p=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();unpackProject(t,safe).then(o=>{if(!o)throw 0;const id=uid(),had=homes.some(h=>h.name===o.name);homes.unshift({id,name:o.name+(had?' (copy)':'')});o.rooms.forEach((r,i)=>{r.key='k'+uid();r.proj=id;r.made=i+1;r.at=Date.now();});db=keep([...o.rooms,...db]);Object.assign(homes.find(h=>h.id===id),{plan:planBack(o.plan,o.rooms),quote:reKey(o.quote,Object.fromEntries(o.rooms.map((r,i)=>[i,r.key])))});proj=id;write();lists();}).catch(()=>toast('This project link is incomplete. Copy it again.'));}
+else if(location.hash.startsWith('#p=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();unpackProject(t,safe).then(o=>{if(!o)throw 0;const id=uid(),had=homes.some(h=>h.name===o.name);homes.unshift({id,name:o.name+(had?' (copy)':'')});o.rooms.forEach((r,i)=>{r.key='k'+uid();r.proj=id;r.made=i+1;r.at=Date.now();});db=keep([...o.rooms,...db]);Object.assign(homes.find(h=>h.id===id),{plan:planBack(o.plan,o.rooms),quote:reKey(o.quote,Object.fromEntries(o.rooms.map((r,i)=>[i,r.key])))});{const pl=homes.find(h=>h.id===id).plan;if(pl?.ex)for(const r of o.rooms)if(!r.rooms[0].op){const m=openings(clean(pl,o.rooms),r);if(m.length)r.rooms[0].op=m;}}proj=id;write();lists();}).catch(()=>toast('This project link is incomplete. Copy it again.'));}
 else if(location.hash.startsWith('#s=')){let s=null;try{const b=atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/'));s=safe(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))));}catch{}history.replaceState(null,'',location.pathname);if(s)open(s);else{home();toast('This link is incomplete. Ask for it again.');}}
 else home();

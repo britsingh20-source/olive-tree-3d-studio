@@ -1,10 +1,10 @@
 // The arranging screen: choose a room, tap a + beside another room, slide with the finger, mark the doors, see the house in 3D.
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {layout,fmt} from '../site/parse.js?v=s94';
-import {packProject} from './project.js?v=d86';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s94';
-import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d86';
+import {layout,fmt} from '../site/parse.js?v=s95';
+import {packProject} from './project.js?v=d87';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s95';
+import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d87';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=v=>fmt(v,'ft'),nm=s=>s.rooms[0].name;
 let P=null,rs=[],plan=fresh(),sel=null,want=null,mode='',door=null,past=[],save=()=>{},three=null,view=null,held=null;
 export function openHouse(home,rooms,onSave){ P=home;rs=rooms;plan=clean(home.plan,rs);save=()=>{P.plan=plan;onSave();};sel=want=door=null;mode='';past=[];if(three)close3D();draw(); }
@@ -23,12 +23,14 @@ function draw(){ const svg=$('hplan');$('h3d').textContent=three?'Plan':'3D view
   if(three){$('hwarn').hidden=true;return;}const bad=clashes(plan,rs);$('hwarn').hidden=!bad.size;$('hwarn').textContent=bad.size?'Red rooms are over each other. Slide one away.':'';
   const W=svg.clientWidth||360,H=svg.clientHeight||360;if(!held||!view){const b=box(plan,rs),m=want?70:34,bw=b.x1-b.x0+2*m,bh=b.z1-b.z0+2*m,k=Math.max(bw/W,bh/H);view={k,x:(b.x0+b.x1)/2-W*k/2,z:(b.z0+b.z1)/2-H*k/2,w:W*k,h:H*k};}
   svg.setAttribute('viewBox',[view.x,view.z,view.w,view.h].join(' '));const k=view.k,out=[];
+  for(const z of plan.ex?.zones||[]){const w=z.x1-z.x0,h=z.z1-z.z0,fs=Math.min(12*k,w/((z.n.length||1)*.62),h/2);out.push(`<rect x="${z.x0-WALL/2}" y="${z.z0-WALL/2}" width="${w+WALL}" height="${h+WALL}" fill="#eceae4" stroke="#a9ada6" stroke-width="${WALL}"/>`);if(z.t.startsWith('stair'))for(let i=z.z0+36;i<z.z1;i+=10)out.push(`<path d="M${z.x0} ${i}H${z.x1}" stroke="#b9bdb6" stroke-width="${k}"/>`);out.push(`<text x="${(z.x0+z.x1)/2}" y="${(z.z0+z.z1)/2}" font-size="${fs}" text-anchor="middle" fill="#7b827b">${esc(z.n)}</text>`);}
   for(const s of placed(plan,rs)){const p=plan.rooms[s.key],q=rect(s,p),w=q.x1-q.x0,h=q.z1-q.z0,on=s.key===sel,cx=(q.x0+q.x1)/2,cz=(q.z0+q.z1)/2,fs=Math.min(17*k,w/(nm(s).length*.6),h/3.4);
     out.push(`<g data-k="${esc(s.key)}" class="hr${bad.has(s.key)?' bad':''}${on?' on':''}"><rect class="fl" x="${q.x0-WALL/2}" y="${q.z0-WALL/2}" width="${w+WALL}" height="${h+WALL}" stroke-width="${WALL}"/>`);
     for(const g of pieces(s)){const A=toWorld(s,p,g.q.x0,g.q.z0),B=toWorld(s,p,g.q.x1,g.q.z1);out.push(`<rect class="un" x="${Math.min(A[0],B[0])}" y="${Math.min(A[1],B[1])}" width="${Math.abs(A[0]-B[0])}" height="${Math.abs(A[1]-B[1])}" stroke-width="${k}"/>`);}
     out.push(`<text x="${cx}" y="${cz}" font-size="${fs}">${esc(nm(s))}</text><text class="sz" x="${cx}" y="${cz+fs*1.15}" font-size="${fs*.76}">${esc(size(s,p.r).map(f).join(' × '))}</text></g>`);}
   plan.doors.forEach((d,i)=>{const L=doorLine(plan,rs,d),n=L.b-L.a,on=i===door,t=WALL+2.4,o=L.c+(L.out>0?-1.2:-WALL-1.2);out.push(L.flat?`<rect class="dr${on?' on':''}" x="${L.a}" y="${o}" width="${n}" height="${t}"/>`:`<rect class="dr${on?' on':''}" x="${o}" y="${L.a}" width="${t}" height="${n}"/>`);
     if(d.t==='door'){const i0=-L.out;out.push(L.flat?`<path class="lf" stroke-width="${1.6*k}" d="M${L.a} ${L.c}V${L.c+i0*n}A${n} ${n} 0 0 ${i0>0?0:1} ${L.b} ${L.c}"/>`:`<path class="lf" stroke-width="${1.6*k}" d="M${L.c} ${L.a}H${L.c+i0*n}A${n} ${n} 0 0 ${i0>0?1:0} ${L.c} ${L.b}"/>`);}});
+  for(const o of [...(plan.ex?.opens||[]).map(o=>[o,o.t==='shut'?'#8a5a34':o.t==='rail'?'#6f8f94':'#fff']),...(plan.ex?.wins||[]).map(o=>[o,'#5fa8c4'])].map(([o,c])=>[o.flat?[o.a,o.c-WALL,o.b-o.a,WALL*2]:[o.c-WALL,o.a,WALL*2,o.b-o.a],c]))out.push(`<rect x="${o[0][0]}" y="${o[0][1]}" width="${o[0][2]}" height="${o[0][3]}" fill="${o[1]}"/>`);
   if(want)for(const[i,p]of(want.sp=spots(plan,rs,by(want.k),want.r)).entries())out.push(`<g class="plus" data-p="${i}" role="button" aria-label="Place here"><circle cx="${p.at[0]}" cy="${p.at[1]}" r="${22*k}"/><path d="M${p.at[0]-9*k} ${p.at[1]}h${18*k}M${p.at[0]} ${p.at[1]-9*k}v${18*k}" stroke-width="${3*k}"/></g>`);
   svg.innerHTML=out.join(''); }
 const at=e=>{const b=$('hplan').getBoundingClientRect();return [view.x+(e.clientX-b.left)*view.k,view.z+(e.clientY-b.top)*view.k];};
