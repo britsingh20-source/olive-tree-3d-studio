@@ -1,8 +1,8 @@
 // "What do you want to add?" and the wall box with its two types: closed shutters, or 1 ft open below with the closed box above it.
-import {fmt,FIX,TYPES,findItem,clone} from '../site/parse.js?v=s51';
-import {toRect} from './shape.js?v=d43';
-import {turnAct,canTurn} from './move.js?v=d43';
-import {along} from './talk.js?v=d43';
+import {fmt,FIX,TYPES,findItem,clone} from '../site/parse.js?v=s52';
+import {toRect} from './shape.js?v=d44';
+import {turnAct,canTurn} from './move.js?v=d44';
+import {along} from './talk.js?v=d44';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12,CLOSED=24;
 const HEAD={wallbox:['Wall box','two types',/wall ?box|hanging|side box|\bbox\b(?! unit)/],pantry:['Pantry unit','only shelves',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};

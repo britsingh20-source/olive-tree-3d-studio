@@ -344,3 +344,14 @@ Asked: "The wall unit is placed on the wall only, I can't rotate it" and "open b
 - **Open box on the slab** (`vt:'g'`): no shutters. It stands on the slab and its height always follows the space up to the top box above it. If there is no top box above, 25 inches. Two ways: tap a top box and choose "Open box below it" (same width), or draw/add a wall box and choose "Open box on the slab". Refused over the wash basin or stove. In the quotation it is listed as an open box without shutters.
 
 Checked: Node checks, and taps in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 52 - Hide units (31 Dec 2026)
+
+Asked: "While drawing, one unit is hiding another unit. There should be an option to make all units invisible."
+
+- **Hide units / Show units** button, with the pen on, in the top view and in 3D; also by voice ("hide all units", "show all units").
+- Pen on: every placed unit is hidden and only its dashed outline stays on the floor. Pen off: the unit being asked or chosen stays, the others are hidden. A hidden unit cannot be tapped.
+- Only the view changes. It is not saved, not shared, and nothing is deleted. Move and Delete show all units again, because they need a tap on a unit.
+- A new wall box now stays visible in the top view while its type and size are asked.
+
+Checked: Node checks, and finger drawing over a slab with units hidden in a phone-size Chromium window. Not checked on a real iPhone.
