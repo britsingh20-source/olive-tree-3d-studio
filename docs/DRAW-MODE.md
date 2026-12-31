@@ -474,3 +474,14 @@ Reported with a picture: the wall box has "Change its width" and "Change its hei
 - Pantry, tall unit, box unit and crockery unit had none of the three. They now have width, height and depth. A new height of a box unit asks the open part again; the dummy behind a pantry follows its new depth.
 
 Checked: Node checks on six units, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 65 - a long wall box is a row: masala box, plate box, shutters (31 Dec 2026)
+
+Asked with a picture of a 9 ft wall box: "It placed shutters uniformly, but in this wall box I will be adding a masala box and the wash basin plate box. That should be there."
+
+- A closed wall box longer than 3 feet above the slab becomes a **row of top boxes** (`longRows`), and each part is asked: shutters, single shutter, masala boxes, plate box, display box, open, oven. Place, width, height, depth and space above the slab stay. Its colour is then cream like the top boxes. Saved ones change when the kitchen is opened.
+- **Plate box above the wash basin** is the first choice while that place is free: straight above the basin, as wide as the basin shutters below, 2 to 3 feet. "Plate rack" is now called "Plate box" and is drawn with steel racks, plates and tumblers behind glass doors.
+- A wall box up to 3 feet stays one box; **Masala, plate or glass box** in its list opens the same choice.
+- A wall box that starts over the slab of the other wall (in the corner) now asks its free space from the slab, not from the floor.
+
+Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.

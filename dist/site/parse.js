@@ -41,7 +41,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},rice:{label:'Rice basket',front:'drawers',n:1},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},pan:{label:'Pan pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},none:{label:'Empty place',front:'none'},lowopen:{label:'Open below, closed above',front:'lowopen',top:1},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},none:{label:'Empty place',front:'none'},lowopen:{label:'Open below, closed above',front:'lowopen',top:1},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate box',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -100,7 +100,7 @@ add('part','dishwasher','dishwasher|dish washer');
 add('part','washing','washing machine');
 add('part','oven','oven|microwave|micro wave|microwave oven');
 add('part','open','open unit|open box|open space');
-add('part','plate','plate rack|glass rack|dish rack');
+add('part','plate','plate box|plate boxes|plates box|plate unit|plate rack|plate stand|basin plate box|sink plate box|glass rack|dish rack|dish box');
 add('part','chimney','chimney|chimni');
 add('tb','top','top');add('tb','base','bottom|down');
 add('cover','','covering|cover|shutter covering|door covering|only covering');
