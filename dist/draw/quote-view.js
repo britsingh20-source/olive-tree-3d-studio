@@ -1,8 +1,8 @@
 // The quotation screen of a project.
-import {layout,fmt} from '../site/parse.js?v=s88';
-import {toRect} from './shape.js?v=d80';
-import {shot} from './shot.js?v=d80';
-import {CATS,quote,rupee,safeRates,sizeText} from './quote.js?v=d80';
+import {layout,fmt} from '../site/parse.js?v=s89';
+import {toRect} from './shape.js?v=d81';
+import {shot} from './shot.js?v=d81';
+import {CATS,quote,rupee,safeRates,sizeText} from './quote.js?v=d81';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),KEY='olive-draw-rates-v1';
 let P=null,rs=[],save=()=>{},rates=null;try{rates=safeRates(JSON.parse(localStorage.getItem(KEY)||'null'));}catch{}
 export function takeRates(text){ const o=safeRates(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))); if(!o) throw 0; o.cats={...rates?.cats,...o.cats}; o.transport??=rates?.transport??null; rates=o; // a later link only adds or changes what it carries

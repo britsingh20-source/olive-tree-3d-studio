@@ -724,3 +724,11 @@ Asked: "For the TV side display box calculate the box size and how many shelves.
 - The louver rate went to his phone by a private `#r=` link, not into this repo.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 89 - display box: glass or open, changed directly (31 Dec 2026)
+
+Asked: "For the display box there should be an option, one with glass, one open box." (He said "glass shelf"; taken as glass shutter.)
+
+- A finished TV unit with side boxes offers first "Display box: glass or open" and "Display box shelves" (`boxMore` in `tv.js`), with the present choice shown. Nothing else of the TV wall is asked again. Both side boxes change together.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
