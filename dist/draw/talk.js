@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s63';
-import {question,choose,answer} from '../site/advise.js?v=s63';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d55';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d55';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d55';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d55';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d55';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d55';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d55';
+import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s64';
+import {question,choose,answer} from '../site/advise.js?v=s64';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d56';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d56';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d56';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d56';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d56';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d56';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d56';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -137,6 +137,8 @@ function leafAsk(s,it,n){ if(!leafed(it)) return null; const f=v=>fmt(v,s.unit),
   if(unitDoors(it,w)===1&&!it.hd) return {...B,id:it.id+'hside',kind:'choice',text:n+': handle on the left or right side?',say:'Handle on the left side or the right side?',opts:[act('Left side','door opens to the right',/left/,st=>set(st,{hd:'l'},'Handle on the left')),act('Right side','door opens to the left',/right/,st=>set(st,{hd:'r'},'Handle on the right'))]};
   return null; }
 const leafMore=(it)=>leafed(it)?[act('Change the doors',(k=>k===1?'single door now':k+' doors now')(unitDoors(it,it.w)),/door|shutter/,st=>{ const c=clone(st),x=findItem(c,it.id); x.doors=0; x.dfor=null; x.hd=null; c.target=x.id; return done(c); })]:[];
+// width, height and depth of a standing unit can be changed after it is made
+const sizeMore=(it,u)=>['tall','pantry','boxunit','crockery','fridge'].includes(it.type)?[['w','width',/width|wide/],['h','height',/height/],['d','depth',/depth|deep/]].filter(([k])=>it[k]!=null&&TYPES[it.type].need.includes(k)).map(([k,l,re])=>act('Change its '+l,fmt(it[k],u),re,st=>{ const c=clone(st),x=findItem(c,it.id); if(k==='w') x.drawn={...x.drawn,w:1}; else x[k]=null; if(k==='h'&&x.type==='boxunit') x.oh=null; c.target=x.id; return done(c); })):[];
 const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;c.add=null;return {...done(c,'Partition wall'),pen:true};});
 export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); if(s.del?.id!=null){ const q=doorAsk(s); if(q) return q; } else if(s.del!=null&&findItem(s,s.del)) return delAsk(s); if(s.slab&&room(s)&&slabCount(s)) return slabAsk(s); if(s.add&&room(s)) return addAsk(s,isKitchen(room(s)),[partOpt()]); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part|wb|leaf|hside/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
@@ -155,6 +157,8 @@ function askNext(s){
   if(it.type==='wallbox'){ const q=wallboxAsk(s,r,it)||leafAsk(s,it,n); if(q) return q; }
   if(it.fs&&it.w==null){ const L=it.fs.b-it.fs.a,V={fridge:[30,33,36],tall:[18,24,30,36],pantry:[24,36,48],boxunit:[18,24,30,36],crockery:[36,48,60]}[it.type]||[24,36],set=(st,v)=>{ if(v>L+.6) return no(st,'Only '+f(L)+' is free here. Say a smaller size.'); const c=clone(st),x=findItem(c,it.id); x.w=v; c.target=x.id; return done(relink(c),n+': width '+f(v)); };
     return {id:it.id+'wide',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:n+': width? '+f(L)+' is free here.',say:n+', what width?',set,opts:[...V.filter(v=>v<L-.6).map(v=>act(f(v),'',/^$/,st=>set(st,v))),act('Whole '+f(L),'',/whole|full|all|entire/,st=>set(st,L))]}; }
+  if(it.drawn?.w&&!it.drawn?.d&&it.w!=null&&it.h!=null&&it.d!=null&&sizeMore(it,s.unit).length){ const set=(st,v)=>{ if(v<9||v>wlen(r,it.wall)) return no(st,'Please check that width: '+f(v)+'.'); const c=clone(st),b=clone(room(c)),x=findItem(c,it.id); x.w=v; x.drawn={...x.drawn,w:0}; c.target=x.id; return done(relink(c,b),n+': width '+f(v)); };
+    return {id:it.id+'wide',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:n+': width? It is '+f(it.w)+' now.',say:n+', what width?',set,opts:[act('Keep '+f(it.w),'',/^(yes|ok|okay|keep|same)\b/,st=>set(st,it.w)),...[18,24,30,36].filter(v=>v!==it.w).map(v=>act(f(v),'',/^$/,st=>set(st,v)))]}; }
   const loose=G.filter(x=>x.drawn?.w), keep=(what,label)=>act(label,'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b/,st=>{const c=clone(st);for(const x of group(room(c),findItem(c,it.id)))for(const k of what)if(x.drawn)x.drawn[k]=0;return done(c,n+': size kept as drawn');});
   if(loose.length){
     if(G.length===1) return {id:it.id+'size',kind:'sizes',text:n+': length, depth and height? You drew '+f(it.w)+(it.d!=null?' × '+f(it.d):' long')+'.',say:'Length, depth and height?',opts:[keep(['w','d'],'Keep '+f(it.w)+(it.d!=null?' × '+f(it.d):''))]};
@@ -198,6 +202,7 @@ function more(r,it,G){
   if(it.type==='wallbox'&&it.lift!=null) { const W=wallboxMore(it,'ft'); if(/colour/.test(W[0].label)) K.unshift(W.shift()); opts.unshift(...W); }
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
   K.splice(K[0]?.label==='Turn this unit'?1:0,0,...leafMore(it));
+  opts.unshift(...sizeMore(it,'ft'));
   if(it.type==='pantry'&&it.shelves) opts.push(act('Change the shelves',it.shelves+' now',/shelf|shelves/,st=>{const c=clone(st);findItem(c,it.id).shelves=null;c.target=it.id;return done(c);}));
   if(it.type==='boxunit'&&it.oh!=null) opts.push(act('Change the open box',fmt(it.oh)+' now',/open/,st=>{const c=clone(st);findItem(c,it.id).oh=null;c.target=it.id;return done(c);}));
   if(['base','top'].includes(it.type)&&r.items.some(x=>x.type==='base'&&x.h!=null)) opts.push(act('Change a slab size','length, depth, height',/slab size|change.*slab|reduce/,st=>done(openSlab(st))));

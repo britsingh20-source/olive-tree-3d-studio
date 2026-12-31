@@ -465,3 +465,12 @@ Asked: "For the pantry unit we have to put the door. Highlight it in a different
 - How to use it for the video: `docs/WALKTHROUGH.md`.
 
 Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 64 - change the depth too (31 Dec 2026)
+
+Reported with a picture: the wall box has "Change its width" and "Change its height" but no "Change its depth".
+
+- Wall box and open box: **Change its depth** added. An open box that fills the space on the slab has width and depth; its height follows the space.
+- Pantry, tall unit, box unit and crockery unit had none of the three. They now have width, height and depth. A new height of a box unit asks the open part again; the dummy behind a pantry follows its new depth.
+
+Checked: Node checks on six units, and a phone-size Chromium window. Not checked on a real iPhone.
