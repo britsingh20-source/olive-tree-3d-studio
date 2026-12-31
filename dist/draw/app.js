@@ -1,19 +1,19 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s79';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d71';
-import {selectSlab} from './slab.js?v=d71';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d71';
-import {archFit} from './arch.js?v=d71';
-import {MICA,COLOURS} from './mica.js?v=d71';
-import {build as buildTV} from './tv.js?v=d71';
-import {openHouse,closeHouse,wire} from './house.js?v=d71';
-import {sizeText} from './quote.js?v=d71';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d71';
-import {clean} from './plan.js?v=d71';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s79';
-import {recognise,toRect,wallsShown} from './shape.js?v=d71';
-import {boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d71';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s80';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d72';
+import {selectSlab} from './slab.js?v=d72';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d72';
+import {archFit} from './arch.js?v=d72';
+import {MICA,COLOURS} from './mica.js?v=d72';
+import {build as buildTV} from './tv.js?v=d72';
+import {openHouse,closeHouse,wire} from './house.js?v=d72';
+import {sizeText} from './quote.js?v=d72';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d72';
+import {clean} from './plan.js?v=d72';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s80';
+import {recognise,toRect,wallsShown} from './shape.js?v=d72';
+import {boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d72';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -116,7 +116,7 @@ function show(){fingers();const r=state.rooms[0];const nice=v=>state.unit==='ft'
   $('move').setAttribute('aria-pressed',state.mv!=null);$('move').hidden=!r.items.length;
   scene.add(model.root);draw();pop();aloud();}
 // the question also stands right beside what he drew
-function pop(){const p=$('pop');p.hidden=!(q?.pop&&(findItem(state,q.on??state.target))&&lay)||!!held||!!stroke;if(p.hidden)return;$('poptext').textContent=q.id.endsWith('kind')?'What is this for?':q.tip?q.tip:q.kind==='place'?'Tap where the '+FIX[q.fix].label.toLowerCase()+' comes':q.text;$('hand').style.display=q.kind==='place'?'none':'';popAt();}
+function pop(){const p=$('pop');$('stage').classList.toggle('tap',q?.kind==='place'&&!!q.floor);p.hidden=q?.kind==='place'||!(q?.pop&&(findItem(state,q.on??state.target))&&lay)||!!held||!!stroke;if(p.hidden)return;$('poptext').textContent=q.id.endsWith('kind')?'What is this for?':q.tip?q.tip:q.kind==='place'?'Tap where the '+FIX[q.fix].label.toLowerCase()+' comes':q.text;$('hand').style.display=q.kind==='place'?'none':'';popAt();}
 function popAt(){const p=$('pop');if(p.hidden||!state||!lay)return;const r=state.rooms[0],W=$('stage').clientWidth,H=$('stage').clientHeight,to=v=>{const u=v.project(cam);return [(u.x+1)/2*W,(1-u.y)/2*H];},w=p.offsetWidth,h=p.offsetHeight;
   if(q.kind==='place'){const [x,y]=to(new T.Vector3(r.l/2,0,r.w));p.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';p.style.top=Math.min(H-h-8,y+10)+'px';return;}
   const id=q.mark?.id??q.on??state.target,g=lay.items.find(x=>x.it.id===id),G=model?.root.children.find(c=>c.userData.id===id);if(!g||!G)return;G.updateWorldMatrix(true,false);const a=q.mark?.a??0,b=q.mark?.b??g.w,tall=!top&&g.it.h!=null,[x,y]=to(new T.Vector3((a+b)/2,tall?g.h*.55:g.h,tall?g.d+1:g.d/2).applyMatrix4(G.matrixWorld));
@@ -126,7 +126,7 @@ $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('olive-draw-sound'
 function aloud(){if(!sound||!q?.say||q.id===told||!window.speechSynthesis)return;told=q.id;const u=new SpeechSynthesisUtterance(q.say);u.lang='en-IN';const was=on;let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);hush=false;if(was&&on)setTimeout(listen,200);},t=setTimeout(end,2500+q.say.length*95);u.onend=u.onerror=end;if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort();}catch{}}hush=true;speechSynthesis.cancel();speechSynthesis.speak(u);}
 function answered(text,res){if(!res)return;const mv=state.mv!=null;if(res.undo){undo();return;}if(!res.understood&&res.why){$('said').innerHTML='<span class="q">'+esc(res.why)+'</span>';return;}if(!res.understood){$('said').innerHTML='<span class="q">Not clear: “'+esc(text)+'”. Try “length 8 feet, depth 2 feet, height 34 inches”.</span>';return;}
   const was=findItem(state,state.target)?.h;$('said').innerHTML='<b>'+esc((res.changes||[]).slice(-4).join(' · ').replace(/Base unit/g,'Kitchen slab')||text)+'</b>';commit(res.state);if(res.pen){setPen(true);return;}if(pen&&state.want&&state.want!=='partition'){setPen(false);show();} // a place is asked now, so the finger taps and does not draw
-  if(mv)return;const it=findItem(state,state.target);if(q?.kind==='place'){if(!top){view(true,600);show();}}else if(it&&it.h!=null&&(was==null||top)){view(false,900);show();}else if(['stretch','stretchw'].includes(q?.kind)||q?.kind==='num'&&it?.rc){const w=findItem(state,q.on)?.wall;if(top||w!==shownWall){view(false,700);if(top)show();}shownWall=w;}else if(!top)view(false,400);} // once it has a height, stand it up in 3D
+  if(mv)return;const it=findItem(state,state.target);if(q?.kind==='place'){if(!top||q.floor){view(true,600);show();}}else if(it&&it.h!=null&&(was==null||top)){view(false,900);show();}else if(['stretch','stretchw'].includes(q?.kind)||q?.kind==='num'&&it?.rc){const w=findItem(state,q.on)?.wall;if(top||w!==shownWall){view(false,700);if(top)show();}shownWall=w;}else if(!top)view(false,400);} // once it has a height, stand it up in 3D
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b)answered(q.opts[+b.dataset.o].label,pick(state,q,+b.dataset.o));};
 function hear(t){t=t.trim();if(!t||!state)return;if(/^(undo|go back|wrong)$/i.test(t.replace(/[.!]/g,'')))return undo();if(/^(delete|remove)( it| this)?$/i.test(t.replace(/[.!]/g,'')))return remove();if(/\bopen kitchen\b|\b(no|no need of|no need for|without) (the |any )?walls?\b|\b(remove|hide)\b.*\bwalls?\b/i.test(t)&&!/partition|half|dwarf|unit|panel|loft|slab/i.test(t))return setWalls('none');if(/\b(show|bring|put|need)\b.*\bwalls\b/i.test(t)&&!/\bno\b|partition/i.test(t))return setWalls('all');if(/\b(hide|invisible|unvisible)\b.*\b(units?|everything|all|boxes)\b|\b(units?|everything|all|boxes)\b.*\b(hide|invisible|unvisible)\b/i.test(t))return setBare(true);if(/^(show|bring back|visible)( me)?( all)?( the)? ?(units|everything|all|boxes)[.!]?$/i.test(t))return setBare(false);if(/^(fit|cent(er|re)|full (view|floor|room)|show (the )?(full|whole) (floor|room|kitchen))( it)?[.!]?$/i.test(t))return fit();if(/^(rotate|turn)( (the )?(whole |full )?(floor|room|view|screen|kitchen))( (left|right|around|round))?[.!]?$/i.test(t)||state.mv==null&&/^(rotate|turn around)[.!]?$/i.test(t))return turnFloor(/left/i.test(t)?-1:1);if(/^(slide|move) (the )?(whole |full )?(floor|view|screen)[.!]?$/i.test(t))return setHand(true);if(/^(pen|draw)$/i.test(t))return setPen(true);answered(t,reply(state,q,t));}
 $('say').onsubmit=e=>{e.preventDefault();const v=$('text').value;$('text').value='';$('text').blur();hear(v);};

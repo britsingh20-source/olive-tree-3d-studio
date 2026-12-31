@@ -637,3 +637,12 @@ Asked: "In the living area hall we should provide a wall panelling, then a floor
 - A choice that asks for a place turns the pen off, so a tap on the floor places the unit.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 80 - nothing covers the floor while he taps a place (31 Dec 2026)
+
+Asked: "The caption is there. I need to tap exactly in that area. So the caption is blocking."
+
+- When a place must be tapped, the yellow caption is not shown (the same question is below the drawing). This also holds for the wash basin and the stove.
+- For a place on the floor, Add, Hide units, Show walls, Slide, Turn and Fit are hidden too, and the whole floor is brought back into view first. They return after the tap.
+
+Checked: Node checks, and a tap 3 pixels inside the back wall in a phone-size Chromium window. Not checked on a real iPhone.

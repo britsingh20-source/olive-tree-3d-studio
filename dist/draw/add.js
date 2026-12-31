@@ -1,10 +1,10 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s79';
-import {toRect} from './shape.js?v=d71';
-import {turnAct,canTurn} from './move.js?v=d71';
-import {MICA} from './mica.js?v=d71';
-import {archStart} from './arch.js?v=d71';
-import {along} from './talk.js?v=d71';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s80';
+import {toRect} from './shape.js?v=d72';
+import {turnAct,canTurn} from './move.js?v=d72';
+import {MICA} from './mica.js?v=d72';
+import {archStart} from './arch.js?v=d72';
+import {along} from './talk.js?v=d72';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
 export const isHall=r=>/living|\bhall\b/i.test(r?.name||'')&&!/dining|kitchen/i.test(r.name);
