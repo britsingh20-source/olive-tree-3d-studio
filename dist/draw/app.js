@@ -1,17 +1,17 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s53';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d45';
-import {selectSlab} from './slab.js?v=d45';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d45';
-import {MICA,COLOURS} from './mica.js?v=d45';
-import {build as buildTV} from './tv.js?v=d45';
-import {openHouse,closeHouse,wire} from './house.js?v=d45';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d45';
-import {clean} from './plan.js?v=d45';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s53';
-import {recognise,toRect,wallsShown} from './shape.js?v=d45';
-import {bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d45';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s54';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d46';
+import {selectSlab} from './slab.js?v=d46';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d46';
+import {MICA,COLOURS} from './mica.js?v=d46';
+import {build as buildTV} from './tv.js?v=d46';
+import {openHouse,closeHouse,wire} from './house.js?v=d46';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d46';
+import {clean} from './plan.js?v=d46';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s54';
+import {recognise,toRect,wallsShown} from './shape.js?v=d46';
+import {settled,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d46';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -77,7 +77,7 @@ function unitAt(e){if(!model)return null;if(top){const p=onPlane(e,0),r=state.ro
   const h=ray(e).intersectObjects(model.pick,false).find(h=>h.object.visible);return h?{id:carrier(state,h.object.userData.id),y:h.point.y,p:[h.point.x,h.point.z]}:null;}
 $('stage').addEventListener('pointerdown',e=>{if(hand||!state||state.mv==null||held||!e.isPrimary||e.target!==el||tween)return;const u=unitAt(e);if(!u||u.id!==state.mv)return;e.stopPropagation();e.preventDefault();drag={...u,from:state,c:cornerOf(state,u.id),x:e.clientX,y0:e.clientY,moved:false,no:canMove(state,u.id)};try{el.setPointerCapture(e.pointerId);}catch{}},true);
 $('stage').addEventListener('pointermove',e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y0)<6)return;drag.moved=true;if(drag.no||!drag.c)return;const n=performance.now();if(n-dragT<30)return;dragT=n;const p=onPlane(e,drag.y);if(!p)return;const s=toOther(state,drag.id,p[0],p[1]);if(s){drag.c=cornerOf(s,drag.id);drag.p=p;}const o=s||slide(drag.wall?drag.wall:drag.from,drag.id,drag.c.x0+p[0]-drag.p[0],drag.c.z0+p[1]-drag.p[1]);if(s)drag.wall=s;if(!o)return;o.mv=drag.id;o.ms=state.mv===drag.id?state.ms:0;state=o;show();},true);
-const dropUnit=e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();const d=drag;drag=null;$('said').textContent='';if(d.moved&&!d.no&&state!==d.from){past.push(d.from);save();show();return;}state={...clone(state),mv:d.id,ms:0};show();};
+const dropUnit=e=>{if(!drag||!e.isPrimary)return;e.stopPropagation();const d=drag;drag=null;$('said').textContent='';if(d.moved&&!d.no&&state!==d.from){past.push(d.from);state=settled(state);save();show();return;}state={...clone(state),mv:d.id,ms:0};show();};
 $('stage').addEventListener('pointerup',dropUnit,true);$('stage').addEventListener('pointercancel',dropUnit,true);
 const letGo=e=>{if(!held||!e.isPrimary)return;e.stopPropagation();const h=held;held=null;$('live').hidden=true;if(!h.moved){commit(reopen(state,h));return;}past.push(h.from);save();show();const s=sides(state,h.t);$('said').innerHTML='<b>'+esc(FIX[h.t].label+': '+fmt(s.left,state.unit)+' free on its left, '+fmt(s.right,state.unit)+' on its right')+'</b>';};
 $('stage').addEventListener('pointerup',letGo,true);$('stage').addEventListener('pointercancel',letGo,true);

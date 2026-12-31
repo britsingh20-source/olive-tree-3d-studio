@@ -365,3 +365,15 @@ Asked: "I rotated the unit but there is a gap between the wall and the wall box;
 - Boxes already saved with the open part below still show as they were; the choice is no longer offered for a wall box. The top boxes still have their own "Open below, closed above".
 
 Checked: Node checks, and taps in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 54 - the corner behind a pantry or tall unit (31 Dec 2026)
+
+Asked: "The pantry is 2 feet, so the whole 2 feet of the slab behind it is dummy. Only apart from that we can distribute the shutters. Or an S corner to use that corner."
+
+- A pantry, tall unit, box unit, fridge, crockery unit or wardrobe on the side wall that stands in front of the end of a slab makes that end a **dummy**, exactly as deep as the unit (`behind` in `stretch.js`; 24 inches until its depth is given). No extra 2 inches is added.
+- What stood there is cut back. Shutters are shared out again from the unit's face (`shareOut`). A fitted unit that no longer fits is removed and the place is asked again.
+- Move or delete the unit and the dummy follows or goes.
+- **S corner at the pantry** (`useCorner`): an 18 inch S corner right beside the unit in place of the shutters there; the rest is shared out as shutters. When the place is still empty, the question "Beside this corner" offers the S corner as before.
+- Kitchens saved earlier are corrected when opened. Top boxes are not changed by this.
+
+Checked: Node checks at both corners with four kinds of units, and a phone-size Chromium window. Not checked on a real iPhone.

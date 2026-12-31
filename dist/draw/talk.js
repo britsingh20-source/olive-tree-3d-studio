@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s53';
-import {question,choose,answer} from '../site/advise.js?v=s53';
-import {besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d45';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d45';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d45';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d45';
-import {slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d45';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d45';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d45';
+import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s54';
+import {question,choose,answer} from '../site/advise.js?v=s54';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d46';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d46';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d46';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d46';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d46';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d46';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d46';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -37,10 +37,17 @@ function gapAsk(s,r,G){ const f=v=>fmt(v,s.unit),x=G.find(x=>x.type==='top'&&x.a
 function dropAsk(s,r,G){ const f=v=>fmt(v,s.unit); for(const x of G) for(let i=0;i<(x.parts||[]).length;i++){ const p=x.parts[i]; if(!p.ak||p.x==null||x.gp==null||x.h==null) continue; const own=slabTop(r,x); if(own==null) continue; const line=x.lift-own,H=v=>x.h+line-v,b=r.items.find(y=>y.id===x.above),sh=(b?.x||0)-(x.x||0),hob=(b?.fix||[]).some(y=>y.t==='hob'&&y.at+sh+FIX.hob.w/2>p.x+1&&y.at+sh-FIX.hob.w/2<p.x+p.w-1),now=p.gp??line;
     const set=(st,v)=>{ if(v<0||H(v)<6) return no(st,'That leaves no box. The boxes end '+f(line+x.h)+' above the slab.'); const c=clone(st),y=findItem(c,x.id),q=y.parts[i]; delete q.ak; if(Math.abs(v-line)<.1){ delete q.gp; delete q.dn; } else { q.gp=v; q.dn=line-v; } c.target=x.id; return done(c,v<.1?'This box stands on the slab: height '+f(H(v)):'This box: '+f(v)+' above the slab, height '+f(H(v))); };
     return {id:x.id+'drop'+i,kind:'num',inch:1,on:x.id,mark:{id:x.id,a:p.x,b:p.x+p.w,dn:p.dn||0},pop:true,tall:v=>H(0)-v,text:(p.ak===2?'Corner box':'This box')+': how much free space below it?'+(hob?' The stove is below it.':''),say:'How much free space below this box?',set,opts:[act('Same as the others',f(line)+' space',/same|others|keep|^ok|^no\b/,st=>set(st,line)),act('Down to the slab',f(H(0))+' high box',/down|slab|full|touch|zero|no (gap|space)/,st=>set(st,0)),...[6,12,18].filter(v=>v<line-2).map(v=>act(v+' inches',f(H(v))+' high box',/^$/,st=>set(st,v)))]}; } return null; }
+// the shutters that start at a pantry or tall unit are shared out again when the first one has become narrow
+function shareOut(r,x){ for(const d of zones(r,x).filter(z=>z.by!=null)){ const low=d.a<1,P=x.parts.filter(p=>p.x!=null&&!(p.s===2)).sort((a,b)=>low?a.x-b.x:b.x-a.x),run=[]; let at=low?d.b:d.a; for(const p of P){ if(p.t!=='shutters'||p.s||p.one||p.fx||Math.abs((low?p.x:p.x+p.w)-at)>.7) break; run.push(p); at=low?p.x+p.w:p.x; } if(run.length<2||run[0].w>=18) continue; const T=run.reduce((a,p)=>a+p.w,0),n=Math.max(1,Math.ceil(T/(SET+.5))),a=low?d.b:d.a-T; x.parts=x.parts.filter(p=>!run.includes(p)); for(let i=0;i<n;i++) x.parts.push({t:'shutters',x:a+i*T/n,w:T/n,n:null}); } }
+// the corner behind a pantry or tall unit: an S corner in place of the shutters beside it, so that space is used
+function behindCorner(r,G){ for(const x of G) for(const d of zones(r,x).filter(z=>z.by!=null)){ const low=d.a<1,P=x.parts.filter(p=>p.x!=null&&p.s!==2).sort((a,b)=>low?a.x-b.x:b.x-a.x),run=[]; let at=low?d.b:d.a; for(const p of P){ if(p.t!=='shutters'||p.s||Math.abs((low?p.x:p.x+p.w)-at)>.7) break; run.push(p); at=low?p.x+p.w:p.x; } const a=low?d.b:at,b=low?at:d.a; if(run.length&&b-a>=SINGLE) return {x,d,run,a,b,low,o:r.items.find(o=>o.id===d.by)}; } return null; }
+const slabsOf=(r,t)=>BLOCK.includes(t.type)?r.items.filter(b=>b.type==='base'):group(r,t);
+function useCorner(st){ const c=clone(st),r=room(c),t=findItem(c,c.target),k=t&&behindCorner(r,slabsOf(r,t)); if(!k) return no(st,'There are no shutters beside that corner to change.'); k.x.parts=k.x.parts.filter(p=>!k.run.includes(p)); const left=k.b-k.a-SINGLE,w=left<12?k.b-k.a:SINGLE,z=k.low?{a:k.a,b:k.a+w,zone:'plain'}:{a:k.b-w,b:k.b,zone:'plain'},o=ownCorner(c,k.x.id,z),R=room(o.state),x=findItem(o.state,k.x.id); if(left>=12){ const n=Math.ceil(left/(SET+.5)),a0=k.low?k.a+w:k.a; for(let i=0;i<n;i++) x.parts.push({t:'shutters',x:a0+i*left/n,w:left/n,n:null}); x.parts.sort((a,b)=>(a.x??0)-(b.x??0)); } o.state.target=st.target; wet(o.state); return done(o.state,'S corner beside the '+TYPES[k.o.type].label.toLowerCase()); }
 function wet(s){ const r=room(s),gone=[]; for(const x of r.items){ if(x.type!=='base'||!group(r,x)[0].k?.units||x.w==null) continue; const old=x.parts.find(p=>p.s===1); x.parts=x.parts.filter(p=>!p.s); const Z=zones(r,x),z=Z.find(z=>z.zone==='sink');
-    for(const d of Z.filter(z=>z.zone==='dummy')){ for(const p of x.parts) if(p.x!=null&&p.x<d.b-.1&&p.x+p.w>d.a+.1){ const e=p.x+p.w; if(d.a<1){ p.x=d.b; p.w=e-d.b; } else p.w=d.a-p.x; } x.parts=x.parts.filter(p=>p.w==null||p.w>=(p.t==='blank'?.5:3)); }
+    for(const d of Z.filter(z=>z.zone==='dummy')){ for(const p of x.parts) if(p.x!=null&&p.x<d.b-.1&&p.x+p.w>d.a+.1){ const e=p.x+p.w,w0=p.w; if(d.a<1){ p.x=d.b; p.w=e-d.b; } else p.w=d.a-p.x; if(d.by!=null&&w0-p.w>2&&p.w>=3&&p.t!=='shutters'&&(p.w<(LEAST[p.t]??12)||['blank','none','open'].includes(p.t))) p.w=0; else if(d.by!=null&&p.t==='shutters'&&!p.fx) p.n=null; /* behind a pantry or tall unit: what no longer fits is asked again */ } x.parts=x.parts.filter(p=>p.w==null||p.w>=(p.t==='blank'?.5:3)); }
     if(z){ x.parts=x.parts.filter(p=>{ const hit=p.x!=null&&p.x<z.b-.6&&p.x+p.w>z.a+.6; if(hit){ gone.push((NAME[p.t]||PARTS[p.t].label)+' removed: only shutters below the wash basin'); x.sel=null; } return !hit; }); x.parts.push({t:'shutters',x:z.a,w:z.b-z.a,n:old&&Math.abs(old.w-(z.b-z.a))<1?old.n:null,...(old?.hd?{hd:old.hd}:{}),...(old?.hq?{hq:1}:{}),s:1}); }
     for(const d of Z.filter(z=>z.zone==='dummy')) x.parts.push({t:'blank',x:d.a,w:d.b-d.a,n:null,s:2}); // both sides of a corner get a dummy
+    shareOut(r,x);
     // an S corner beside a corner dummy needs no second dummy: its door comes right up to it
     for(const p of x.parts) if(p.t==='scorner'&&Z.some(d=>d.zone==='dummy'&&(Math.abs(d.b-p.x)<.6||Math.abs(d.a-p.x-p.w)<.6))){ p.own=1; p.dm=0; p.dw=p.w<27?p.w:18; }
     x.parts.sort((a,b)=>(a.x??0)-(b.x??0)); } return gone; }
@@ -50,7 +57,9 @@ export function inside(s){ const r=room(s),out=[],f=v=>fmt(v,s.unit); if(!r||r.l
     if(it.w>len-c+.05){ out.push(nm+' ends at the floor edge: '+f(len-c)+' long, not '+f(it.w)); it.w=len-c; it.x=c&&it.x>=c-1?c:0; any=true; } else if(it.x+it.w>len+.05||it.x<-.05){ it.x=Math.max(0,Math.min(len-it.w,it.x)); any=true; }
     if(it.d!=null&&it.d>dep+.05){ out.push(nm+' ends at the floor edge: '+f(dep)+' deep, not '+f(it.d)); it.d=dep; it.off=0; any=true; } else if(it.off&&it.off+(it.d??0)>dep+.05){ it.off=Math.max(0,dep-(it.d??0)); any=true; } }
   if(any) relink(s,before); return out; }
-const kept=res=>{ if(res?.state&&res.understood!==false){ const n=inside(res.state),R=room(res.state); if(R&&!R.items.some(x=>x.sel!=null)) { hang(R); evenTop(R); fillGaps(R); } if(n.length) res.changes=[...(res.changes||[]).filter(c=>!/length|depth/i.test(c)),...n,'If the room is bigger, say “room 14 by 8”']; } return res; };
+const kept=res=>{ if(res?.state&&res.understood!==false){ const n=inside(res.state),R=room(res.state); if(R&&!R.items.some(x=>x.sel!=null)) { hang(R); if(R.items.some(x=>BLOCK.includes(x.type))||R.items.some(x=>x.parts?.some(p=>p.s===2))) wet(res.state); evenTop(R); fillGaps(R); } if(n.length) res.changes=[...(res.changes||[]).filter(c=>!/length|depth/i.test(c)),...n,'If the room is bigger, say “room 14 by 8”']; } return res; };
+// after a unit was moved with the finger: the corners it left and the corner it came to
+export const settled=s=>kept({state:clone(s)}).state;
 // "room 14 by 8" at any question: only the floor changes, the units keep their corner
 function newFloor(s,text){ const m=/^(?:change |make |correct )?(?:the )?(?:room|floor)(?: size)?(?: is| to)?\s+(.+)$/i.exec(text.trim()),t=m&&floor(m[1],'Room'); if(!t) return null; const c=clone(s),r=room(c),b=clone(r),n=t.rooms[0],dl=n.l-r.l,dw=n.w-r.w; r.l=n.l; r.w=n.w; if(n.h!=null) r.h=n.h;
   for(const it of r.items){ if(it.x==null||!it.wall) continue; const fl=['back','front'].includes(it.wall),d=fl?dl:dw; if(it.fit&&it.w!=null){ it.w+=d; if(it.w<6) it.w=6; } else if(['left','front'].includes(it.wall)&&it.after==null) it.x+=d; } relink(c,b); return done(c,'Room size '+fmt(r.l,s.unit)+' × '+fmt(r.w,s.unit)); }
@@ -135,6 +144,7 @@ function more(r,it,G){
     for(const [t,l,re] of [['pantry','Pantry unit',/pantry/],['boxunit','Box unit',/box unit|open.*clos/],['tall','Tall unit',/tall/],['crockery','Crockery unit',/crockery/],['fridge','Fridge space',/fridge|refrig/]]) if(!r.items.some(x=>x.type===t)) K.push(act(l,{pantry:'only shelves',boxunit:'open below, closed on top'}[t]||'',re,st=>{const c=clone(st);c.want=t;return done(c,l);})); }
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','pantry','boxunit','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
+  { const k=(it.type==='base'||BLOCK.includes(it.type))&&behindCorner(r,slabsOf(r,it)); if(k&&(it.type==='base'||k.o.id===it.id)) K.unshift(act('S corner at the '+TYPES[k.o.type].label.toLowerCase().replace(' unit',''),'uses the corner behind it',/corner/,useCorner)); }
   if(it.type==='tvunit') K.unshift(tvMore(it));
   if(it.type==='wallbox'&&it.lift!=null) { const W=wallboxMore(it,'ft'); if(/colour/.test(W[0].label)) K.unshift(W.shift()); opts.unshift(...W); }
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
