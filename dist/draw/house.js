@@ -1,9 +1,10 @@
 // The arranging screen: choose a room, tap a + beside another room, slide with the finger, mark the doors, see the house in 3D.
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {layout,fmt} from '../site/parse.js?v=s93';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s93';
-import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d85';
+import {layout,fmt} from '../site/parse.js?v=s94';
+import {packProject} from './project.js?v=d86';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s94';
+import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d86';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=v=>fmt(v,'ft'),nm=s=>s.rooms[0].name;
 let P=null,rs=[],plan=fresh(),sel=null,want=null,mode='',door=null,past=[],save=()=>{},three=null,view=null,held=null;
 export function openHouse(home,rooms,onSave){ P=home;rs=rooms;plan=clean(home.plan,rs);save=()=>{P.plan=plan;onSave();};sel=want=door=null;mode='';past=[];if(three)close3D();draw(); }
@@ -16,7 +17,7 @@ function ask(){ const L=left(),n=placed(plan,rs).length,o=[],b=(t,d,fn,main)=>o.
   if(want){const s=by(want.k);b('Turn it',size(s,want.r).map(f).join(' × '),()=>{want.r=(want.r+1)%4;});b('Cancel','',()=>{want=null;});return {q:'Where does '+nm(s)+' come? Tap a + on the plan.',o};}
   if(sel){const s=by(sel);b('Turn','',()=>{step();plan.rooms[sel]=turn(plan,rs,s);});b('Take it out','',()=>{step();delete plan.rooms[sel];plan.doors=plan.doors.filter(d=>d.k!==sel);sel=null;});b('OK','',()=>{sel=null;},1);return {q:nm(s)+': slide it with your finger.',o};}
   if(L.length){for(const s of L)b(nm(s),f(s.rooms[0].l)+' × '+f(s.rooms[0].w),()=>{if(!n){step();plan.rooms[s.key]={x:0,z:0,r:0};}else want={k:s.key,r:0};});return {q:n?'Which room is next?':'Which room comes first, near the main door?',o};}
-  b(plan.doors.length?'Mark another door or open side':'Mark doors and open sides','',()=>{mode='door';},!plan.doors.length);b('See it in 3D','',()=>{open3D();},!!plan.doors.length);return {q:plan.doors.length?'The house plan is ready.':'All rooms are placed. Now mark the doors and open sides.',o}; }
+  b(plan.doors.length?'Mark another door or open side':'Mark doors and open sides','',()=>{mode='door';},!plan.doors.length);b('Walk inside','see and open every item',()=>{P.plan=plan;packProject(P,rs).then(z=>{location.href='../walk/#p='+z;});},1);b('See it in 3D','',()=>{open3D();},!!plan.doors.length);return {q:plan.doors.length?'The house plan is ready.':'All rooms are placed. Now mark the doors and open sides.',o}; }
 function draw(){ const svg=$('hplan');$('h3d').textContent=three?'Plan':'3D view';$('hundo').disabled=!past.length;$('h3d').disabled=!placed(plan,rs).length;$('hwrap').classList.toggle('is3d',!!three);
   const a=ask();$('hask').textContent=three?'Turn the house with your finger.':a.q;$('hopts').innerHTML=three?'':a.o.map((o,i)=>`<button data-i="${i}"${o.main?' class="primary"':''}>${esc(o.t)}${o.d?`<small>${esc(o.d)}</small>`:''}</button>`).join('');$('hopts').onclick=e=>{const b=e.target.closest('button');if(!b)return;a.o[+b.dataset.i].fn();save();draw();};
   if(three){$('hwarn').hidden=true;return;}const bad=clashes(plan,rs);$('hwarn').hidden=!bad.size;$('hwarn').textContent=bad.size?'Red rooms are over each other. Slide one away.':'';

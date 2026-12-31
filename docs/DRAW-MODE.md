@@ -769,3 +769,13 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 - `gapEnds`: a line or outline drawn in a gap beside other units fills it from end to end: from 40% of a gap up to 8 feet, 20% of one up to 4 feet, 70% of a longer one. Then the length is not asked. Otherwise an end within 14 inches of a unit goes to that unit. In `drawFloor` (a unit was chosen first) and in `addShapes` (pen first, not in the kitchen).
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 94: walk inside the house
+
+- `/walk/` (`dist/walk/`): the arranged home at eye height, from the project link `#p=...`; the home stays in the link. "Walk inside" in the house plan opens it.
+- `model.js`: every door, drawer, basket and pull-out carries `userData.leaf` (kind, place, size, handle side). `walk.js` joins the other boxes per unit and turns or slides each leaf by itself.
+- Tour: hall, kitchen, dining, bedrooms; each unit is a step with name and size. Tap a door to open it, tap the floor or use the round pad to walk. A* over a 4 inch grid keeps the walk out of walls and units.
+- "Finish" gives a colour to one unit (masala box, plate rack and display box have their own); kept on the phone; "Send finishes" shares the list. Until then the colours are only for the time being.
+- Room heights are not measured, so the ceiling is drawn at 11 feet. Doors come from the plan; `plan.pass` is an open space between rooms. No doors marked: the side with an arch, a pergola or an open kitchen is open.
+
+Checked: Node checks, a path between all steps of a real plan, and a phone-size Chromium window. Not checked on a real iPhone.
