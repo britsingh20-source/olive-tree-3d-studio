@@ -797,3 +797,10 @@ Checked: a phone-size Chromium window. Not checked on a real iPhone.
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
 
 Short project links: `#f=<file>.<key>` opens `dist/draw/plans/<file>.bin`, locked with AES-GCM; the key is only in the link. Long `#p=` links can be damaged by a chat app.
+
+## Version 97: TV parts one by one, L shapes
+
+- A tap on the TV unit chooses one part (`tsel` on the TV unit): base box, panelling, ledge, display box, louver or header. It can be deleted or changed by itself (`tapPart`, `dropPart`, `partAskTV` in `tv.js`). The bin deletes the chosen part; with none chosen it asks which one. `nb`: no base box, `np`: no panelling, `nl`: no ledge. A deleted base box is not in `layout`, so it is not drawn, charged or in the way, and the panelling ends on the floor box that stands there.
+- "L floor box" and "L wardrobe" in Add (`want` = `Lfloorbox`, `Lwardrobe`): one pen stroke along two walls, or a corner and two lengths. The sides share height and depth; the far ends stay when the depth changes. The bin asks: this side only, or all sides.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

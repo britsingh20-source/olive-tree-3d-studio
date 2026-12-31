@@ -1,12 +1,12 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s96';
-import {buildRoom} from '../site/model.js?v=s96';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d88';
-import {toRect} from '../draw/shape.js?v=d88';
-import {MICA} from '../draw/mica.js?v=d88';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d88';
+import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s97';
+import {buildRoom} from '../site/model.js?v=s97';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d89';
+import {toRect} from '../draw/shape.js?v=d89';
+import {MICA} from '../draw/mica.js?v=d89';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d89';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -118,9 +118,10 @@ function way(from,to){ const a=near(...from),b=near(...to); if(!a||!b) return nu
 let steps=[],step=-1; const LAB={masala:'Masala box',plate:'Plate rack',glass:'Display box'};
 function tour(){ const order=n=>/hall|living/i.test(n)?0:/kitchen/i.test(n)?1:/dining/i.test(n)?2:3,L=rs.filter(s=>plan.rooms[s.key]).sort((a,b)=>order(a.name)-order(b.name)); steps=[];
   for(const s of L){ const r=s.rooms[0],f=v=>fmt(v,s.unit),its=s.lay.items.filter(g=>!['door','window'].includes(g.it.type)&&(!g.it.rp||g.it.rp==='top'||g.it.rp==='side')); let list=[];
+    for(const g of s.lay.items) if(g.it.rp==='panel'&&r.items.some(t=>t.id===g.it.on&&t.nb)) its.push(g); // the TV wall without its base box
     for(const g of its){ const it=g.it=r.items.find(i=>i.id===g.it.id),one=(x,w,o={})=>list.push({s,it,g,x,w,y:g.y-(o.dn||0),h:g.h+(o.dn||0),name:itemName(r,it).replace('Base unit','Kitchen slab units'),part:'',...o}); if(it.type==='partition'&&!it.pg) continue; if(it.w==null&&g.miss.includes('w')) continue;
       if(it.tv){ const top=s.lay.items.filter(q=>q.it.on===it.id||q===g),hi=Math.max(...top.map(q=>q.y+q.h)); one(0,g.w,{name:'TV unit',y:0,h:hi,all:top.map(q=>q.it.id)}); }
-      else if(it.type==='top'&&it.parts?.some(p=>p.x!=null)){ for(const p of it.parts) if(p.x!=null&&p.t!=='chimney'&&p.t!=='none'&&p.t!=='blank') one(p.x,p.w,{name:LAB[p.t]||'Top box shutters',part:partOf(p.t),dn:p.dn||0}); }
+      else if(it.rp==='panel') one(0,g.w,{name:'TV panelling',all:s.lay.items.filter(q=>q.it.on===it.on&&['panel','band','ledge'].includes(q.it.rp)).map(q=>q.it.id)}); else if(it.type==='top'&&it.parts?.some(p=>p.x!=null)){ for(const p of it.parts) if(p.x!=null&&p.t!=='chimney'&&p.t!=='none'&&p.t!=='blank') one(p.x,p.w,{name:LAB[p.t]||'Top box shutters',part:partOf(p.t),dn:p.dn||0}); }
       else if(it.pg) one(0,g.w,{name:'Pergola partition',y:0,h:it.pg});
       else one(0,g.w,it.type==='base'?{name:'Below the slab, '+(it.fix?.some(x=>x.t==='hob')?'stove side':it.fix?.some(x=>x.t==='sink')?'wash basin side':WALLS_[it.wall])}:{}); }
     const c=q=>{ const a=itemRect(s,q.g); return [(a.x0+a.x1)/2,(a.z0+a.z1)/2]; },Q=rect(s,plan.rooms[s.key]),m=[(Q.x0+Q.x1)/2,(Q.z0+Q.z1)/2]; list.forEach(q=>{ const [x,z]=c(q); q.ang=Math.atan2(z-m[1],x-m[0])*(1)+(q.it.type==='top'?.02:0); }); list.sort((a,b)=>a.ang-b.ang);
