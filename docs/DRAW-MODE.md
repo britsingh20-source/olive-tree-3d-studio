@@ -538,3 +538,5 @@ Asked: "For S corner also consider the depth as box. If I place a shutter with t
 - Shutters under the wash basin have no shelf line (asked).
 
 Checked: Node checks with his example (3.75 + 2.25 sq.ft), and a phone-size Chromium window. Not checked on a real iPhone.
+
+Confirmed by him (31 Dec 2026): the shelf behind only shutters is charged at the kitchen box rate per sq.ft; there is no shelf under the wash basin. Version 70 already does both.
