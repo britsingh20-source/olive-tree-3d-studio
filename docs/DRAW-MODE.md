@@ -804,3 +804,5 @@ Short project links: `#f=<file>.<key>` opens `dist/draw/plans/<file>.bin`, locke
 - "L floor box" and "L wardrobe" in Add (`want` = `Lfloorbox`, `Lwardrobe`): one pen stroke along two walls, or a corner and two lengths. The sides share height and depth; the far ends stay when the depth changes. The bin asks: this side only, or all sides.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+Version 98: the two sides of an L always meet in the corner (`meet`), also when the pen turned early or an outline was drawn. An L made before is closed when its room is opened (`closeL`).
