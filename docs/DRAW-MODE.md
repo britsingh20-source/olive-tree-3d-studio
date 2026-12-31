@@ -434,3 +434,13 @@ Reported with a picture: between the single shutter and cutlery + thali there is
 - **Not reproduced exactly.** In 100,000 random saved layouts the old version could keep a door strip of 3 to 8 inches with its own handle when a kitchen was opened. A strip of 2 inches as in his picture did not come up. If he still sees it, his Share link is needed to look at the real data.
 
 Checked: Node checks with a doubled door and with strips, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 61 - two slabs in one place are one (31 Dec 2026)
+
+The second handle was still there in his next picture. No line between the shutter and cutlery + thali showed the cause: a **second slab unit lying exactly over the first**, with its own door. Drawing over a slab and answering "Yes, same slab" made one. Rebuilt here, it looks the same as his picture.
+
+- `oneSlab`: two slabs, or two rows of top boxes, on the same wall at the same place and height become one. The longer one stays with its units, basin and stove; when the other went further it becomes longer. Top boxes, corners and the chosen unit follow it. Runs when a kitchen is opened and after every change.
+- An island in front of a wall slab, and slabs of different height, stay separate.
+- Version 60 (thin strips) stays as a safety check; it was not the cause of this picture.
+
+Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.

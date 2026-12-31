@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s60';
-import {question,choose,answer} from '../site/advise.js?v=s60';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d52';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d52';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d52';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d52';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d52';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d52';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d52';
+import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s61';
+import {question,choose,answer} from '../site/advise.js?v=s61';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d53';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d53';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d53';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d53';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d53';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d53';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d53';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -96,7 +96,15 @@ export const settled=s=>kept({state:clone(s)}).state;
 // "room 14 by 8" at any question: only the floor changes, the units keep their corner
 function newFloor(s,text){ const m=/^(?:change |make |correct )?(?:the )?(?:room|floor)(?: size)?(?: is| to)?\s+(.+)$/i.exec(text.trim()),t=m&&floor(m[1],'Room'); if(!t) return null; const c=clone(s),r=room(c),b=clone(r),n=t.rooms[0],dl=n.l-r.l,dw=n.w-r.w; r.l=n.l; r.w=n.w; if(n.h!=null) r.h=n.h;
   for(const it of r.items){ if(it.x==null||!it.wall) continue; const fl=['back','front'].includes(it.wall),d=fl?dl:dw; if(it.fit&&it.w!=null){ it.w+=d; if(it.w<6) it.w=6; } else if(['left','front'].includes(it.wall)&&it.after==null) it.x+=d; } relink(c,b); return done(c,'Room size '+fmt(r.l,s.unit)+' × '+fmt(r.w,s.unit)); }
-export function relink(s,before){ const r=room(s); if(!r) return s;
+// Two slabs (or two rows of top boxes) on the same wall in the same place are one: the longer one stays, and is made longer when the other one went further.
+export function oneSlab(s){ const r=room(s); let any=false; if(!r) return any; const own=x=>x.parts?.filter(p=>p.x!=null&&!p.s).length||0;
+  for(let turn=0;turn<20;turn++){ let hit=null; const L=r.items.filter(i=>['base','top'].includes(i.type)&&i.x!=null&&i.w!=null&&i.wall&&!i.rc&&!i.rp);
+    for(let i=0;i<L.length&&!hit;i++) for(let j=i+1;j<L.length;j++){ const a=L[i],b=L[j],e=(k,t)=>a[k]==null||b[k]==null||Math.abs(a[k]-b[k])<=t; if(a.type!==b.type||a.wall!==b.wall||Math.abs((a.off||0)-(b.off||0))>=12||!e('h',1)||a.type==='top'&&!e('lift',1)||Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)<=3) continue; hit=a.w>b.w+.5||Math.abs(a.w-b.w)<=.5&&own(a)>=own(b)?[a,b]:[b,a]; break; }
+    if(!hit) break; any=true; const [k,o]=hit,lead=group(r,k)[0],lead2=group(r,o)[0],K={...(lead2.k||{}),...(lead.k||{}),...(k.k||{})},x0=Math.min(k.x,o.x),x1=Math.max(k.x+k.w,o.x+o.w),dk=k.x-x0,d2=o.x-x0,w0=k.w; for(const p of k.parts||[]) if(p.x!=null) p.x+=dk; for(const f of k.fix||[]) f.at+=dk; for(const p of o.parts||[]) if(p.x!=null&&!p.s){ const q={...p,x:p.x+d2}; if(q.x>=dk+w0-.6||q.x+q.w<=dk+.6) k.parts.push(q); } k.parts?.sort((a,b)=>(a.x??0)-(b.x??0));
+    for(const f of o.fix||[]) if(!r.items.some(i=>i.id!==o.id&&i.fix?.some(y=>y.t===f.t))) (k.fix??=[]).push({...f,at:f.at+d2}); k.x=x0; k.w=x1-x0; k.hold=k.w; if(k.w>w0+3) k.drawn={...k.drawn,w:o.drawn?.w?1:0}; for(const y of ['h','d','lift','sk','ct','sl']) k[y]??=o[y]; const g=o.grp; if(!k.grp&&g){ k.grp=g; }
+    r.items=r.items.filter(i=>i!==o); for(const i of r.items){ for(const y of ['after','above','on','beside','mate','same']) if(i[y]===o.id) i[y]=i===k?null:k.id; if(g&&i.grp===g) i.grp=k.grp; } const top=group(r,k)[0]; top.k={...K,...(top.k||{})}; if(s.target===o.id) s.target=k.id; if(s.hole?.id===o.id) s.hole=null; if(s.slab?.id===o.id) s.slab=null; }
+  return any; }
+export function relink(s,before){ const r=room(s); if(!r) return s; oneSlab(s);
   for(const it of r.items){ const o=before?.items.find(x=>x.id===it.id); if(o&&it.grp&&o.type===it.type) for(const x of group(r,it)) for(const k of ['d','h','lift','sk','ct']) if(it[k]!==o[k]&&x!==it&&!(['d','h'].includes(k)&&it.type==='base')) { x[k]=it[k]; if(x.drawn) x.drawn[k]=0; } }
   for(const it of r.items) if(it.type==='base') it.sl??=SLAB; // height is measured below the slab; the slab comes on top
   for(const it of [...r.items]) if(it.tv){ const o=before?.items.find(x=>x.id===it.id); if(o&&(o.w!==it.w||o.h!==it.h||o.lift!==it.lift)) buildTV(s,it.id); }
@@ -131,7 +139,7 @@ function askNext(s){
   const G=group(r,it),n=name(r,it);
   if(it.join&&it.type==='box'){ const b=r.items.find(x=>x.id===it.join); if(b) return {id:it.id+'join',kind:'choice',pop:true,text:'Is this part of the same slab?',say:'Is this part of the same slab?',opts:[
     act('Yes, same slab','',/^(yes|same|ok|okay|part|join)|slab|base/,st=>{const c=clone(st),R=room(c),B=R.items.find(x=>x.id===b.id),g=B.grp||B.id,me=group(R,findItem(c,it.id));B.grp=g;const br=toRect(B,R.l,R.w,24);for(const x of me){const xr=toRect(x,R.l,R.w,24);if(touches(xr,br)){const p=toWall({...flush(xr,br),line:true},R.l,R.w);Object.assign(x,{wall:p.wall,x:p.x,w:p.w,off:p.off});if(x.wall!==B.wall)x.after=B.id;}x.type='base';x.grp=g;x.d=null;x.h=null;x.join=null;x.sk=B.sk;x.ct=B.ct;if(x.drawn)x.drawn.d=0;}
-      const all=R.items.filter(x=>x.grp===g);all[0].shape=shapeName(all.map(x=>toRect(x,R.l,R.w,24)),R.l,R.w);return done(c,'Joined to the slab');}),
+      const all=R.items.filter(x=>x.grp===g);all[0].shape=shapeName(all.map(x=>toRect(x,R.l,R.w,24)),R.l,R.w);relink(c,clone(room(s)));return done(c,'Joined to the slab');}),
     act('No, something else','',/^no|else|different|other/,st=>{const c=clone(st);findItem(c,it.id).join=null;return done(c);})]}; }
   if(it.type==='box'&&!it.q?.kind) return {id:it.id+'kind',kind:'choice',pop:true,text:'You drew '+(SAY[it.shape]||'this')+'. What do you want to add here?',say:'What do you want to add here?',opts:[...kinds(r).slice(0,isKitchen(r)?12:9).map(([l,ty,re])=>act(l,'',re,st=>done(setKind(st,it.id,ty),l)))]};
   if(it.rc) return loftAsk(s,r,it);

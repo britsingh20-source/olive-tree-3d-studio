@@ -1,6 +1,6 @@
 // Drawn units -> quotation lines. This page is public: no rate or billing factor is written here. They come from a private link and stay on the phone.
-import {micaText} from './mica.js?v=d52';
-import {ledRun,dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s60';
+import {micaText} from './mica.js?v=d53';
+import {ledRun,dressing,layout,sections,itemName,PARTS,fmt} from '../site/parse.js?v=s61';
 export const CATS={kbox:'Kitchen boxes',kshut:'Kitchen shutters only',kloft:'Kitchen loft shutters',masala:'Masala boxes',kglass:'Display box, glass shutters (kitchen)',ktall:'Kitchen tall unit',pantry:'Pantry unit, only shelves',boxunit:'Box unit, open below and closed on top',crockery:'Crockery unit',wardrobe:'Wardrobe / dressing',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',louver:'Louver panelling',header:'Header panel (TV)',ledge:'TV ledge',display:'Side display box',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',other:'Other unit'};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100, kitchen=r=>/kitchen|pantry|utility/i.test(r.name);
 const SKIP=new Set(['fridge','window','door','pillar','beam','switch','ac','partition']);
