@@ -519,3 +519,12 @@ Asked: "We place shutters in the box area and also in the panel area, like under
 - Kitchens saved before this keep box with shutters until he changes it.
 
 Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 69 - the corner dummy is not charged (31 Dec 2026)
+
+Reported with a picture of the L corner beside the wash basin: "It is made as only shutters, but it is calculating the depth in the corner and making it box rate."
+
+- The dummy at a corner, or behind a pantry or tall unit, is left out of the box line and of its picture. A slab that has only shutters and a dummy gets no box line. The page says "Not charged: corner dummy 2' 2\", ... side".
+- Exception, my reading: with an **S corner** beside it the box goes into the corner, so that depth stays in the box.
+
+Checked: Node checks, and old against new in a phone-size Chromium window. Not checked on a real iPhone.
