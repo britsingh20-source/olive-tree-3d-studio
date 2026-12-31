@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s61';
-import {question,choose,answer} from '../site/advise.js?v=s61';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d53';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d53';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d53';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d53';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d53';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d53';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d53';
+import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s62';
+import {question,choose,answer} from '../site/advise.js?v=s62';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d54';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d54';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d54';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d54';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d54';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d54';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d54';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -130,9 +130,16 @@ export const kinds=r=>[...allKinds(r).slice(0,8),KIND.part,...allKinds(r).slice(
 const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIND.other.filter(k=>!KIND.kitchen.some(q=>q[1]===k[1]))]:[...KIND.other,...KIND.kitchen.filter(k=>!KIND.other.some(q=>q[1]===k[1]))];
 const setKind=(s,id,ty,thin)=>{const open=ty==='openbox';if(open)ty='wallbox';const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='wallbox'){x.vt=open?'p':'c';x.mc=null;x.d=null;x.h=null;fixToWall(r,x);if(x.drawn)x.drawn.d=0;}if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
+// a wall box, box unit, tall or crockery unit: single door or two doors, he chooses; a single door also needs its handle side
+const leafed=it=>LEAF.includes(it.type)&&it.w!=null&&!openBox(it)&&!it.parts?.length&&!it.drawers&&!it.shelves&&!it.tv;
+function leafAsk(s,it,n){ if(!leafed(it)) return null; const f=v=>fmt(v,s.unit),w=it.w,B={on:it.id,mark:{id:it.id},pop:true},set=(st,o,m)=>{ const c=clone(st); Object.assign(findItem(c,it.id),o); c.target=it.id; return done(c,m); },stale=it.doors&&it.dfor!=null&&Math.abs(it.dfor-w)>.6;
+  if(it.doors===0||(it.doors==null||stale)&&w>21&&w<=30){ const L=[1,2,3,4].filter(k=>w/k>=9&&w/k<=30).slice(0,3),say=n+': single door or two doors?'; return {...B,id:it.id+'leaf',kind:'choice',text:n+', '+f(w)+' wide: '+(L[0]===1?'single door or two doors?':'how many doors?'),say:L[0]===1?say:n+', how many doors?',opts:L.map(k=>act(k===1?'Single door':k===2?'Two doors':k+' doors',k===1?f(w):'each '+f(w/k),[0,/single|\bone\b|^1\b/,/two|double|\bboth\b|^2\b/,/three|^3\b/,/four|^4\b/][k],st=>set(st,{doors:k,dfor:w,hd:null},n+': '+(k===1?'single door':k+' doors'))))}; }
+  if(unitDoors(it,w)===1&&!it.hd) return {...B,id:it.id+'hside',kind:'choice',text:n+': handle on the left or right side?',say:'Handle on the left side or the right side?',opts:[act('Left side','door opens to the right',/left/,st=>set(st,{hd:'l'},'Handle on the left')),act('Right side','door opens to the left',/right/,st=>set(st,{hd:'r'},'Handle on the right'))]};
+  return null; }
+const leafMore=(it)=>leafed(it)?[act('Change the doors',(k=>k===1?'single door now':k+' doors now')(unitDoors(it,it.w)),/door|shutter/,st=>{ const c=clone(st),x=findItem(c,it.id); x.doors=0; x.dfor=null; x.hd=null; c.target=x.id; return done(c); })]:[];
 const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwarf wall/,st=>{const c=clone(st);c.want='partition';c.mv=null;c.add=null;return {...done(c,'Partition wall'),pen:true};});
 export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); if(s.del?.id!=null){ const q=doorAsk(s); if(q) return q; } else if(s.del!=null&&findItem(s,s.del)) return delAsk(s); if(s.slab&&room(s)&&slabCount(s)) return slabAsk(s); if(s.add&&room(s)) return addAsk(s,isKitchen(room(s)),[partOpt()]); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
-  if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part|wb/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
+  if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part|wb|leaf|hside/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
   if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':'Take the pen and draw the slab on the floor.',say:r.items.length?'Draw the next one.':'Now draw the slab on the floor.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),partOpt()]};
@@ -145,7 +152,7 @@ function askNext(s){
   if(it.rc) return loftAsk(s,r,it);
   if(it.type==='tvunit'){ const q=tvAsk(s,r,it); if(q) return q; }
   if(it.type==='partition'){ const q=partAsk(s,r,G); if(q) return q; }
-  if(it.type==='wallbox'){ const q=wallboxAsk(s,r,it); if(q) return q; }
+  if(it.type==='wallbox'){ const q=wallboxAsk(s,r,it)||leafAsk(s,it,n); if(q) return q; }
   if(it.fs&&it.w==null){ const L=it.fs.b-it.fs.a,V={fridge:[30,33,36],tall:[18,24,30,36],pantry:[24,36,48],boxunit:[18,24,30,36],crockery:[36,48,60]}[it.type]||[24,36],set=(st,v)=>{ if(v>L+.6) return no(st,'Only '+f(L)+' is free here. Say a smaller size.'); const c=clone(st),x=findItem(c,it.id); x.w=v; c.target=x.id; return done(relink(c),n+': width '+f(v)); };
     return {id:it.id+'wide',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:n+': width? '+f(L)+' is free here.',say:n+', what width?',set,opts:[...V.filter(v=>v<L-.6).map(v=>act(f(v),'',/^$/,st=>set(st,v))),act('Whole '+f(L),'',/whole|full|all|entire/,st=>set(st,L))]}; }
   const loose=G.filter(x=>x.drawn?.w), keep=(what,label)=>act(label,'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b/,st=>{const c=clone(st);for(const x of group(room(c),findItem(c,it.id)))for(const k of what)if(x.drawn)x.drawn[k]=0;return done(c,n+': size kept as drawn');});
@@ -169,6 +176,7 @@ function askNext(s){
   if(it.type==='pantry'&&!m&&!it.shelves){ const u0=Math.max(2,Math.round((it.h-4)/15)-1),V=[u0,...[3,4,5,6,7,8].filter(v=>v!==u0)]; return {id:it.id+'cntshelves',kind:'choice',cnt:1,on:it.id,mark:{id:it.id},pop:true,text:'Pantry: how many shelves inside?',say:'How many shelves inside the pantry?',opts:V.map(v=>act(v+' shelves','about '+f(Math.round((it.h-4)/(v+1)))+' between',/^$/,st=>{const c=clone(st);findItem(c,it.id).shelves=v;return done(c,'Pantry with '+v+' shelves');}))}; }
   if(it.type==='boxunit'&&!m&&it.oh==null){ const set=(st,v)=>{ if(v<10||v>it.h-10) return no(st,'The open part must be between '+f(10)+' and '+f(it.h-10)+'.'); const c=clone(st),x=findItem(c,it.id); x.oh=v; return done(c,'Box unit: open below '+f(v)+', closed on top '+f(it.h-v)); };
     return {id:it.id+'openpart',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:'Box unit: height of the open box below? The rest on top is the closed box.',say:'Height of the open box below?',set,opts:[24,30,36,42].filter(v=>v<=it.h-12).map(v=>act(f(v),'closed on top '+f(it.h-v),/^$/,st=>set(st,v)))}; }
+  if(!m&&it.type!=='wallbox'){ const l=leafAsk(s,it,n); if(l) return l; }
   let q=it.tv?null:question({...s,target:(m||it).id,facing:undefined});
   if(it.type==='wardrobe'&&q?.id===it.id+'loft'){ const seen=st=>{const c=clone(st),w=findItem(c,it.id);w.q={...w.q,loft:1};return [c,w];}; // bedrooms: is the concrete slab already there?
     return {id:q.id,kind:'choice',on:it.id,pop:true,text:'Loft above? Is the concrete slab already there?',say:'Loft above? Is the concrete slab already there?',opts:[act('Yes, concrete slab','only shutters',/^yes\b|concrete|cement|slab|only shutter|cover/,st=>{const [c,w]=seen(st);room(c).loftq=[w.wall];nextLoft(c);return done(c,'Concrete loft: only shutters');}),act('No slab, full loft box','plywood box and shutters',/box|full|no slab|no concrete/,st=>{const [c,w]=seen(st);c.wall=w.wall;const t=create(c,'loft');t.on=w.id;t.wall=w.wall;t.cover=false;c.target=t.id;return done(c,'Full loft box above the wardrobe');}),act('No loft','',/^no\b|without|not need|skip/,st=>done(seen(st)[0],'No loft'))]}; }
@@ -189,6 +197,7 @@ function more(r,it,G){
   if(it.type==='tvunit') K.unshift(tvMore(it));
   if(it.type==='wallbox'&&it.lift!=null) { const W=wallboxMore(it,'ft'); if(/colour/.test(W[0].label)) K.unshift(W.shift()); opts.unshift(...W); }
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
+  K.splice(K[0]?.label==='Turn this unit'?1:0,0,...leafMore(it));
   if(it.type==='pantry'&&it.shelves) opts.push(act('Change the shelves',it.shelves+' now',/shelf|shelves/,st=>{const c=clone(st);findItem(c,it.id).shelves=null;c.target=it.id;return done(c);}));
   if(it.type==='boxunit'&&it.oh!=null) opts.push(act('Change the open box',fmt(it.oh)+' now',/open/,st=>{const c=clone(st);findItem(c,it.id).oh=null;c.target=it.id;return done(c);}));
   if(['base','top'].includes(it.type)&&r.items.some(x=>x.type==='base'&&x.h!=null)) opts.push(act('Change a slab size','length, depth, height',/slab size|change.*slab|reduce/,st=>done(openSlab(st))));

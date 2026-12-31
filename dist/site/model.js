@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s61';
+import {unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s62';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
@@ -43,11 +43,11 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
       for(let i=0;i<dr;i++){const q=low/dr;box(fw-2*gap,q-2*gap,.7,x0+gap,y0+i*q+gap,z,key);box(Math.min(5,fw*.3),.35,.4,x0+fw/2-Math.min(5,fw*.3)/2,y0+i*q+q*.72,z+.7,'#3f423f');}
       if(low>=fh-.1)return;const n=nd||(it.shelves?0:1);
       for(let i=0;i<n;i++){const q=fw/n;box(q-2*gap,fh-low-2*gap,.7,x0+i*q+gap,y0+low+gap,z,key);
-        if(nd){const hx=x0+(n===1?fw-1.6:i%2?i*q+1.1:(i+1)*q-1.6),hh=Math.min(6,(fh-low)*.4),hy=g.y>50?y0+low+1.5:y0+low+Math.min((fh-low)*.5,42);box(.4,hh,.5,hx,hy,z+.7,'#3f423f');}}
+        if(nd){const hx=x0+(n===1?(it.hd==='l'?1.2:fw-1.6):i%2?i*q+1.1:(i+1)*q-1.6),hh=Math.min(6,(fh-low)*.4),hy=g.y>50?y0+low+1.5:y0+low+Math.min((fh-low)*.5,42);box(.4,hh,.5,hx,hy,z+.7,'#3f423f');}}
       if(!n)shelves(x0,y0+low,fw,fh-low,z);};
     const shelves=(x0,y0,fw,fh,dd)=>{const k=it.shelves??2;for(let i=1;i<=k;i++)box(fw-1.4,.7,dd-.6,x0+.7,y0+fh*i/(k+1)-.35,.4,key);};
     const carcass=(x0,y0,bw,bh,bd)=>{const t=Math.min(.7,bw/4,bh/4);box(t,bh,bd,x0,y0,0,key);box(t,bh,bd,x0+bw-t,y0,0,key);box(bw-2*t,t,bd,x0+t,y0,0,key);box(bw-2*t,t,bd,x0+t,y0+bh-t,0,key);box(bw-2*t,bh-2*t,.3,x0+t,y0+t,0,inner);};
-    const doorsOn=(x0,y0,fw,fh,z,k)=>{const n=k||autoCount(fw),q=fw/n;for(let i=0;i<n;i++){box(q-.3,fh-.3,.7,x0+i*q+.15,y0+.15,z,key);box(.5,Math.min(5.5,fh*.4),.5,x0+(n===1||i%2===0&&i<n-1||n%2&&i===n-1?(i+1)*q-1.7:i*q+1.2),y0+1.5,z+.7,'#3f423f');}};
+    const doorsOn=(x0,y0,fw,fh,z,k)=>{const n=k||autoCount(fw),q=fw/n;for(let i=0;i<n;i++){box(q-.3,fh-.3,.7,x0+i*q+.15,y0+.15,z,key);box(.5,Math.min(5.5,fh*.4),.5,x0+(n===1&&it.hd==='l'?1.2:n===1||i%2===0&&i<n-1||n%2&&i===n-1?(i+1)*q-1.7:i*q+1.2),y0+1.5,z+.7,'#3f423f');}};
     const tags=[],lit=(m,bw,bh,bd,x,y,z)=>{const o=box(bw,bh,bd,x,y,z,'#fff3cf');if(!ghost)o.material=m;return o;},glow=(bw,bh,x,yTop,z)=>{if(ghost)return;const o=new T.Mesh(new T.PlaneGeometry(bw,bh),glowM);o.position.set(x+bw/2,yTop-bh/2,z);o.renderOrder=2;G.add(o);},
       glassDoors=(x0,y0,fw,fh,z,n,hd)=>{const q=fw/n,t=1.1,k='#3a3f3d';for(let i=0;i<n;i++){const a=x0+i*q+.15,b=q-.3;for(const[u,v,s,r]of[[a,y0+.15,b,t],[a,y0+fh-t-.15,b,t],[a,y0+t,t,fh-2*t],[a+b-t,y0+t,t,fh-2*t]])box(s,r,.7,u,v,z,k);const o=lit(glassM,b-2*t,fh-2*t,.3,a+t,y0+t,z+.2);o.renderOrder=3;box(.4,5,.5,x0+(n===1?(hd==='l'?1.5:fw-1.9):i%2?i*q+1.2:(i+1)*q-1.6),y0+1.5,z+.7,'#c9ced0');}};
     const fronts=(Y0,FH,z)=>{ // kitchen sections, left to right
@@ -93,12 +93,12 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(it.type==='bed'){box(w,h*.55,d,0,0,0,key);box(w-2,h*.45,d-2,1,h*.55,1,'#f4efe4');const p=Math.min(24,w/2-3);for(const x of(w>50?[2,w-p-2]:[(w-p)/2]))box(p,2.5,13,x,h,3,'#ffffff');}
     else if(it.type==='study'){const t=1;box(w,t,d,0,h-t,0,key);box(t,h-t,d-1,0,0,0,key);if(it.drawers){const q=Math.min(16,w*.4);carcass(w-q,0,q,h-t,d-1);for(let i=0;i<it.drawers;i++)box(q-.4,(h-t)/it.drawers-.4,.7,w-q+.2,i*(h-t)/it.drawers+.2,d-1,key);}else box(t,h-t,d-1,w-t,0,0,key);}
     else if(it.type==='pantry'){const p=Math.min(4,h*.1),n=it.shelves||Math.max(2,Math.round((h-p)/15)-1);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,h-p,d);for(let i=1;i<=n;i++)box(w-1.4,.75,d-1,.7,p+(h-p)*i/(n+1)-.38,.4,key);}
-    else if(it.type==='boxunit'){const p=Math.min(4,h*.1),o=Math.max(p+6,Math.min(h-8,it.oh??h*.4)),fd=Math.max(d-.7,d*.5);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,o-p,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd);}
+    else if(it.type==='boxunit'){const p=Math.min(4,h*.1),o=Math.max(p+6,Math.min(h-8,it.oh??h*.4)),fd=Math.max(d-.7,d*.5);box(w,p,d-2,0,0,0,'#4c504d');carcass(0,p,w,o-p,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd,unitDoors(it,w));}
     else if(it.type==='wallbox'&&it.vt==='g'){carcass(0,0,w,h,d);if(!ghost&&h>16&&d>8){const z=d*.5,put=(r0,r1,hh,x,y,c)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r0,hh,20),mat(c));m.position.set(x,y+hh/2,z);m.userData.id=it.id;G.add(m);};
       if(w>=11){const x=w>=22?w*.3:w/2;box(7.5,5,7,x-3.75,.8,z-3.5,'#e9e6df');put(1,1,.8,x,2.4,'#3a3f3d');put(2.2,3,7,x,5.8,'#c3cbcd');put(3.1,2.6,1.2,x,12.8,'#2f3432');box(.8,5,1.2,x+3,6.6,z-.6,'#2f3432');}
       if(w>=22){const x=w*.7;put(3.4,3.4,.8,x,.8,'#2f3432');put(3.3,2.5,7.5,x,1.6,'#b9c0c2');put(2.5,1.2,1,x,9.1,'#2f3432');box(.9,6,1.2,x+3.4,2.6,z-.6,'#2f3432');}}}
     else if(bare)carcass(0,0,w,h,d);
-    else if(it.type==='wallbox'){const fd=Math.max(d-.7,d*.5),o=it.vt==='o'?Math.min(it.oh||12,h-8):0;if(o)carcass(0,0,w,o,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd);lit(ledM,w-.8,.3,.6,.4,-.35,fd-2.2);glow(w,13,0,-.3,.12);}
+    else if(it.type==='wallbox'){const fd=Math.max(d-.7,d*.5),o=it.vt==='o'?Math.min(it.oh||12,h-8):0;if(o)carcass(0,0,w,o,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd,unitDoors(it,w));lit(ledM,w-.8,.3,.6,.4,-.35,fd-2.2);glow(w,13,0,-.3,.12);}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
     else if(it.type==='pillar'||it.type==='beam'||it.type==='partition')box(w,h,d,0,0,0,key);
     else if(it.type==='base'){const c=it.sl||it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=it.sl?d-.7:Math.max(d-1.7,d*.5); // drawn kitchens: doors in line with the slab, so a joint shows only its 2 in dummy

@@ -444,3 +444,14 @@ The second handle was still there in his next picture. No line between the shutt
 - Version 60 (thin strips) stays as a safety check; it was not the cause of this picture.
 
 Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 62 - single door or two doors: he chooses (31 Dec 2026)
+
+Asked: "This box unit is only 2 feet, a single door is enough. The tall unit also. Or ask me: single door or double door. Let me choose."
+
+- Wall box, box unit, tall unit and crockery unit up to 2 feet have **one door** until he says otherwise (`unitDoors`).
+- From 21 to 30 inches wide the tool **asks**: single door or two doors (`leafAsk`). For a single door it then asks the handle side. Wider units get their doors without a question.
+- **Change the doors** is in the list of every such unit. When the width changes, the question comes again.
+- The measurement list and the 3D follow the choice. Top boxes and the shutters below the slab are not changed by this: there he taps the box and chooses the number.
+
+Checked: Node checks for the three units, and a phone-size Chromium window. Not checked on a real iPhone.
