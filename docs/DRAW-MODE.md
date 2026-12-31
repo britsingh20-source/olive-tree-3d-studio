@@ -582,3 +582,14 @@ Asked: "In the plate rack there will be no bottom sheet, for the water to drain.
 - The box unit still has its own rate row; he has not said its rate.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 75 - pergola partition on the partition wall (31 Dec 2026)
+
+Asked: "Above this partition wall we place a pergola partition, up to 7 feet lintel level. Above the lintel no need, because some roofs are 10 feet, some 11 feet."
+
+- After a partition wall is ready the first choice is **Pergola partition on top** (`pg` on the partition = height from the floor, `LINTEL` = 84). It has the length and thickness of the wall and moves with it. Marked "Up to 7' 0"". Open above it; the roof height is not asked.
+- By voice at any question: "pergola", "pergola 7 feet", "remove the pergola". Also "Change the pergola height".
+- Drawn as standing wood slats, 1.5 inch wide and about 3 inches apart. This is only for the drawing: slat size, gap, direction and finish are not said yet.
+- Quotation: "Pergola partition", length × height above the wall, own row in Rates, no rate yet. The brick wall is not charged.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

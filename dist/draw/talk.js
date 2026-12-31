@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s74';
-import {question,choose,answer} from '../site/advise.js?v=s74';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d66';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d66';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d66';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d66';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d66';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d66';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d66';
+import {LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s75';
+import {question,choose,answer} from '../site/advise.js?v=s75';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d67';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d67';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d67';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d67';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d67';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d67';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d67';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -214,6 +214,7 @@ function more(r,it,G){
   if(it.type==='tvunit') K.unshift(tvMore(it));
   if(it.type==='wallbox'&&it.lift!=null) { const row=underRow(r,it)?st=>{const c=clone(st);return toRow(c,it.id)?done(c,'Choose what comes inside'):no(st,'This box must be above the slab.');}:null,W=wallboxMore(it,'ft',row); if(row&&!openBox(it)) K.unshift(W.shift()); if(/colour/.test(W[0].label)) K.unshift(W.shift()); opts.unshift(...W); }
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
+  K.unshift(...pergMore(it));
   K.splice(K[0]?.label==='Turn this unit'?1:0,0,...leafMore(it),...coverMore(it));
   opts.unshift(...sizeMore(it,'ft'));
   if(it.type==='pantry'&&it.shelves) opts.push(act('Change the shelves',it.shelves+' now',/shelf|shelves/,st=>{const c=clone(st);findItem(c,it.id).shelves=null;c.target=it.id;return done(c);}));
@@ -221,10 +222,16 @@ function more(r,it,G){
   if(['base','top'].includes(it.type)&&r.items.some(x=>x.type==='base'&&x.h!=null)) opts.push(act('Change a slab size','length, depth, height',/slab size|change.*slab|reduce/,st=>done(openSlab(st))));
   return [...K,partOpt(),...opts]; }
 const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
+// ---------- pergola partition: wood slats standing on the partition wall, up to the lintel level (7 feet) and not to the roof ----------
+const PERG=/p[aeu]r+[aeiou]*g[aeou]+l+[ae]|\bgola\b/;
+function setPerg(s,id,v){ const f=v=>fmt(v,s.unit),r=room(s),it=findItem(s,id); if(v>0&&!(v>it.h+6)) return no(s,'The partition wall is already '+f(it.h)+' high. Say a bigger height from the floor.'); if(v>0&&r.h!=null&&v>r.h+.05) return no(s,'The roof is only '+f(r.h)+' high.'); if(v>144) return no(s,'Please check that height: '+f(v)+'.'); const c=clone(s); for(const y of group(room(c),findItem(c,id))) if(y.type==='partition'){ y.pg=v||null; y.pga=0; } c.target=id; return done(c,v?'Pergola partition: '+f(v-it.h)+' high, up to '+f(v)+' from the floor':'Pergola partition removed'); }
+function pergAsk(s,it){ const f=v=>fmt(v,s.unit),set=(st,v)=>setPerg(st,it.id,v); return {id:it.id+'pergh',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:'Pergola partition: up to what height from the floor?',say:'Pergola up to what height from the floor?',set,opts:[[LINTEL,'lintel level'],[78,''],[90,''],[96,'']].filter(([v])=>v>it.h+6).map(([v,d])=>act(f(v),d,v===LINTEL?/lintel/:/^$/,st=>set(st,v)))}; }
+const pergMore=it=>{ if(it.type!=='partition'||it.h==null) return []; const ask1=st=>{ const c=clone(st); findItem(c,it.id).pga=1; c.target=it.id; return done(c); }; return pergola(it)?[act('Change the pergola height','up to '+fmt(it.pg)+' now',/pergola.*(height|change)|(height|change).*pergola/,ask1),act('Remove the pergola','keep the wall',/remove.*pergola|no pergola/,st=>setPerg(st,it.id,0))]:it.h+6<LINTEL?[act('Pergola partition on top','up to the lintel, '+fmt(LINTEL),PERG,st=>setPerg(st,it.id,LINTEL))]:[]; };
 // ---------- partition wall: length as drawn or said, then thickness and height ----------
 function partAsk(s,r,G){ const f=v=>fmt(v,s.unit),mk=(x,k,text,opts,all,inch)=>{ const set=(st,v)=>{ if(k==='d'&&v>18) return no(st,'That is too thick for a wall. Say 4.5 inch or 9 inch.'); const c=clone(st); for(const y of all?group(room(c),findItem(c,x.id)):[findItem(c,x.id)]){ y[k]=v; if(y.drawn) y.drawn[k]=0; } c.target=x.id; const m=group(room(c),findItem(c,x.id)).find(y=>y.ret!=null); if(k==='h'&&m&&findItem(c,m.ret)){ c.target=m.ret; m.ret=null; } return done(c,'Partition wall: '+{w:'length',d:'thickness',h:'height'}[k]+' '+f(v)); };
     return {id:x.id+'part'+k,kind:'num',inch,on:x.id,mark:{id:x.id},pop:true,text,say:text.split('? ')[0]+'?',set,opts:opts.map(([l,v,d,re])=>act(l,d||'',re||/^$/,st=>set(st,v)))}; };
-  let x=G.find(x=>x.drawn?.w||x.w==null); if(x) return mk(x,'w','Partition wall: length? You drew '+f(x.w)+'.',[['Keep '+f(x.w),x.w,'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b/]]);
+  let x=G.find(x=>x.pga&&x.h!=null); if(x) return pergAsk(s,x);
+  x=G.find(x=>x.drawn?.w||x.w==null); if(x) return mk(x,'w','Partition wall: length? You drew '+f(x.w)+'.',[['Keep '+f(x.w),x.w,'as drawn',/^(yes|ok|okay|keep|correct|right|same|as drawn|fine)\b/]]);
   x=G.find(x=>x.d==null||x.drawn?.d); if(x) return mk(x,'d','Partition wall: thickness?',[['4.5 inch',4.5,'',/four and (a )?half|half brick|4 ?1\/2|thin/],['9 inch',9,'',/full brick|nine|thick/]],true,1);
   x=G.find(x=>x.h==null); if(x) return mk(x,'h','Partition wall: height?',[[f(30),30],[f(36),36],[f(42),42],...(r.h!=null?[['Up to the ceiling',r.h,f(r.h),/ceiling|full/]]:[[f(84),84]])],true); return null; }
 // ---------- loft: the concrete slab is already there, he puts only shutters on it ----------
@@ -395,6 +402,7 @@ function answerTo(s,q,text){ { const x=newFloor(s,text); if(x) return x; } // sp
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
   const low=t.trim(), tk=tokenize(t), sizes=tk.some(x=>['dim','num'].includes(x.k)); let st=clone(s); st.loose=null; let it=findItem(st,q?.on??st.target);
   if(/\b(extend|cover|close)\b/.test(low)&&/\bwall\b|\bshutter|\bslab\b|base unit/.test(low)&&!sizes&&q?.id.indexOf('gap')===-1){ const z=gapsAtWall(r,true)[0]; if(z){ const x=toTheWall(s,z.b.id,z.end,z.g); x.state.target=s.target; relink(x.state,before); return x; } }
+  if(PERG.test(low)&&!s.want){ const P=r.items.filter(x=>x.type==='partition'&&x.h!=null),w=it?.type==='partition'?it:P.length===1?P[0]:null; if(w&&w.h==null) return no(s,'First give the height of the partition wall. The pergola stands on it.'); if(!w){ if(P.length) return no(s,'Tap the partition wall where the pergola comes, then say pergola.'); const o=partOpt().fn(s); return {...o,changes:['Draw the partition wall first. The pergola stands on it.']}; } if(/remove|delete|not need|no need|without|^no\b/.test(low)) return setPerg(s,w.id,0); const v=tk.filter(x=>x.k==='dim'||x.k==='num'); if(v.length>1) return no(s,'Say one height for the pergola, from the floor.'); return setPerg(s,w.id,v.length?(v[0].k==='dim'||v[0].v>12?v[0].v:v[0].v*12):LINTEL); }
   if(/partition|half wall|dwarf wall/.test(low)&&!s.want&&it?.type!=='partition'&&!(it?.type==='box'&&!it.q?.kind)) return partOpt().fn(s); // at any question
   if(s.want==='partition'&&!/^no\b|not|skip|cancel/.test(low)) return no(s,'Draw the wall with the pen first. Then I ask its size.');
   if(/slab.*thick|thick.*slab/.test(low)&&r.items.some(x=>x.type==='base')){ const v=tk.filter(x=>x.k==='dim'||x.k==='num'); if(v.length===1&&v[0].v>0&&v[0].v<=12){ const c=clone(s); for(const x of room(c).items) if(x.type==='base') x.sl=v[0].v; return done(c,'Slab thickness '+fmt(v[0].v,s.unit)); } }

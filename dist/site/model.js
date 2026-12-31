@@ -1,6 +1,6 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s74';
+import {pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s75';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
@@ -100,7 +100,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(bare)carcass(0,0,w,h,d);
     else if(it.type==='wallbox'){const fd=Math.max(d-.7,d*.5),o=it.vt==='o'?Math.min(it.oh||12,h-8):0;if(o)carcass(0,0,w,o,fd);carcass(0,o,w,h-o,fd);doorsOn(0,o,w,h-o,fd,unitDoors(it,w));lit(ledM,w-.8,.3,.6,.4,-.35,fd-2.2);glow(w,13,0,-.3,.12);}
     else if(it.type==='shelf'){carcass(0,0,w,h,d);shelves(0,0,w,h,d);}
-    else if(it.type==='pillar'||it.type==='beam'||it.type==='partition')box(w,h,d,0,0,0,key);
+    else if(it.type==='pillar'||it.type==='beam'||it.type==='partition'){box(w,h,d,0,0,0,key);const P=pergola(it);if(P){const k='#8a5a34',H=P-h,n=Math.max(2,Math.round((w-1.5)/4.5)),q=(w-1.5)/n;box(w,1.5,d,0,h,0,k);box(w,2.5,d,0,P-2.5,0,k);for(let i=0;i<=n;i++)box(1.5,H-4,d,i*q,h+1.5,0,k);}} // the slats are drawn 1.5 inch wide, about 3 inches apart
     else if(it.type==='base'){const c=it.sl||it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=it.sl?d-.7:Math.max(d-1.7,d*.5); // drawn kitchens: doors in line with the slab, so a joint shows only its 2 in dummy
       box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');if(it.parts?.some(q=>q.t==='none'&&q.x!=null)){let at=0;for(const q of it.parts.filter(q=>q.t==='none'&&q.x!=null)){if(q.x-at>.6)carcass(at,p,q.x-at,h-c-p,bd);at=q.x+q.w;}if(w-at>.6)carcass(at,p,w-at,h-c-p,bd);}else carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);
       for(const x of it.fix||[]){const F=FIX[x.t],fw=Math.min(F.w,w-2),fd=Math.min(F.d,d-4),x0=x.at-fw/2,z0=(d-fd)/2+.8;
@@ -112,7 +112,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     if(!(it.sl||it.parts?.some(p=>p.dn||p.t==='chimney'||p.t==='none'))||ghost)line(P,sel?selM:ghost?dashM:edgeM,G);
     const szs=sizes&&(!only||only.has(it.id));if(szs)tags.forEach(([t,p,fw,gh],i)=>{const q=[...p];q[1]+=(it.parts.some(p=>p.x!=null)?(i%2?-.16:.16):((i%3)-1)*.27)*h;put(G,label(t,{small:true,ghost:gh}),q);});
     if(sel){const o=3,z=d+.5,dl=(f,a,b,p)=>{const known=it[f]!=null||(X.need.includes(f)&&!g.miss.includes(f));line([a,b],known?dimM:dimGhost,G);put(G,label(known?fmt(g[f],u):({w:'width',h:'height',d:'depth'}[f]+'?'),{ghost:!known}),p);};
-      dl('w',[0,h+o,z],[w,h+o,z],[w/2,h+o,z]);dl('h',[w+o,0,z],[w+o,h,z],[w+o,h/2,z]);if(!it.cover&&(X.need.includes('d')||it.d!=null))dl('d',[-o,0,0],[-o,0,d],[-o,0,d/2]);}
+      dl('w',[0,h+o,z],[w,h+o,z],[w/2,h+o,z]);dl('h',[w+o,0,z],[w+o,h,z],[w+o,h/2,z]);{const P=pergola(it);if(P){line([[w+o,h,z],[w+o,P,z]],dimM,G);put(G,label(fmt(P-h,u)),[w+o,(h+P)/2,z]);line([[-8,P,z],[w+8,P,z]],dimM,G);put(G,label('Up to '+fmt(P,u),{small:true}),[w/2,P+5,z]);}}if(!it.cover&&(X.need.includes('d')||it.d!=null))dl('d',[-o,0,0],[-o,0,d],[-o,0,d/2]);}
     else if(szs&&!X.point&&!tags.length){const t=[!g.miss.includes('w')?fmt(w,u):'?',!g.miss.includes('h')?fmt(h,u):'?'];put(G,label(t.join(' × '),{small:true,ghost}),[w/2,h/2,d+1]);}
     root.add(G);}
   return {root,pick,labels};
