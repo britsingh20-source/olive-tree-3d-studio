@@ -615,3 +615,13 @@ Asked: "Not like this kind of curved arch. I don't want curved arch."
 - The default is a straight wood frame with square corners: 4 inch sides, 6 inch top, a thin darker line around the opening. The curve is removed; arches already placed change by themselves. Fitting, moving and the quotation are as in version 76.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 78 - entrance arch by running feet, 9 + 3 + 3 inch panel (31 Dec 2026)
+
+He gave the rates of the pergola (per sq.ft) and the arch panel (per running foot) and said: "It is 1.25 feet wide, because we bend 3 inches on both sides and a 9 inch panel."
+
+- Arch: running feet = height + width + height (7 + 3 + 7 = 17). `run` on the quotation line; the card and the sheet say "running feet". The panel width 1.25 feet is inside his rate.
+- Drawn as 9 inches deep through the opening with a 3 inch face on both sides (`DEEP`, `BEND`), in the middle of the partition's line. Arches saved before change by themselves.
+- Pergola: length × height, per sq.ft. The rates went to his phone by a private `#r=` link, not into this repo.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

@@ -30,7 +30,7 @@ export const TYPES = {
   door:{label:'Door opening',need:'wh',w:36,h:84,d:2,open:1},
   pillar:{label:'Pillar',need:'wd',w:12,h:108,d:12,full:1},
   partition:{label:'Partition wall',need:'whd',w:48,h:30,d:4.5},
-  arch:{label:'Entrance arch',need:'whd',w:36,h:84,d:4.5,sq:1}, // straight wood frame around the entrance, fills a gap
+  arch:{label:'Entrance arch',need:'whd',w:36,h:84,d:9}, // straight wood frame around the entrance, fills a gap
   fridge:{label:'Fridge space',need:'whd',w:36,h:72,d:30},
   beam:{label:'Beam',need:'whd',w:120,h:12,d:9,lift:96},
   switch:{label:'Switch board',need:'',w:8,h:4,d:1,lift:48,point:1},

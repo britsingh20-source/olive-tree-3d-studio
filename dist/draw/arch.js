@@ -1,7 +1,8 @@
 // Entrance arch panel in wood. It always stands in a free gap: beside a partition wall, or on an open side of the room, and takes exactly the size of that gap.
-import {LINTEL,pergola,TYPES,WALLS,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s77';
-import {toRect} from './shape.js?v=d69';
+import {LINTEL,pergola,TYPES,WALLS,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s78';
+import {toRect} from './shape.js?v=d70';
 const flat=w=>w==='back'||w==='front',room=s=>s.rooms[0],MIN=15,WIDE=60;
+export const DEEP=9,BEND=3; // the panel: 9 inches deep through the opening, bent 3 inches on both faces = 15 inches (1.25 feet) of panel width
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
 // every free gap, as a place on the floor. by: the partition wall beside it
@@ -13,7 +14,7 @@ const mid=q=>[(q.x0+q.x1)/2,(q.z0+q.z1)/2],away=(q,x,z)=>Math.hypot(Math.max(q.x
 const near=(L,x,z)=>[...L].sort((a,b)=>away(a.q,x,z)-away(b.q,x,z)||Math.hypot(mid(a.q)[0]-x,mid(a.q)[1]-z)-Math.hypot(mid(b.q)[0]-x,mid(b.q)[1]-z))[0];
 // beside a partition, or in a gap up to 5 feet, it fills the gap. On a longer open side he says its width.
 function put(r,it,g,x,z){ let q={...g.q}; const full=!!g.by||g.w<=WIDE,[a,b]=g.flat?['x0','x1']:['z0','z1']; if(!full){ const n=Math.min(it.w&&!it.af?it.w:36,g.w),c=Math.max(q[a],Math.min(q[b]-n,(g.flat?x:z)-n/2)); q[a]=c; q[b]=c+n; }
-  it.wall=g.wall; it.w=g.flat?q.x1-q.x0:q.z1-q.z0; it.d=g.d; it.x={back:q.x0,left:r.w-q.z1,right:q.z0,front:r.l-q.x1}[g.wall]; it.off={back:q.z0,left:q.x0,right:r.l-q.x1,front:r.w-q.z1}[g.wall]; if(it.off<.05) it.off=0; it.fs=null; it.fit=0; it.fr=null; it.beside=null; it.on=null; const was=it.af; it.af=full?1:0; if(!full&&(was!==0||it.w==null)) it.drawn={...it.drawn,w:1}; else if(full) it.drawn={}; it.h??=pergola(g.by||{})||LINTEL; return it; }
+  it.wall=g.wall; it.w=g.flat?q.x1-q.x0:q.z1-q.z0; it.d=DEEP; { const [p,m,max]=g.flat?['z0','z1',r.w]:['x0','x1',r.l]; q[p]=Math.max(0,Math.min(max-DEEP,(q[p]+q[m]-DEEP)/2)); q[m]=q[p]+DEEP; } /* in the middle of the partition's line */ it.x={back:q.x0,left:r.w-q.z1,right:q.z0,front:r.l-q.x1}[g.wall]; it.off={back:q.z0,left:q.x0,right:r.l-q.x1,front:r.w-q.z1}[g.wall]; if(it.off<.05) it.off=0; it.fs=null; it.fit=0; it.fr=null; it.beside=null; it.on=null; const was=it.af; it.af=full?1:0; if(!full&&(was!==0||it.w==null)) it.drawn={...it.drawn,w:1}; else if(full) it.drawn={}; it.h??=pergola(g.by||{})||LINTEL; return it; }
 const said=(it,f)=>'Entrance arch: '+f(it.w)+' wide × '+f(it.h)+' high'+(it.af?', fits the gap':'');
 function stand(s,g,x,z){ const c=clone(s); c.want=null; c.add=null; c.wall=g.wall; const it=create(c,'arch'),[mx,mz]=mid(g.q); Object.assign(it,{wallSet:true,h:null}); put(room(c),it,g,x??mx,z??mz); c.target=it.id; return done(c,said(it,v=>fmt(v,c.unit))); }
 // a wall drawn by hand can stop 1 to 5 inches before the room side: it is pushed to touch, so the arch gets the whole gap. He is told.
@@ -25,7 +26,7 @@ export function archWhere(s,r){ const f=v=>fmt(v,s.unit),L=archGaps(r),P=L.filte
 // with the finger: it jumps into the gap nearest to the finger and takes that size
 export function archTo(s,id,x,z){ const c=clone(s),it=findItem(c,id),g=near(archGaps(room(c),id),x,z); if(!g) return null; put(room(c),it,g,x,z); return c; }
 // the partition or the room was changed: the arch still fills its gap exactly
-export function archFit(r){ for(const it of r.items) if(it.type==='arch'&&it.af&&it.x!=null&&it.w!=null){ const [x,z]=mid(toRect(it,r.l,r.w,4.5)),L=archGaps(r,it.id),B=L.filter(g=>g.by),g=L.find(g=>g.flat===flat(it.wall)&&away(g.q,x,z)<.1)||near(B.length?B:L.filter(g=>g.w<=WIDE),x,z); if(g) put(r,it,{...g,by:g.by||{}},x,z); } }
+export function archFit(r){ for(const it of r.items) if(it.type==='arch'&&!it.af&&it.x!=null&&it.d!==DEEP){ const n=flat(it.wall)?r.w:r.l; it.off=Math.max(0,Math.min(n-DEEP,(it.off||0)+((it.d??4.5)-DEEP)/2)); it.d=DEEP; } for(const it of r.items) if(it.type==='arch'&&it.af&&it.x!=null&&it.w!=null){ const [x,z]=mid(toRect(it,r.l,r.w,4.5)),L=archGaps(r,it.id),B=L.filter(g=>g.by),g=L.find(g=>g.flat===flat(it.wall)&&away(g.q,x,z)<.1)||near(B.length?B:L.filter(g=>g.w<=WIDE),x,z); if(g) put(r,it,{...g,by:g.by||{}},x,z); } }
 const width=(s,id,v)=>{ const c=clone(s),it=findItem(c,id),r=room(c),g=near(archGaps(r,id),...mid(toRect(it,r.l,r.w,4.5))),f=v=>fmt(v,s.unit); if(g&&v>g.w+.05) return no(s,'Only '+f(g.w)+' is free here.'); if(v<MIN) return no(s,'That is too small for an arch.'); if(g&&Math.abs(v-g.w)<.05) put(r,it,{...g,by:g.by||{}},0,0); else { it.w=v; it.af=0; it.drawn={}; const q=g&&toRect(it,r.l,r.w,it.d),[a,b]=flat(it.wall)?['x0','x1']:['z0','z1']; if(q&&(q[b]>g.q[b]||q[a]<g.q[a])) it.x+=(q[b]>g.q[b]?g.q[b]-q[b]:g.q[a]-q[a])*(it.wall==='left'||it.wall==='front'?-1:1); } c.target=id; return done(c,said(it,f)); };
 const high=(s,id,v)=>{ const r=room(s),f=v=>fmt(v,s.unit); if(v<66||v>144||r.h!=null&&v>r.h+.05) return no(s,'Please check that height: '+f(v)+'.'); const c=clone(s),it=findItem(c,id); it.h=v; c.target=id; return done(c,said(it,f)); };
 export function archAsk(s,r,it){ const f=v=>fmt(v,s.unit),B={on:it.id,mark:{id:it.id},pop:true};
