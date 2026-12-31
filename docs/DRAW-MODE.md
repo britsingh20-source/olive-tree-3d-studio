@@ -355,3 +355,13 @@ Asked: "While drawing, one unit is hiding another unit. There should be an optio
 - A new wall box now stays visible in the top view while its type and size are asked.
 
 Checked: Node checks, and finger drawing over a slab with units hidden in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 53 - wall box always on a wall; open box is its own choice (31 Dec 2026)
+
+Asked: "I rotated the unit but there is a gap between the wall and the wall box; it should attach to the wall." "Remove the two types. Wall box is one option. Another option is an open box, without shutters, with various colours."
+
+- A wall box or open box is **always fixed to a wall, no gap**. This replaces the version 51 rule that a box drawn away from the wall stays there. Drawn away from the walls, it goes to the nearer of the two walls in its line. Turned, it goes round the nearest corner and is fixed on that wall (`turnOnWall`, `fixToWall` in `move.js`). Rooms saved with a gap are corrected when opened.
+- The question "which type?" is gone. **Wall box** = closed shutters. **Open box** = no shutters, 15 colours, asked after the sizes; "Change the colour" afterwards. Each can be changed into the other. Under top boxes the open box asks: on the slab (fills the space) or on the wall. The open box has no LED strip.
+- Boxes already saved with the open part below still show as they were; the choice is no longer offered for a wall box. The top boxes still have their own "Open below, closed above".
+
+Checked: Node checks, and taps in a phone-size Chromium window. Not checked on a real iPhone.
