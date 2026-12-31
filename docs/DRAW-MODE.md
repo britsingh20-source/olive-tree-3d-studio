@@ -560,3 +560,13 @@ Asked: "For the plate rack above the wash basin no need of glass, just colour it
 - He gave the glass shutter rate; it went to his phone through a private `#r=` link, not into this repo.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 73 - the corner beside the S corner is charged (31 Dec 2026)
+
+Asked: "In this S corner space, from the left side it is 10.5 feet, you calculated 8 or 8.5 feet. That corner you did not calculate."
+
+- Cause: where two slabs meet, the corner is drawn as part of one slab. The rule "corner depth is box beside an S corner or a shutter with box" looked only inside that same slab. With the S corner on the other slab, the corner was taken as a dummy and nobody was charged for it.
+- `corners()` in `quote.js` looks from the end of each slab into the corner of the other one. An S corner or a shutter with box there takes the corner (the depth of the slab it lies in), once, in its own line: "corner inside 2' 0"". It is marked orange in the picture and on the map.
+- Only shutters or a pull-out on both sides: still a dummy, listed under "Not charged".
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
