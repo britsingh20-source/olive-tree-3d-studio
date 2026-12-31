@@ -808,3 +808,10 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 Version 98: the two sides of an L always meet in the corner (`meet`), also when the pen turned early or an outline was drawn. An L made before is closed when its room is opened (`closeL`).
 
 Version 99: a floor box below a TV unit whose own base box is taken away is first shown ending with the TV unit, then asked: "Fit to the TV unit" or a size, counted from the wall corner (`fitAsk`, `fitTV` in `tv.js`; `tf` 1 fits and follows the TV unit, 0 his own size). Later: "Fit to the TV unit" or "Size below the TV" in its choices.
+
+## Version 100: inside of an open box, and its shutters
+- An open box now offers "Add shelves" (horizontal), "Add vertical partitions" and "Add shutters". Shelves can be the same in every section or different section by section.
+- Shutters: glass, HDHMR, or open again. The handle question and the tap on one shutter work as on the floor box. With shutters it is named "Glass shutter box" or "Shutter box".
+- One sentence also works: "2 shelves and 1 vertical partition", "glass shutter".
+- Quotation: sides, top and bottom, back, partitions and shelves are counted once as panels. In rooms they go at the wardrobe / display box rate, in the kitchen at the kitchen box rate. Glass or HDHMR shutters are a line of their own.
+- Fields: `os` shelves, `ov` partitions, `oc` shelves per section, `of` front (`g`, `h`). Code: `dist/draw/boxin.js`, `boxCells` in `parse.js`.

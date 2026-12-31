@@ -1,12 +1,12 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s99';
-import {buildRoom} from '../site/model.js?v=s99';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d91';
-import {toRect} from '../draw/shape.js?v=d91';
-import {MICA} from '../draw/mica.js?v=d91';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d91';
+import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s100';
+import {buildRoom} from '../site/model.js?v=s100';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d92';
+import {toRect} from '../draw/shape.js?v=d92';
+import {MICA} from '../draw/mica.js?v=d92';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d92';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -73,7 +73,7 @@ function grip(hd,lf,put){ const [t,c]=hd.split(':'),z=lf.z+.7,door=lf.k==='door'
 // things only the walk needs: a shelf behind the doors, plates in the rack, the television
 function extra(s,it,g,B,M){ const add=(w,h,d,x,y,z,k)=>{ const m=new T.Mesh(UNIT); m.scale.set(w,h,d); m.position.set(x+w/2,y+h/2,z+d/2); m.updateMatrix(); B.add(m,new T.Matrix4().multiplyMatrices(M,m.matrix),k); };
   if(['base','top'].includes(it.type)) for(const p of it.parts||[]) if(p.x!=null&&p.t==='shutters'&&p.s!==1) add(p.w-1.4,.7,g.d-3,p.x+.7,(it.type==='base'?4:0)+(g.h-(it.type==='base'?8:0))*.5,.6,'#efe6d4'); else if(p.x!=null&&p.t==='plate') for(const y of [4,14]){ add(p.w-1.4,.4,g.d-2.5,p.x+.7,y,.8,'#b9c0c3'); const n=Math.floor((p.w-3)/2.2); for(let i=0;i<n;i++) add(.35,y>9?5:8,y>9?5:7.5,p.x+1.6+i*2.2,y+.5,2,i%5?'#f4f2ec':'#8fa7ad'); }
-  if(['tall','wallbox'].includes(it.type)&&it.vt!=='w'&&it.type==='wallbox') add(g.w-1.4,.7,g.d-2,.7,g.h*.5,.5,'#efe6d4');
+  if(it.type==='wallbox'&&!['w','p','g'].includes(it.vt)) add(g.w-1.4,.7,g.d-2,.7,g.h*.5,.5,'#efe6d4');
   if(it.rp==='panel'&&g.w>40){ const w=Math.min(57,g.w-14),h=w*.57; add(w,h,1.6,(g.w-w)/2,(g.h-h)/2+4,1.4,'#17191a'); add(w-1,h-1,.1,(g.w-w)/2+.5,(g.h-h)/2+4.5,3,'#0b0d10'); }
   if(it.type==='wardrobe'&&it.wsh){ add(g.w-2,.9,.9,1,g.h-17,g.d*.45,'#b9c0c3'); } }
 function pose(o){ const e=o.at*o.at*(3-2*o.at); if(o.door){ o.P.quaternion.copy(o.q).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),o.sign*e*1.72)); } else o.P.position.copy(o.home).addScaledVector(o.n,e*o.reach); }

@@ -1,10 +1,10 @@
 // Single shutters of a wardrobe and of a floor box: tap one to choose it, handle left or right, and a 2 inch dummy in a corner when he wants it.
-import {clone,findItem,fmt,doorsOf,hasDoors,DUMMY,itemName} from '../site/parse.js?v=s99';
+import {clone,findItem,fmt,doorsOf,hasDoors,DUMMY,itemName} from '../site/parse.js?v=s100';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 const L=/\bleft\b/,R=/\bright\b/,name=(r,it)=>itemName(r,it).replace(/ \d+$/,'');
 const change=(id,back,fn,m)=>st=>{ const c=clone(st),x=findItem(c,id); fn(x,c.rooms[0]); c.target=back??id; return done(c,...(m?[typeof m==='function'?m(x):m]:[])); };
 const put=(x,r,i,v)=>{ const D=doorsOf(r,x),h=[...D.sides]; h[i]=v; x.dh=h.join(''); };
-export function noDoor(s){ if(!s.rooms[0].items.some(x=>x.ds!=null||x.bq||x.tsel)) return s; const c=clone(s); for(const x of c.rooms[0].items) x.ds=x.bq=x.tsel=x.tq=null; return c; }
+export function noDoor(s){ if(!s.rooms[0].items.some(x=>x.ds!=null||x.bq||x.tsel||x.oq)) return s; const c=clone(s); for(const x of c.rooms[0].items) x.ds=x.bq=x.tsel=x.tq=x.oq=x.oi=null; return c; }
 export function tapDoor(s,id,p){ const r=s.rooms[0],it=findItem(s,id); if(!it||!hasDoors(it)||it.h==null||it.w==null) return null; const D=doorsOf(r,it),i=Math.floor((p-D.a)/D.q); if(p<D.a||p>D.b||i<0||i>=D.n) return null; const c=noDoor(clone(s)),x=findItem(c,id); x.ds=i; c.target=id; return c; }
 const span=(D,i)=>({a:D.a+i*D.q,b:D.a+(i+1)*D.q});
 const count=(s,r,it,back)=>{ const D=doorsOf(r,it),w=D.b-D.a,V=[1,2,3,4,5,6,7,8,9,10,11,12].filter(n=>w/n>=9&&w/n<=30); return {id:it.id+'dnum',kind:'choice',cnt:1,on:it.id,mark:{id:it.id,a:D.a,b:D.b},pop:true,text:'How many shutters on '+fmt(w,s.unit)+'?',say:'How many shutters?',opts:(V.length?V:[D.n]).map(n=>act(n+(n>1?' shutters':' shutter'),'each '+fmt(w/n,s.unit)+(n===D.n?', now':''),/^$/,change(it.id,back,x=>{ x.dc=n; x.dq=0; x.dh=null; x.ds=null; },n+(n>1?' shutters':' shutter'))))}; };
