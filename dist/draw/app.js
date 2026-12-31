@@ -1,23 +1,23 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s55';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d47';
-import {selectSlab} from './slab.js?v=d47';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d47';
-import {MICA,COLOURS} from './mica.js?v=d47';
-import {build as buildTV} from './tv.js?v=d47';
-import {openHouse,closeHouse,wire} from './house.js?v=d47';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d47';
-import {clean} from './plan.js?v=d47';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s55';
-import {recognise,toRect,wallsShown} from './shape.js?v=d47';
-import {settled,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d47';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s56';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d48';
+import {selectSlab} from './slab.js?v=d48';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d48';
+import {MICA,COLOURS} from './mica.js?v=d48';
+import {build as buildTV} from './tv.js?v=d48';
+import {openHouse,closeHouse,wire} from './house.js?v=d48';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d48';
+import {clean} from './plan.js?v=d48';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s56';
+import {recognise,toRect,wallsShown} from './shape.js?v=d48';
+import {settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d48';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
 // ---------- saved on this phone; a shared link carries its own copy ----------
 let db=[];try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(d))db=d.filter(x=>x?.rooms?.length);}catch{}
-const freshTV=s=>{clearHeight(s);longTops(s);for(const i of s.rooms[0].items){i.sel=null;if(i.type==='wallbox'){i.vt??='c';fixToWall(s.rooms[0],i);}}if(s.rooms[0].items.some(i=>i.type==='base'))relink(s,clone(s.rooms[0]));for(const i of [...s.rooms[0].items])if(i.tv)buildTV(s,i.id);return s;};for(const s of db)try{freshTV(s);}catch{} // saved TV walls take the present design
+const freshTV=s=>{clearHeight(s);longTops(s);for(const i of s.rooms[0].items){i.sel=null;if(i.type==='wallbox'){i.vt??='c';fixToWall(s.rooms[0],i);}}if(s.rooms[0].items.some(i=>i.type==='base'))relink(s,clone(s.rooms[0]));for(const i of [...s.rooms[0].items])if(i.tv)buildTV(s,i.id);lastDoors(s);return s;};for(const s of db)try{freshTV(s);}catch{} // saved TV walls take the present design
 let state=null,past=[],q=null;
 const save=()=>{if(!state)return;state.at=Date.now();db=keep([state,...db.filter(x=>x.key!==state.key)]);try{localStorage.setItem(KEY,JSON.stringify(db));}catch{toast('This phone is not saving. Share the list before you close.');}};
 const num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<5000?v:null,int=v=>{const n=num(v);return n==null?null:Math.min(60,Math.round(n));};
@@ -73,6 +73,8 @@ $('stage').addEventListener('pointerdown',e=>{if(hand||!state||!e.isPrimary||e.t
 $('stage').addEventListener('pointermove',e=>{if(!held||!e.isPrimary)return;e.stopPropagation();if(!held.moved&&Math.hypot(e.clientX-held.x,e.clientY-held.y)<6)return;held.moved=true;const n=performance.now();if(n-heldT<30)return;heldT=n;const p=onPlane(e,held.hy),res=p&&tapPlace(state,{fix:held.t},p[0],p[1],true);if(!res)return;res.state.target=held.from.target;state=res.state;show();const s=sides(state,held.t);$('live').hidden=false;$('live').textContent=fmt(s.left,state.unit)+' left · '+fmt(s.right,state.unit)+' right';},true);
 // ---------- Move: any unit follows the finger, in the plan and in 3D ----------
 let drag=null,dragT=0;const ray=e=>{const b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);return c;},onPlane=(e,y)=>{const {direction:d,origin:o}=ray(e).ray,t=(y-o.y)/d.y;return t>0&&t<9000?[o.x+d.x*t,o.z+d.z*t]:null;};
+// where along the unit he tapped, measured on its front face: an empty place is seen through to its back
+function frontAlong(id,c,h){const r=state.rooms[0],b=findItem(state,id),q=toRect(b,r.l,r.w,b.type==='top'?12:24),W=b.wall,fl=W==='back'||W==='front',v={back:q.z1,front:q.z0,left:q.x1,right:q.x0}[W],{origin:o,direction:d}=c.ray,k=fl?'z':'x',t=(v-o[k])/d[k];const p=t>0&&t<h.distance+1?[o.x+d.x*t,o.z+d.z*t]:[h.point.x,h.point.z];return alongAt(state,id,p[0],p[1]);}
 function unitAt(e){if(!model)return null;if(top){const p=onPlane(e,0),r=state.rooms[0];if(!p)return null;const near=lay.items.filter(g=>g.y<=50&&g.it.type!=='top'&&!g.miss.includes('w')).map(g=>{const c=toRect({...g.it,w:g.w,x:g.it.x??(g.it.wall==='left'?r.w-g.a-g.w:g.a),off:g.off},r.l,r.w,g.d),d=Math.hypot(Math.max(c.x0-p[0],0,p[0]-c.x1),Math.max(c.z0-p[1],0,p[1]-c.z1));return {id:g.it.id,d,s:(c.x1-c.x0)*(c.z1-c.z0)};}).filter(o=>o.d<9).sort((a,b)=>a.d-b.d||a.s-b.s)[0];return near?{id:carrier(state,near.id),y:0,p}:null;}
   const h=ray(e).intersectObjects(model.pick,false).find(h=>h.object.visible);return h?{id:carrier(state,h.object.userData.id),y:h.point.y,p:[h.point.x,h.point.z]}:null;}
 $('stage').addEventListener('pointerdown',e=>{if(hand||!state||state.mv==null||held||!e.isPrimary||e.target!==el||tween)return;const u=unitAt(e);if(!u||u.id!==state.mv)return;e.stopPropagation();e.preventDefault();drag={...u,from:state,c:cornerOf(state,u.id),x:e.clientX,y0:e.clientY,moved:false,no:canMove(state,u.id)};try{el.setPointerCapture(e.pointerId);}catch{}},true);
@@ -90,8 +92,9 @@ const lift=e=>{if(!e.isPrimary)return;const moved=down&&Math.hypot(e.clientX-dow
   if(!moved&&model&&!pen&&typeof state.del==='number'){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0];if(!h){toast('Tap the box or unit to delete');return;}const id=carrier(state,h.object.userData.id),it=findItem(state,id);answered('',binTap(state,id,it&&['base','top'].includes(it.type)?alongAt(state,id,h.point.x,h.point.z):0,it?.type==='base'&&(top||h.point.y>=(it.h??1e9)-.3)));return;}
   if(!moved&&model&&!pen&&state.mv==null&&q&&(q.slab||!['place','sizes','depth'].includes(q.kind)&&!q.floor&&!/kind$|join$/.test(q.id))){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0],it=h&&findItem(state,h.object.userData.id); // the slab itself: length, depth, height of this one
     if(it?.type==='base'&&(top||h.point.y>=(it.h??1e9)-.3)){const s2=selectSlab(state,it.id);if(s2){state=s2;save();show();navigator.vibrate?.(20);return;}}if(state.slab){state=clone(state);state.slab=null;q=ask(state);if(!it){save();show();return;}}}
-  if(!moved&&model&&['stretch','stretchw','choice'].includes(q?.kind)){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0],id=h?.object.userData.id,it=id!=null&&findItem(state,id);if(q.kind==='choice'&&it&&['base','top'].includes(it.type)||it&&q.kind!=='choice'&&['base','top'].includes(it.type)){const s2=tapSection(state,id,alongAt(state,id,h.point.x,h.point.z));if(s2){state=s2;save();show();return;}}} // tap a finished section to change it
-  if(moved||!model)return;const b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const id0=c.intersectObjects(model.pick,false)[0]?.object.userData.id??null;const id=id0==null?null:carrier(state,id0);if(state.add)state.add=null;if(id!==state.target){state.target=id;state.part=null;save();show();}};
+  if(!moved&&model&&['stretch','stretchw','choice'].includes(q?.kind)){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0],id=h?.object.userData.id,it=id!=null&&findItem(state,id);if(q.kind==='choice'&&it&&['base','top'].includes(it.type)||it&&q.kind!=='choice'&&['base','top'].includes(it.type)){const s2=tapSection(state,id,frontAlong(id,c,h));if(s2){state=s2;save();show();return;}}} // tap a finished section to change it
+  if(moved||!model)return;const c=ray(e),h0=c.intersectObjects(model.pick,false)[0],id0=h0?.object.userData.id??null;
+  if(!pen&&!top&&h0&&state.mv==null){const s2=tapGap(state,id0,frontAlong(id0,c,h0));if(s2){state=s2;save();show();navigator.vibrate?.(20);return;}}const id=id0==null?null:carrier(state,id0);if(state.add)state.add=null;if(id!==state.target){state.target=id;state.part=null;save();show();}};
 el?.addEventListener('pointerup',lift);el?.addEventListener('pointercancel',lift);
 // ---------- state on screen ----------
 const quiet=s=>{for(const r of s.rooms)for(const i of r.items)if(i.type!=='box'&&i.q)i.q.kind=1;return s;};

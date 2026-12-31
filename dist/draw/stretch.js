@@ -1,6 +1,6 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s55';
-import {toRect} from './shape.js?v=d47';
+import {FIX} from '../site/parse.js?v=s56';
+import {toRect} from './shape.js?v=d48';
 export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
@@ -26,13 +26,13 @@ export function noOverlap(r){ const B=r.items.filter(i=>i.type==='base'&&i.w!=nu
   const cut=(t,o)=>{ const q=toRect(t,r.l,r.w,24),c=toRect(o,r.l,r.w,24),[a,e]=local(t,q,c),L=t.w,start=a<=1&&e<L-6,end=e>=L-1&&a>6; if(start===end) return false; const n=start?e:L-a,len=fl(t.wall)?r.l:r.w,atWall=start?t.x<1:t.x+t.w>len-1; if(start){ t.x+=n; for(const p of t.parts||[]) if(p.x!=null) p.x-=n; for(const f of t.fix||[]) f.at=Math.max(0,f.at-n); } t.w=L-n; if(start) t.parts=(t.parts||[]).filter(p=>{ if(p.x==null||p.x>=-.05) return true; p.w+=p.x; p.x=0; return p.w>=3; }); t.parts=(t.parts||[]).filter(p=>p.x==null||p.x<t.w-.5); for(const p of t.parts) if(p.x!=null&&p.x+p.w>t.w) p.w=t.w-p.x; if(atWall&&!(o.off>6)&&!(t.off>6)){ t.after=o.id; if(o.after===t.id) o.after=null; } return true; };
   let any=false; for(let i=0;i<B.length;i++) for(let j=i+1;j<B.length;j++){ const a=B[i],b=B[j]; if(fl(a.wall)===fl(b.wall)) continue; const p=toRect(a,r.l,r.w,24),q=toRect(b,r.l,r.w,24); if(uni(p.x0,p.x1,q.x0,q.x1)<=1||uni(p.z0,p.z1,q.z0,q.z1)<=1) continue; const first=a.h!=null&&b.h!=null&&a.h>b.h+1?a:b; any=cut(first,first===a?b:a)||cut(first===a?b:a,first)||any; } return any; }
 // Free places in the order he plans: outward from the wash basin, else outward from the corner. rev: that starting point is on the right.
-function cuts(r,b){ if(b.w==null) return []; const Z=zones(r,b),out=[],sink=Z.find(z=>z.zone==='sink'),dum=Z.find(z=>z.zone==='dummy');
-  const back=c=>sink?c.b<=sink.a+.1:!!dum&&dum.a>1;
+function cuts(r,b){ if(b.w==null) return []; const Z=zones(r,b),out=[],sink=Z.find(z=>z.zone==='sink'),dum=Z.find(z=>z.zone==='dummy'&&z.by==null),by=Z.find(z=>z.by!=null),end=dum?dum.a>1:!!by&&by.a<1; // away from a pantry: what is left comes beside it
+  const back=c=>sink?c.b<=sink.a+.1:end;
   for(const g of gaps(b)){ let at=g.a; const cutList=[]; for(const z of Z){ const a=Math.max(z.a,g.a),e=Math.min(z.b,g.b); if(e-a<(z.zone==='dummy'?1:MIN)||a<at-.1) continue; if(a>at) cutList.push({a:at,b:a,zone:'plain'}); cutList.push({...z,a,b:e}); at=e; } if(g.b>at) cutList.push({a:at,b:g.b,zone:'plain'});
     for(let i=0;i<cutList.length;i++){ const c=cutList[i]; if(c.zone==='plain'&&c.b-c.a<MIN&&cutList.length>1){ const ok=n=>n&&!['corner','dummy'].includes(n.zone)?n:null,n=ok(cutList[i-1])||ok(cutList[i+1]); if(n){ n.a=Math.min(n.a,c.a); n.b=Math.max(n.b,c.b); cutList.splice(i--,1); } } }
     out.push(...cutList.filter(c=>c.zone!=='dummy'&&c.b-c.a>=3).map(c=>({...c,rev:back(c)}))); }
   if(sink){ const L=out.filter(c=>c.rev).reverse(),Q=out.filter(c=>!c.rev),n=x=>x.reduce((a,c)=>a+c.b-c.a,0); return n(L)>n(Q)?[...L,...Q]:[...Q,...L]; }
-  return dum&&dum.a>1?out.reverse():out; }
+  return end?out.reverse():out; }
 export const runs=cuts;
 export function free(r,b){ const out=[]; for(const c of cuts(r,b)){ while(c.zone==='plain'&&c.b-c.a>MOD+11.9){ if(c.rev){ out.push({...c,a:c.b-MOD}); c.b-=MOD; } else { out.push({...c,b:c.a+MOD}); c.a+=MOD; } } out.push(c); } return out; }
 export const basinFirst=(r,G)=>[...G].sort((a,b)=>(b.fix?.some(f=>f.t==='sink')?1:0)-(a.fix?.some(f=>f.t==='sink')?1:0));

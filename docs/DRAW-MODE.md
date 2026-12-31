@@ -381,3 +381,13 @@ Checked: Node checks at both corners with four kinds of units, and a phone-size 
 ## Version 55 - 2 inches more beside a pantry (31 Dec 2026)
 
 Asked whether the same 2 inch dummy as at a slab corner should come beside the pantry: "Yes". The dummy behind a pantry, tall unit, box unit, fridge, crockery unit or wardrobe is now its depth plus 2 inches (2 ft pantry: 2 ft 2 in). This replaces "no extra 2 inches" in version 54.
+
+## Version 56 - empty places can be tapped; the rest beside a pantry is a door (31 Dec 2026)
+
+Reported with pictures: empty places below the slab could not be filled. "From the stove side we distribute the units. What is remaining should be created here as a door."
+
+- Cause: a tap on an empty place chose the whole slab, and the question then went to the first empty place on the basin side, not to the one he tapped.
+- **Tap an empty place** (`tapGap`): that very place is asked. After the answer the next empty place of the same side is asked. "Draw the next one" also offers **Fill the empty places**.
+- With a pantry or tall unit at one end, filling starts at the other end (`cuts`). When only the piece beside the pantry is left, 9 to 42 inches, it becomes a **door by itself** (`doorRest`): one door up to 21 inches, two above. Tap it to change it. Saved kitchens get this door when opened. A slab with no units yet is not filled by itself.
+
+Checked: Node checks, and taps on the same empty places in a phone-size Chromium window. Not checked on a real iPhone.
