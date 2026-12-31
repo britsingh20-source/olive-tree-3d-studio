@@ -607,3 +607,11 @@ Asked: "Near this pergola panel we place an entrance arch panel in wood. There s
 - Quotation: "Entrance arch", full width × height, own row in Rates, no rate yet.
 
 Checked: Node checks and a phone-size Chromium window, with dragging. Not checked on a real iPhone.
+
+## Version 77 - the entrance arch is straight (31 Dec 2026)
+
+Asked: "Not like this kind of curved arch. I don't want curved arch."
+
+- The default is a straight wood frame with square corners: 4 inch sides, 6 inch top, a thin darker line around the opening. The curve is removed; arches already placed change by themselves. Fitting, moving and the quotation are as in version 76.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

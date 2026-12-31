@@ -1,14 +1,14 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s76';
-import {question,choose,answer} from '../site/advise.js?v=s76';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d68';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d68';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d68';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d68';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d68';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d68';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d68';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d68';
+import {LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s77';
+import {question,choose,answer} from '../site/advise.js?v=s77';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d69';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d69';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d69';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d69';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d69';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d69';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d69';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d69';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');

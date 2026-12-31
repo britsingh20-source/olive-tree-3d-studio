@@ -1,10 +1,10 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s76';
-import {toRect} from './shape.js?v=d68';
-import {turnAct,canTurn} from './move.js?v=d68';
-import {MICA} from './mica.js?v=d68';
-import {archStart} from './arch.js?v=d68';
-import {along} from './talk.js?v=d68';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s77';
+import {toRect} from './shape.js?v=d69';
+import {turnAct,canTurn} from './move.js?v=d69';
+import {MICA} from './mica.js?v=d69';
+import {archStart} from './arch.js?v=d69';
+import {along} from './talk.js?v=d69';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
 const HEAD={wallbox:['Wall box','with shutters',/^(?!.*open).*(wall ?box|hanging|side box|\bbox\b(?! unit))/],openbox:['Open box','no shutters',/open.*box|box.*open|without shutter|no shutter/],pantry:['Pantry unit','shelves inside, with doors',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};
