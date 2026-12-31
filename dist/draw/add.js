@@ -1,16 +1,16 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s92';
-import {toRect} from './shape.js?v=d84';
-import {turnAct,canTurn} from './move.js?v=d84';
-import {MICA} from './mica.js?v=d84';
-import {archStart} from './arch.js?v=d84';
-import {along} from './talk.js?v=d84';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s93';
+import {toRect} from './shape.js?v=d85';
+import {turnAct,canTurn} from './move.js?v=d85';
+import {MICA} from './mica.js?v=d85';
+import {archStart} from './arch.js?v=d85';
+import {along} from './talk.js?v=d85';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
 export function standAt(it){ const F=it.fs; if(!F||it.w==null) return; const hi=Math.max(F.a,F.b-it.w),x=v=>Math.max(F.a,Math.min(hi,v)); it.x=F.s!=null?x(F.s):F.p!=null?(v=>v-F.a<6?F.a:hi-v<6?hi:v)(x(F.p-it.w/2)):F.r?F.b-it.w:F.a; }
 export const isHall=r=>/living|\bhall\b/i.test(r?.name||'')&&!/dining|kitchen/i.test(r.name);
 const HEAD={panel:['Wall panelling','on the wall',/panel/],floorbox:['Floor box','low box on the floor',/floor|low box/],tvunit:['TV unit','our TV design',/\btv\b|television/],wallbox:['Wall box','with shutters',/^(?!.*open).*(wall ?box|hanging|side box|\bbox\b(?! unit))/],openbox:['Open box','no shutters',/open.*box|box.*open|without shutter|no shutter/],pantry:['Pantry unit','shelves inside, with doors',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};
-export function addAsk(s,kitchen,more){ const L=isHall(room(s))?['panel','floorbox','tvunit','wallbox','openbox','crockery','shoe','pooja']:kitchen?['wallbox','openbox','boxunit','pantry','tall','crockery','fridge']:['wallbox','openbox','wardrobe','dresser','study','crockery','shoe','pooja'];
+export function addAsk(s,kitchen,more){ const L=isHall(room(s))?['panel','floorbox','tvunit','wallbox','openbox','crockery','shoe','pooja']:kitchen?['wallbox','openbox','boxunit','pantry','tall','crockery','fridge','floorbox']:['wallbox','openbox','floorbox','wardrobe','dresser','study','tvunit','panel','crockery','shoe','pooja'];
   return {id:'addwhat',kind:'choice',text:'What do you want to add?',say:'What do you want to add?',opts:[...(kitchen||isHall(room(s))?[]:[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]),...L.map(t=>act(...HEAD[t],st=>{const c=clone(st);c.add=null;c.want=t;return done(c,HEAD[t][0]);})),act(kitchen?'Slab':'Something else','draw with the pen',/slab|pen|draw|something|other/,st=>{const c=clone(st);c.add=null;c.target=null;return {...done(c),pen:true};}),...(kitchen||isHall(room(s))?[act('Entrance arch','wood, fits the gap',/\barch/,archStart)]:[]),...more,act('Nothing','go back',/^(no|nothing|cancel|back|close)\b/,st=>{const c=clone(st);c.add=null;return done(c);})]}; }
 // Open box without shutters that stands on the slab and fills the space up to the top boxes: for the kettle, the mixie (vt 'g').
 // Its height always follows that space.

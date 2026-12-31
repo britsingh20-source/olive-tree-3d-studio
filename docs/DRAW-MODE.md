@@ -762,3 +762,10 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 - A narrow unit (not much broader than deep) also has "Fix it on the back wall" and so on (`fixAct`, `turnUnit(s,id,to)`): for a unit drawn sideways by mistake. If it is under 18 inches the breadth is asked next. Under 18 inches these two come first in the list.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 93: floor box in every room, a drawn unit fills the gap
+
+- "Floor box" is in the Add list of every room (kitchen too) and in the choices of a finished unit outside the kitchen. Bedrooms also have the TV unit and wall panelling in Add.
+- `gapEnds`: a line or outline drawn in a gap beside other units fills it from end to end: from 40% of a gap up to 8 feet, 20% of one up to 4 feet, 70% of a longer one. Then the length is not asked. Otherwise an end within 14 inches of a unit goes to that unit. In `drawFloor` (a unit was chosen first) and in `addShapes` (pen first, not in the kitchen).
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.

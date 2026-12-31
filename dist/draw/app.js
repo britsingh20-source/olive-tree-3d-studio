@@ -1,21 +1,21 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s92';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d84';
-import {selectSlab} from './slab.js?v=d84';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d84';
-import {tapDoor,noDoor} from './doors.js?v=d84';
-import {wardFix} from './ward.js?v=d84';
-import {archFit} from './arch.js?v=d84';
-import {MICA,COLOURS} from './mica.js?v=d84';
-import {build as buildTV} from './tv.js?v=d84';
-import {openHouse,closeHouse,wire} from './house.js?v=d84';
-import {sizeText} from './quote.js?v=d84';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d84';
-import {clean} from './plan.js?v=d84';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s92';
-import {recognise,toRect,wallsShown} from './shape.js?v=d84';
-import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d84';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s93';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d85';
+import {selectSlab} from './slab.js?v=d85';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d85';
+import {tapDoor,noDoor} from './doors.js?v=d85';
+import {wardFix} from './ward.js?v=d85';
+import {archFit} from './arch.js?v=d85';
+import {MICA,COLOURS} from './mica.js?v=d85';
+import {build as buildTV} from './tv.js?v=d85';
+import {openHouse,closeHouse,wire} from './house.js?v=d85';
+import {sizeText} from './quote.js?v=d85';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d85';
+import {clean} from './plan.js?v=d85';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s93';
+import {recognise,toRect,wallsShown} from './shape.js?v=d85';
+import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d85';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -97,7 +97,7 @@ let pinch=false;el?.addEventListener('pointerdown',e=>{if(!e.isPrimary){pinch=tr
 el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const o=onFloor(m);if(o){stroke.pts.push(o.p);stroke.px.push(o.px);}}inkLine();liveSize();});
 const lift=e=>{if(!e.isPrimary||pinch)return;const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>8;
   if(stroke&&q?.kind==='place'&&q.floor&&q.floor!=='arch'&&e.type!=='pointercancel'&&!(q.floor==='wardrobe'&&recognise(stroke.pts,state.rooms[0].l,state.rooms[0].w,24).length>1)){const o=drawFloor(state,stroke.pts,near14());if(o){stroke=null;wipe();$('live').hidden=true;navigator.vibrate?.(30);answered('',o);return;}}
-  if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
+  if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+(a.length===1&&findItem(state,state.target)?.w!=null?fmt(findItem(state,state.target).w,state.unit):a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + '))+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
   if(!moved&&!pen&&state&&e.type==='pointerup'){const h=fixUnder(e);if(h&&!mine(h)){const c=reopen(state,h);c.mv=null;c.slab=null;c.del=null;c.add=null;commit(c);return;}if(state.mv!=null){const u=unitAt(e);if(u&&u.id!==state.mv){state={...clone(state),mv:u.id,ms:0};$('said').textContent='';show();}return;}}
   if(!moved&&q?.kind==='place'){const it=findItem(state,q.on),b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=c.ray.direction,o=c.ray.origin,t=((q.floor?0:(it?.h||0)+(it?.sl||0))-o.y)/d.y,res=t>0?(q.floor?tapFloor(state,o.x+d.x*t,o.z+d.z*t):tapPlace(state,q,o.x+d.x*t,o.z+d.z*t)):null;if(res){navigator.vibrate?.(30);answered('',res);}else toast(q.floor?'Tap on the floor':'Tap on the slab itself');return;}
   if(!moved&&model&&!pen&&typeof state.del==='number'){const c=new T.Raycaster(),b=$('stage').getBoundingClientRect();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=c.intersectObjects(model.pick,false)[0];if(!h){toast('Tap the box or unit to delete');return;}const id=carrier(state,h.object.userData.id),it=findItem(state,id);answered('',binTap(state,id,it&&['base','top'].includes(it.type)?alongAt(state,id,h.point.x,h.point.z):0,it?.type==='base'&&(top||h.point.y>=(it.h??1e9)-.3)));return;}
