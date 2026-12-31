@@ -485,3 +485,14 @@ Asked with a picture of a 9 ft wall box: "It placed shutters uniformly, but in t
 - A wall box that starts over the slab of the other wall (in the corner) now asks its free space from the slab, not from the floor.
 
 Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 66 - the quotation shows the drawing; structural boxes (31 Dec 2026)
+
+Asked: "In the quotation I didn't know which measurement is for what. When I click it should go to the drawing and show the unit, or the quotation itself should carry the drawing. Tall unit, pantry: what we provide is the structural box. For the pantry add 3 shelves in the square feet, for the tall unit only the box, no shelves. Only cutlery, thali and oil pull-out we provide."
+
+- Every line has a **picture** (`shot.js`): that unit in colour with an orange outline, everything else grey and see-through. A line for a part (basin shutters, masala boxes, display box) marks only that part. Tap: a big picture, then **Show it in the drawing** opens the room at that unit; the button on top says Quotation and goes back. Each line also tells the wall, and "wide × high" (× deep).
+- **Structural box** (`structure` in `quote.js`), panels in sq.ft: 2 sides + top and bottom + back + door. Pantry: + its shelves (3, no longer asked; "Change the shelves" stays). Tall unit: no shelves. Box unit: three boards, door only on the closed part. The sum is shown when the line is tapped. The billing factor is not used for these three.
+- **We provide:** cutlery and thali tandem, oil pull-out. **Customer provides:** wicker and rice baskets, pan pull-out and S corner fittings, plate rack, chimney, and what goes inside the pantry and tall unit. "Gas area should be provided by the customer" was dictated; read as the baskets and fittings.
+- The quotation PDF made from the project link must carry the same picture beside each item.
+
+Checked: Node checks (2 × 7 × 2 ft: pantry 76, tall unit 64 sq.ft), and a phone-size Chromium window. Not checked on a real iPhone.
