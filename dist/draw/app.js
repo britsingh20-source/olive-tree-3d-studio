@@ -1,19 +1,19 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s80';
-import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d72';
-import {selectSlab} from './slab.js?v=d72';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d72';
-import {archFit} from './arch.js?v=d72';
-import {MICA,COLOURS} from './mica.js?v=d72';
-import {build as buildTV} from './tv.js?v=d72';
-import {openHouse,closeHouse,wire} from './house.js?v=d72';
-import {sizeText} from './quote.js?v=d72';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d72';
-import {clean} from './plan.js?v=d72';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s80';
-import {recognise,toRect,wallsShown} from './shape.js?v=d72';
-import {boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d72';
+import {TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s81';
+import {roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d73';
+import {selectSlab} from './slab.js?v=d73';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d73';
+import {archFit} from './arch.js?v=d73';
+import {MICA,COLOURS} from './mica.js?v=d73';
+import {build as buildTV} from './tv.js?v=d73';
+import {openHouse,closeHouse,wire} from './house.js?v=d73';
+import {sizeText} from './quote.js?v=d73';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d73';
+import {clean} from './plan.js?v=d73';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s81';
+import {recognise,toRect,wallsShown} from './shape.js?v=d73';
+import {drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d73';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,3200);};
@@ -88,6 +88,7 @@ $('stage').addEventListener('pointerup',letGo,true);$('stage').addEventListener(
 el?.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;down=[e.clientX,e.clientY];if(!pen)return;if(tween){cam.position.setFromSpherical(tween.b).add(tween.c1);ctl.target.copy(tween.c1);cam.fov=tween.f1;cam.updateProjectionMatrix();cam.lookAt(tween.c1);tween=null;cam.updateMatrixWorld();}el.setPointerCapture(e.pointerId);const o=onFloor(e);if(o)stroke={pts:[o.p],px:[o.px]};});
 el?.addEventListener('pointermove',e=>{if(!stroke||!e.isPrimary)return;for(const m of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const o=onFloor(m);if(o){stroke.pts.push(o.p);stroke.px.push(o.px);}}inkLine();liveSize();});
 const lift=e=>{if(!e.isPrimary)return;const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>8;
+  if(stroke&&q?.kind==='place'&&q.floor&&q.floor!=='arch'&&e.type!=='pointercancel'){const o=drawFloor(state,stroke.pts);if(o){stroke=null;wipe();$('live').hidden=true;navigator.vibrate?.(30);answered('',o);return;}}
   if(stroke){const s=stroke;stroke=null;wipe();$('live').hidden=true;const r=state.rooms[0],a=e.type==='pointercancel'?[]:recognise(s.pts,r.l,r.w,state.want==='partition'?4.5:24);if(a.length){commit(addShapes(state,a));setPen(false);navigator.vibrate?.(30);$('said').innerHTML='<b>Drawn: '+a.map(x=>fmt(Math.max(x.x1-x.x0,x.z1-x.z0),state.unit)).join(' + ')+'</b>';return;}if(moved||s.pts.length>6){toast('Draw a longer line or a box on the floor');return;}}
   if(!moved&&!pen&&state&&e.type==='pointerup'){const h=fixUnder(e);if(h&&!mine(h)){const c=reopen(state,h);c.mv=null;c.slab=null;c.del=null;c.add=null;commit(c);return;}if(state.mv!=null){const u=unitAt(e);if(u&&u.id!==state.mv){state={...clone(state),mv:u.id,ms:0};$('said').textContent='';show();}return;}}
   if(!moved&&q?.kind==='place'){const it=findItem(state,q.on),b=$('stage').getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const d=c.ray.direction,o=c.ray.origin,t=((q.floor?0:(it?.h||0)+(it?.sl||0))-o.y)/d.y,res=t>0?(q.floor?tapFloor(state,o.x+d.x*t,o.z+d.z*t):tapPlace(state,q,o.x+d.x*t,o.z+d.z*t)):null;if(res){navigator.vibrate?.(30);answered('',res);}else toast(q.floor?'Tap on the floor':'Tap on the slab itself');return;}
@@ -125,7 +126,7 @@ let shownWall=null,sound=true,told='';try{sound=localStorage.getItem('olive-draw
 $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('olive-draw-sound',sound?'1':'0');}catch{}soundUi();told='';if(sound)aloud();else window.speechSynthesis?.cancel();};
 function aloud(){if(!sound||!q?.say||q.id===told||!window.speechSynthesis)return;told=q.id;const u=new SpeechSynthesisUtterance(q.say);u.lang='en-IN';const was=on;let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);hush=false;if(was&&on)setTimeout(listen,200);},t=setTimeout(end,2500+q.say.length*95);u.onend=u.onerror=end;if(rec){const r=rec;rec=null;r.onend=r.onresult=r.onerror=null;try{r.abort();}catch{}}hush=true;speechSynthesis.cancel();speechSynthesis.speak(u);}
 function answered(text,res){if(!res)return;const mv=state.mv!=null;if(res.undo){undo();return;}if(!res.understood&&res.why){$('said').innerHTML='<span class="q">'+esc(res.why)+'</span>';return;}if(!res.understood){$('said').innerHTML='<span class="q">Not clear: “'+esc(text)+'”. Try “length 8 feet, depth 2 feet, height 34 inches”.</span>';return;}
-  const was=findItem(state,state.target)?.h;$('said').innerHTML='<b>'+esc((res.changes||[]).slice(-4).join(' · ').replace(/Base unit/g,'Kitchen slab')||text)+'</b>';commit(res.state);if(res.pen){setPen(true);return;}if(pen&&state.want&&state.want!=='partition'){setPen(false);show();} // a place is asked now, so the finger taps and does not draw
+  const was=findItem(state,state.target)?.h;$('said').innerHTML='<b>'+esc((res.changes||[]).slice(-4).join(' · ').replace(/Base unit/g,'Kitchen slab')||text)+'</b>';commit(res.state);if(res.pen){setPen(true);return;}if(state.want&&q?.kind==='place'&&q.floor&&q.floor!=='arch'){setPen(true);show();return;}if(pen&&q?.kind!=='pen'&&!/^draw/.test(q?.id||'')){setPen(false);show();} // a place is asked: the pen is on, a line or a tap gives the place; after that it is off again
   if(mv)return;const it=findItem(state,state.target);if(q?.kind==='place'){if(!top||q.floor){view(true,600);show();}}else if(it&&it.h!=null&&(was==null||top)){view(false,900);show();}else if(['stretch','stretchw'].includes(q?.kind)||q?.kind==='num'&&it?.rc){const w=findItem(state,q.on)?.wall;if(top||w!==shownWall){view(false,700);if(top)show();}shownWall=w;}else if(!top)view(false,400);} // once it has a height, stand it up in 3D
 $('opts').onclick=e=>{const b=e.target.closest('button');if(b)answered(q.opts[+b.dataset.o].label,pick(state,q,+b.dataset.o));};
 function hear(t){t=t.trim();if(!t||!state)return;if(/^(undo|go back|wrong)$/i.test(t.replace(/[.!]/g,'')))return undo();if(/^(delete|remove)( it| this)?$/i.test(t.replace(/[.!]/g,'')))return remove();if(/\bopen kitchen\b|\b(no|no need of|no need for|without) (the |any )?walls?\b|\b(remove|hide)\b.*\bwalls?\b/i.test(t)&&!/partition|half|dwarf|unit|panel|loft|slab/i.test(t))return setWalls('none');if(/\b(show|bring|put|need)\b.*\bwalls\b/i.test(t)&&!/\bno\b|partition/i.test(t))return setWalls('all');if(/\b(hide|invisible|unvisible)\b.*\b(units?|everything|all|boxes)\b|\b(units?|everything|all|boxes)\b.*\b(hide|invisible|unvisible)\b/i.test(t))return setBare(true);if(/^(show|bring back|visible)( me)?( all)?( the)? ?(units|everything|all|boxes)[.!]?$/i.test(t))return setBare(false);if(/^(fit|cent(er|re)|full (view|floor|room)|show (the )?(full|whole) (floor|room|kitchen))( it)?[.!]?$/i.test(t))return fit();if(/^(rotate|turn)( (the )?(whole |full )?(floor|room|view|screen|kitchen))( (left|right|around|round))?[.!]?$/i.test(t)||state.mv==null&&/^(rotate|turn around)[.!]?$/i.test(t))return turnFloor(/left/i.test(t)?-1:1);if(/^(slide|move) (the )?(whole |full )?(floor|view|screen)[.!]?$/i.test(t))return setHand(true);if(/^(pen|draw)$/i.test(t))return setPen(true);answered(t,reply(state,q,t));}

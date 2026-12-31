@@ -1,12 +1,13 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s80';
-import {toRect} from './shape.js?v=d72';
-import {turnAct,canTurn} from './move.js?v=d72';
-import {MICA} from './mica.js?v=d72';
-import {archStart} from './arch.js?v=d72';
-import {along} from './talk.js?v=d72';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s81';
+import {toRect} from './shape.js?v=d73';
+import {turnAct,canTurn} from './move.js?v=d73';
+import {MICA} from './mica.js?v=d73';
+import {archStart} from './arch.js?v=d73';
+import {along} from './talk.js?v=d73';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
+export function standAt(it){ const F=it.fs; if(!F||it.w==null) return; const hi=Math.max(F.a,F.b-it.w),x=v=>Math.max(F.a,Math.min(hi,v)); it.x=F.s!=null?x(F.s):F.p!=null?(v=>v-F.a<6?F.a:hi-v<6?hi:v)(x(F.p-it.w/2)):F.r?F.b-it.w:F.a; }
 export const isHall=r=>/living|\bhall\b/i.test(r?.name||'')&&!/dining|kitchen/i.test(r.name);
 const HEAD={panel:['Wall panelling','on the wall',/panel/],floorbox:['Floor box','low box on the floor',/floor|low box/],tvunit:['TV unit','our TV design',/\btv\b|television/],wallbox:['Wall box','with shutters',/^(?!.*open).*(wall ?box|hanging|side box|\bbox\b(?! unit))/],openbox:['Open box','no shutters',/open.*box|box.*open|without shutter|no shutter/],pantry:['Pantry unit','shelves inside, with doors',/pantry/],boxunit:['Box unit','open below, closed on top',/box unit/],tall:['Tall unit','',/tall/],crockery:['Crockery unit','',/crockery/],fridge:['Fridge space','',/fridge|refrig/],wardrobe:['Wardrobe','',/wardrobe|cupboard/],dresser:['Dressing unit','',/dress/],study:['Study table','',/study|table/],shoe:['Shoe rack','',/shoe/],pooja:['Pooja unit','',/pooja|puja/]};
 export function addAsk(s,kitchen,more){ const L=isHall(room(s))?['panel','floorbox','tvunit','wallbox','openbox','crockery','shoe','pooja']:kitchen?['wallbox','openbox','boxunit','pantry','tall','crockery','fridge']:['wallbox','openbox','wardrobe','dresser','study','crockery','shoe','pooja'];
@@ -22,12 +23,12 @@ export function inWay(r,it){ for(const b of under(r,it)){ if(['back','front'].in
 // the slab or the top boxes on the same wall, over the same length
 const span=(r,it)=>{ const q=toRect(it,r.l,r.w,12),f=['back','front'].includes(it.wall); return f?[q.x0,q.x1]:[q.z0,q.z1]; };
 function near(r,it,type){ const [a,b]=span(r,it); return r.items.filter(o=>o.id!==it.id&&o.type===type&&o.wall===it.wall&&!(o.off>6)&&o.x!=null&&o.w!=null&&o.h!=null&&(p=>Math.min(b,p[1])-Math.max(a,p[0])>1)(span(r,o))); }
-export function wallboxAsk(s,r,it){ const f=v=>fmt(v,s.unit),B={on:it.id,mark:{id:it.id},pop:true},put=(st,o,m)=>{ const c=clone(st),x=findItem(c,it.id); if(it.vt==='w') x.vt='w'; Object.assign(x,o); if(x.drawn) for(const k of Object.keys(o)) x.drawn[k]=0; c.target=x.id; return done(c,m); };
+export function wallboxAsk(s,r,it){ const f=v=>fmt(v,s.unit),B={on:it.id,mark:{id:it.id},pop:true},put=(st,o,m)=>{ const c=clone(st),x=findItem(c,it.id); if(it.vt==='w') x.vt='w'; Object.assign(x,o); if(o.w!=null&&(x.fs?.s!=null||x.fs?.p!=null)) standAt(x); if(x.drawn) for(const k of Object.keys(o)) x.drawn[k]=0; c.target=x.id; return done(c,m); };
   const T=canTurn(it)&&it.x!=null?[turnAct(it.id)]:[];
   const O=openBox(it),N=O?'Open box':'Wall box',nm=N.toLowerCase();
   // an open box below top boxes can fill the whole space on the slab, or hang on the wall with its own height
   if(it.vt==='p'){ const g=it.x!=null&&space(r,it); if(!g||g.h==null||inWay(r,it)) return wallboxAsk(s,r,{...it,vt:'w'}); return {...B,id:it.id+'wbwhere',kind:'choice',text:'Open box: where?',say:'Where does the open box come?',opts:[act('On the slab','fills '+f(g.h)+' up to the top box',/slab|fill|mixi|mixer|kettle|full|below/,st=>put(st,{vt:'g',h:null,lift:null},'Open box on the slab')),act('On the wall','its own height',/wall|own|hang/,st=>put(st,{vt:'w'},'Open box on the wall')),...T]}; }
-  if(it.w==null||it.drawn?.w) { const set=(st,v)=>{ if(v<6) return no(st,'That is too small.'); const o=it.vt==='g'&&inWay(room(st),{...it,w:v}); return o?no(st,'With '+f(v)+' it would stand over the '+o+'. Say a smaller width.'):put(st,{w:v},N+': width '+f(v)); }; return {...B,id:it.id+'wbw',kind:'num',text:N+': width?'+(it.w!=null?' You drew '+f(it.w)+'.':''),say:'Width of the '+nm+'?',set,opts:[...(it.w!=null?[act('Keep '+f(it.w),'as drawn',/^(yes|ok|okay|keep|correct|right|same)\b/,st=>set(st,it.w))]:[]),...[18,24,36,48].filter(v=>v!==it.w).map(v=>act(f(v),'',/^$/,st=>set(st,v))),...T]}; }
+  if(it.w==null||it.drawn?.w) { const set=(st,v)=>{ if(v<6) return no(st,'That is too small.'); const o=it.vt==='g'&&inWay(room(st),{...it,w:v}); return o?no(st,'With '+f(v)+' it would stand over the '+o+'. Say a smaller width.'):put(st,{w:v},N+': width '+f(v)); }; return {...B,id:it.id+'wbw',kind:'num',text:N+': width?'+(it.w!=null?' You drew '+f(it.w)+'.':''),say:'Width of the '+nm+'?',set,opts:[...(it.w!=null?[act('Keep '+f(it.w),'as drawn',/^(yes|ok|okay|keep|correct|right|same)\b/,st=>set(st,it.w))]:[]),...(it.w==null&&it.fs?.u?[it.fs.u]:[]).map(v=>act(f(v),'same as the box there',/same|below/,st=>set(st,v))),...[18,24,36,48].filter(v=>v!==it.w&&!(it.w==null&&Math.abs(v-(it.fs?.u??0))<.6)).map(v=>act(f(v),'',/^$/,st=>set(st,v))),...T]}; }
   if(it.h==null){ const set=(st,v)=>v<8||v>96?no(st,'Please check that height: '+f(v)+'.'):put(st,{h:v},N+': height '+f(v)); return {...B,id:it.id+'wbh',kind:'num',text:N+': height?',say:'Height of the '+nm+'?',set,opts:[...[24,30,36,18].map(v=>act(f(v),'',/^$/,st=>set(st,v))),...T]}; }
   if(it.d==null){ const set=(st,v)=>v<4||v>30?no(st,'Please check that depth: '+f(v)+'.'):put(st,{d:v},N+': depth '+f(v)); return {...B,id:it.id+'wbd',kind:'num',inch:1,text:N+': depth?',say:'Depth of the '+nm+'?',set,opts:[...[12,15,18].map(v=>act(f(v),v===12?'like the top boxes':'',/^$/,st=>set(st,v))),...T]}; }
   if(it.lift==null){ const sl=under(r,it).map(b=>b.h+(b.sl??4)),top=r.items.filter(t=>t.id!==it.id&&['top','wallbox'].includes(t.type)&&t.lift!=null&&t.h!=null).sort((a,b)=>(b.wall===it.wall)-(a.wall===it.wall))[0],S=sl.length?Math.max(...sl):null,set=(st,v)=>put(st,{lift:(S??0)+v},N+': '+f(v)+(S!=null?' above the slab':' above the floor')),line=top?top.lift+top.h-it.h-(S??0):null;

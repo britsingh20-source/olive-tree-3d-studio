@@ -646,3 +646,13 @@ Asked: "The caption is there. I need to tap exactly in that area. So the caption
 - For a place on the floor, Add, Hide units, Show walls, Slide, Turn and Fit are hidden too, and the whole floor is brought back into view first. They return after the tap.
 
 Checked: Node checks, and a tap 3 pixels inside the back wall in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 81 - after Add, the place is drawn with the pen (31 Dec 2026)
+
+Asked: "When I click above this box it is placed somewhere else. After clicking Add wall box there should be a pen to draw. The area I draw, it should be placed like that."
+
+- After choosing any unit that needs a place, the pen is on by itself. `drawFloor`: the line gives the wall, the start and the length. Ends within 6 inches of the end of a wall or of another unit lock to it, so a wall box drawn over a floor box gets the same place and length. Then "width? You drew 9' 0"", keep or say another; the start stays where he drew it.
+- A tap still works. Wall box, open box, panelling, floor box and TV unit now come with their middle at the tapped place (before: at the start of the free wall). Tapped over a low unit: in the middle of it, and "same as the box there" is offered as the width. Tall unit, pantry and fridge still go against the end of the free place when only tapped.
+- The pen goes off after the place is given. The arch is still tapped or fits by itself; the partition is drawn as before.
+
+Checked: Node checks and a phone-size Chromium window, drawing over a floor box. Not checked on a real iPhone.
