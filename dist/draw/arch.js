@@ -1,6 +1,6 @@
 // Entrance arch panel in wood. It always stands in a free gap: beside a partition wall, or on an open side of the room, and takes exactly the size of that gap.
-import {LINTEL,pergola,TYPES,WALLS,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s81';
-import {toRect} from './shape.js?v=d73';
+import {LINTEL,pergola,TYPES,WALLS,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s82';
+import {toRect} from './shape.js?v=d74';
 const flat=w=>w==='back'||w==='front',room=s=>s.rooms[0],MIN=15,WIDE=60;
 export const DEEP=9,BEND=3; // the panel: 9 inches deep through the opening, bent 3 inches on both faces = 15 inches (1.25 feet) of panel width
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});

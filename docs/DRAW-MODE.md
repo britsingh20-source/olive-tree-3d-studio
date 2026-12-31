@@ -656,3 +656,14 @@ Asked: "When I click above this box it is placed somewhere else. After clicking 
 - The pen goes off after the place is given. The arch is still tapped or fits by itself; the partition is drawn as before.
 
 Checked: Node checks and a phone-size Chromium window, drawing over a floor box. Not checked on a real iPhone.
+
+## Version 82 - the pen keeps the zoom, measurements are hidden while drawing (31 Dec 2026)
+
+Asked: "Measurements are blocking, I can't draw. When I zoom in and select the pen, it zooms out."
+
+- While the pen is on, the measurements of units and room are hidden. They return when it is off.
+- `zoomed()`: when he is closer than the full view, the pen, a new question or a taller text below does not change the view. Fit, or 3D and back, shows the whole floor again.
+- With the pen on, one finger draws and two fingers zoom and slide. A second finger cancels the line that was started, so a pinch never draws.
+- Zoomed in, a line locks only to ends within 14 pixels, so it is more exact than the 6 inches of the full view.
+
+Checked: Node checks, and pinch, slide and drawing by touch in a phone-size Chromium window. Not checked on a real iPhone.

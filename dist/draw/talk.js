@@ -1,14 +1,14 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s81';
-import {question,choose,answer} from '../site/advise.js?v=s81';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d73';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d73';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d73';
-import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d73';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d73';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d73';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d73';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d73';
+import {LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s82';
+import {question,choose,answer} from '../site/advise.js?v=s82';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d74';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d74';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d74';
+import {ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d74';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d74';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d74';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d74';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d74';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -309,8 +309,8 @@ export function tapFloor(s,x,z){ const r=room(s),t=s.want; if(t==='arch') return
 const HALL=new Set(['wallbox','openbox','panel','floorbox','tvunit']);
 const spans=(r,w)=>layout(r).items.filter(g=>g.it.wall===w&&!(g.off>6)&&g.it.x!=null&&!g.miss.includes('w')&&!TYPES[g.it.type].point).map(g=>({a:g.it.x,b:g.it.x+g.w,low:g.y+g.h<=50&&!g.it.wp,slab:g.it.type==='base'}));
 // a line drawn with the pen: the unit gets that place and that length. Ends near the end of a wall or of another unit lock to it.
-export function drawFloor(s,pts){ const r=room(s),t=s.want; if(!t||pts.length<2) return null; const xs=pts.map(q=>Math.max(0,Math.min(r.l,q[0]))),zs=pts.map(q=>Math.max(0,Math.min(r.w,q[1]))),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),H=x1-x0>=z1-z0; if(Math.max(x1-x0,z1-z0)<9) return null;
-  const cx=(x0+x1)/2,cz=(z0+z1)/2,w=H?(cz<=r.w/2?'back':'front'):(cx<=r.l/2?'left':'right'),e=[along(r,w,x0,z0),along(r,w,x1,z1)],n=wlen(r,w); let a=Math.min(...e),b=Math.max(...e); const E=[0,n,...spans(r,w).flatMap(q=>[q.a,q.b])],lock=v=>{ const k=E.filter(q=>Math.abs(q-v)<=6).sort((p,q)=>Math.abs(p-v)-Math.abs(q-v))[0]; return k??Math.round(v); }; [a,b]=[lock(a),lock(b)];
+export function drawFloor(s,pts,tol=6){ const r=room(s),t=s.want; if(!t||pts.length<2) return null; const xs=pts.map(q=>Math.max(0,Math.min(r.l,q[0]))),zs=pts.map(q=>Math.max(0,Math.min(r.w,q[1]))),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),H=x1-x0>=z1-z0; if(Math.max(x1-x0,z1-z0)<9) return null;
+  const cx=(x0+x1)/2,cz=(z0+z1)/2,w=H?(cz<=r.w/2?'back':'front'):(cx<=r.l/2?'left':'right'),e=[along(r,w,x0,z0),along(r,w,x1,z1)],n=wlen(r,w); let a=Math.min(...e),b=Math.max(...e); const E=[0,n,...spans(r,w).flatMap(q=>[q.a,q.b])],lock=v=>{ const k=E.filter(q=>Math.abs(q-v)<=tol).sort((p,q)=>Math.abs(p-v)-Math.abs(q-v))[0]; return k??Math.round(v); }; [a,b]=[lock(a),lock(b)];
   const g=wallFree(r,w,HUNG(t)).map(g=>({...g,o:Math.min(b,g.b)-Math.max(a,g.a)})).sort((p,q)=>q.o-p.o)[0]; if(!g||g.o<9) return no(s,'Another unit stands there. Draw the line in a free place beside a wall.'); a=Math.max(a,g.a); b=Math.min(b,g.b); const o=stand(s,w,g,0),it=findItem(o.state,o.state.target); it.fs={a:g.a,b:g.b,r:0,s:a}; it.x=a; it.w=b-a; it.drawn={w:1}; o.changes.push(fmt(b-a,s.unit)+' as drawn'); return o; }
 const HUNG=t=>t==='wallbox'||t==='openbox'||t==='panel',WANT=t=>t==='openbox'?'Open box':t==='panel'?'Wall panelling':TYPES[t].label;
 function stand(s,w,g,right){ const c=clone(s),t=c.want; c.want=null; c.wall=w; const it=create(c,t==='openbox'?'wallbox':t); Object.assign(it,{...(t==='panel'?{wp:1,q:{kind:1,panel:1}}:HUNG(t)?{vt:t==='openbox'?'p':'c'}:{}),wall:w,wallSet:true,x:g.a,on:null,fs:{a:g.a,b:g.b,r:right?1:0}}); c.target=it.id; return done(c,WANT(t)+' on the '+WALLS[w].toLowerCase()); }
