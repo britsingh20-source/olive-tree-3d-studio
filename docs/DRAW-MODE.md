@@ -455,3 +455,13 @@ Asked: "This box unit is only 2 feet, a single door is enough. The tall unit als
 - The measurement list and the 3D follow the choice. Top boxes and the shutters below the slab are not changed by this: there he taps the box and chooses the number.
 
 Checked: Node checks for the three units, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 63 - pantry with doors; each unit its own colour (31 Dec 2026)
+
+Asked: "For the pantry unit we have to put the door. Highlight it in a different colour, because for the 3D walkthrough Claude should easily identify each and every unit and should ask for developing each and every 3D model."
+
+- The pantry has doors with the shelves inside. Up to 2 feet one door until he chooses; 21 to 30 inches: single or two doors, then the handle side; wider: two or more. This replaces "only shelves, no shutters" of version 39. When the pantry is tapped its doors turn clear so the shelves are seen.
+- Colours (`UNITCOL` in `parse.js`): below the slab green, top boxes cream, pantry mustard yellow, tall unit blue, box unit brick red, wall box violet, crockery unit teal. The open box has the colour he chose. They only tell the units apart; they are not the finish. The measurement list has one line with this key.
+- How to use it for the video: `docs/WALKTHROUGH.md`.
+
+Checked: Node checks, and a phone-size Chromium window. Not checked on a real iPhone.

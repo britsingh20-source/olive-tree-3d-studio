@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s62';
-import {question,choose,answer} from '../site/advise.js?v=s62';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d54';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d54';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d54';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d54';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d54';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d54';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d54';
+import {unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s63';
+import {question,choose,answer} from '../site/advise.js?v=s63';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d55';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d55';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d55';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d55';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d55';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d55';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d55';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -131,7 +131,7 @@ const allKinds=r=>/kitchen|utility|pantry/i.test(r.name)?[...KIND.kitchen,...KIN
 const setKind=(s,id,ty,thin)=>{const open=ty==='openbox';if(open)ty='wallbox';const n=clone(s),r=room(n),it=r.items.find(i=>i.id===id);for(const x of group(r,it)){x.type=ty;if(ty==='wallbox'){x.vt=open?'p':'c';x.mc=null;x.d=null;x.h=null;fixToWall(r,x);if(x.drawn)x.drawn.d=0;}if(ty==='partition'&&!thin&&x.d==null&&x.off>0)x.off+=(24-TYPES.partition.d)/2;if(TYPES[ty].need&&!TYPES[ty].need.includes('d')&&x.drawn?.d) x.drawn.d=0;}n.target=id;return n;};
 const name=(r,it)=>{const n=itemName(r,it).replace('Base unit','Kitchen slab');return it.grp?n.replace(/ \d+$/,''):n;}; // the parts of one L or U slab share a name
 // a wall box, box unit, tall or crockery unit: single door or two doors, he chooses; a single door also needs its handle side
-const leafed=it=>LEAF.includes(it.type)&&it.w!=null&&!openBox(it)&&!it.parts?.length&&!it.drawers&&!it.shelves&&!it.tv;
+const leafed=it=>LEAF.includes(it.type)&&it.w!=null&&!openBox(it)&&!it.parts?.length&&!it.drawers&&(!it.shelves||it.type==='pantry')&&!it.tv;
 function leafAsk(s,it,n){ if(!leafed(it)) return null; const f=v=>fmt(v,s.unit),w=it.w,B={on:it.id,mark:{id:it.id},pop:true},set=(st,o,m)=>{ const c=clone(st); Object.assign(findItem(c,it.id),o); c.target=it.id; return done(c,m); },stale=it.doors&&it.dfor!=null&&Math.abs(it.dfor-w)>.6;
   if(it.doors===0||(it.doors==null||stale)&&w>21&&w<=30){ const L=[1,2,3,4].filter(k=>w/k>=9&&w/k<=30).slice(0,3),say=n+': single door or two doors?'; return {...B,id:it.id+'leaf',kind:'choice',text:n+', '+f(w)+' wide: '+(L[0]===1?'single door or two doors?':'how many doors?'),say:L[0]===1?say:n+', how many doors?',opts:L.map(k=>act(k===1?'Single door':k===2?'Two doors':k+' doors',k===1?f(w):'each '+f(w/k),[0,/single|\bone\b|^1\b/,/two|double|\bboth\b|^2\b/,/three|^3\b/,/four|^4\b/][k],st=>set(st,{doors:k,dfor:w,hd:null},n+': '+(k===1?'single door':k+' doors'))))}; }
   if(unitDoors(it,w)===1&&!it.hd) return {...B,id:it.id+'hside',kind:'choice',text:n+': handle on the left or right side?',say:'Handle on the left side or the right side?',opts:[act('Left side','door opens to the right',/left/,st=>set(st,{hd:'l'},'Handle on the left')),act('Right side','door opens to the left',/right/,st=>set(st,{hd:'r'},'Handle on the right'))]};
@@ -190,7 +190,7 @@ function more(r,it,G){
   if(B.length&&!r.items.some(x=>x.type==='top'&&B.some(b=>b.id===x.above))) K.push(act('Top units above','same length',/top|upper|above|overhead|^yes\b/,st=>{const c=clone(st),R=room(c),g=c.seq,made=[];for(const b of B){c.wall=b.wall;const t=create(c,'top');Object.assign(t,{wall:b.wall,wallSet:true,x:b.x,w:b.w,above:b.id,grp:B.length>1?g:0,off:b.off||0});made.push([b,t]);}for(const [b,t] of made)if(b.after!=null)t.after=made.find(q=>q[0].id===b.after)?.[1].id??null;c.target=made[0][1].id;relink(c);return done(c,'Top units above the kitchen slab');}));
   if(isKitchen(r)){ const has=r.items.filter(x=>x.rc),left=['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)),first=[...new Set(B.map(b=>b.wall))],ws=has.length?left:[...first,...(first.length?[]:left)];
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');}));
-    for(const [t,l,re] of [['pantry','Pantry unit',/pantry/],['boxunit','Box unit',/box unit|open.*clos/],['tall','Tall unit',/tall/],['crockery','Crockery unit',/crockery/],['fridge','Fridge space',/fridge|refrig/]]) if(!r.items.some(x=>x.type===t)) K.push(act(l,{pantry:'only shelves',boxunit:'open below, closed on top'}[t]||'',re,st=>{const c=clone(st);c.want=t;return done(c,l);})); }
+    for(const [t,l,re] of [['pantry','Pantry unit',/pantry/],['boxunit','Box unit',/box unit|open.*clos/],['tall','Tall unit',/tall/],['crockery','Crockery unit',/crockery/],['fridge','Fridge space',/fridge|refrig/]]) if(!r.items.some(x=>x.type===t)) K.push(act(l,{pantry:'shelves inside, with doors',boxunit:'open below, closed on top'}[t]||'',re,st=>{const c=clone(st);c.want=t;return done(c,l);})); }
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','pantry','boxunit','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
   { const k=(it.type==='base'||BLOCK.includes(it.type))&&behindCorner(r,slabsOf(r,it)); if(k&&(it.type==='base'||k.o.id===it.id)) K.unshift(act('S corner at the '+TYPES[k.o.type].label.toLowerCase().replace(' unit',''),'uses the corner behind it',/corner/,useCorner)); }

@@ -6,7 +6,7 @@ export const TYPES = {
   wardrobe:{label:'Wardrobe',need:'whd',w:72,h:84,d:24,sq:1},
   loft:{label:'Loft',need:'whd',order:'hdw',w:72,h:24,d:24,lift:84,sq:1},
   tall:{label:'Tall unit',need:'whd',w:24,h:84,d:24,sq:1},
-  pantry:{label:'Pantry unit',need:'whd',w:36,h:84,d:24,sq:1}, // old kitchens: only shelves, no shutters
+  pantry:{label:'Pantry unit',need:'whd',w:36,h:84,d:24,sq:1}, // shelves inside, doors in front (version 63; before that only shelves)
   boxunit:{label:'Box unit',need:'whd',w:24,h:84,d:24,sq:1}, // stands near the pantry: open box below, closed box on top
   wallbox:{label:'Wall box',need:'whd',w:36,h:24,d:12,lift:57,sq:1}, // closed shutters, or open below and closed above
   base:{label:'Base unit',need:'whd',w:96,h:34,d:24,sq:1},
@@ -440,7 +440,10 @@ export const FIX={sink:{label:'Wash basin',w:24,d:18},hob:{label:'Stove',w:28,d:
 export const ledRun=(it,w)=>w-(it.parts||[]).filter(p=>p.t==='chimney'||p.t==='none'||p.gp!=null&&p.gp<1).reduce((a,p)=>a+(p.w||0),0);
 export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;n<60;n++){ const c=Math.abs(w/n-DOOR)+(n%2?2:0); if(c<b-1e-9){b=c;best=n;} } return best; }
 // Doors of one standing or hanging unit: the number he chose for this width, else one door up to 2 feet.
-export const LEAF=['wallbox','boxunit','tall','crockery'];
+export const LEAF=['wallbox','boxunit','tall','crockery','pantry'];
+// Every kind of unit has its own colour in the 3D, so each one is known at once when the walkthrough is made. These are not the finishes.
+export const UNITCOL={base:['green','#8fa491'],top:['cream','#e6dfd0'],pantry:['mustard yellow','#d8a23e'],tall:['blue','#4d7fb8'],boxunit:['brick red','#b8736a'],wallbox:['violet','#a981c4'],crockery:['teal','#2f9c86']};
+export const colourKey=r=>Object.keys(UNITCOL).filter(t=>r.items.some(i=>i.type===t&&!openBox(i))).map(t=>({base:'Units below the slab',top:'Top boxes'}[t]||TYPES[t].label)+' = '+UNITCOL[t][0]).join(', ');
 export const unitDoors=(it,w)=>it.doors&&!(it.dfor!=null&&Math.abs(it.dfor-w)>.6)?it.doors:LEAF.includes(it.type)&&w<=24.5?1:autoCount(w);
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){
@@ -449,7 +452,7 @@ export function sections(it,total){
   return {list,left:open?0:Math.max(0,rest),over:rest<-.13?-rest:(open&&rest<=.13?Math.max(.01,-rest):0)};
 }
 // Shutters of a unit without sections: the number said, else the same as the unit below a loft, else calculated.
-export function shutterCount(r,g){ const it=g.it; if(!FRONTED.includes(it.type)||it.parts?.length) return 0; if(it.doors&&it.dfor==null) return it.doors; if(it.drawers||it.shelves) return 0; if(LEAF.includes(it.type)) return unitDoors(it,g.w);
+export function shutterCount(r,g){ const it=g.it; if(it.type==='pantry') return unitDoors(it,g.w); if(!FRONTED.includes(it.type)||it.parts?.length) return 0; if(it.doors&&it.dfor==null) return it.doors; if(it.drawers||it.shelves) return 0; if(LEAF.includes(it.type)) return unitDoors(it,g.w);
   const p=it.type==='loft'&&g.P?.it; if(p?.doors&&Math.abs(g.w-g.P.w)<.1) return p.doors; return autoCount(g.w); }
 // Shutter sizes in words. A height is given only when everything it depends on was measured.
 export function shutterLines(r,g,u){ const it=g.it, f=v=>fmt(v,u), W=!g.miss.includes('w'), out=[];
@@ -520,7 +523,8 @@ export function summary(s){
       const a=sqft(g), x=[...dims,...(it.rc?['shutters on the concrete loft']:it.cover?['shutter covering only']:[]),...['doors','drawers','shelves'].filter(k=>it[k]).map(k=>it[k]+' '+k.replace('doors','shutters'))];
       if(a) x.push(a.toFixed(2)+' sq.ft'); x.push(WALLS[it.wall].toLowerCase());
       if(it.x!=null) x.push(f(it.x)+' from left'); if(it.fr!=null) x.push(f(it.fr)+' from right'); if(it.lift!=null) x.push(f(it.lift)+' from floor');
-      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); const mica=it.mc&&(it.mc.name||it.mc.n)?[it.mc.name,it.mc.n].filter(Boolean).join(', '):''; if(mica) lines.push('   • '+(openBox(it)?'Colour: ':'Mica: ')+mica); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(openBox(it)){ if(!g.miss.length) lines.push('   • Open box, no shutters: '+f(g.h)+' high'); } else if(it.type==='wallbox'&&it.vt&&!g.miss.length){ const n=unitDoors(it,g.w),o=it.vt==='o'?it.oh||12:0; if(o) lines.push('   • Open box below: '+f(o)+' high'); lines.push('   • Closed box'+(o?' above':'')+': '+f(g.h-o)+' high, '+n+(n>1?' shutters, each ':' shutter, ')+f(g.w/n)+' × '+f(g.h-o),'   • Concealed LED strip below: '+f(g.w)); } if(it.type==='boxunit'&&it.oh!=null&&!g.miss.length){ const n=unitDoors(it,g.w); lines.push('   • Open box below: '+f(it.oh)+' high','   • Closed box on top: '+f(g.h-it.oh)+' high, '+n+(n>1?' shutters, each ':' shutter, ')+f(g.w/n)+' × '+f(g.h-it.oh)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+      lines.push((i+1)+'. '+itemName(r,it)+': '+x.join(', ')+(g.miss.length?' — NOT MEASURED: '+g.miss.map(k=>DIM[k]).join(', '):'')); for(const x of it.fix||[]) lines.push('   • '+FIX[x.t].label+': centre '+f(x.at)+' from left'); const mica=it.mc&&(it.mc.name||it.mc.n)?[...new Set([it.mc.name,it.mc.n].filter(Boolean))].join(', '):''; if(mica) lines.push('   • '+(openBox(it)?'Colour: ':'Mica: ')+mica); if(it.tp&&!g.miss.length){ const D=dressing(it,g.w,g.h); D.lv.forEach(v=>lines.push('   • Louver panel '+f(v.w)+' × '+f(v.h))); if(D.hd) lines.push('   • Header panel '+f(D.hd.w)+' × '+f(D.hd.h)); } if(openBox(it)){ if(!g.miss.length) lines.push('   • Open box, no shutters: '+f(g.h)+' high'); } else if(it.type==='wallbox'&&it.vt&&!g.miss.length){ const n=unitDoors(it,g.w),o=it.vt==='o'?it.oh||12:0; if(o) lines.push('   • Open box below: '+f(o)+' high'); lines.push('   • Closed box'+(o?' above':'')+': '+f(g.h-o)+' high, '+n+(n>1?' shutters, each ':' shutter, ')+f(g.w/n)+' × '+f(g.h-o),'   • Concealed LED strip below: '+f(g.w)); } if(it.type==='boxunit'&&it.oh!=null&&!g.miss.length){ const n=unitDoors(it,g.w); lines.push('   • Open box below: '+f(it.oh)+' high','   • Closed box on top: '+f(g.h-it.oh)+' high, '+n+(n>1?' shutters, each ':' shutter, ')+f(g.w/n)+' × '+f(g.h-it.oh)); } if(FRONTED.includes(it.type)) shutterLines(r,g,s.unit).forEach(n=>lines.push('   • '+n)); it.notes.forEach(n=>lines.push('   Note: '+n)); });
+    { const K=colourKey(r); if(K&&r.items.some(i=>i.sl!=null||['pantry','tall','boxunit','wallbox','crockery'].includes(i.type))) lines.push('Colours in the 3D (only to know the units, not the finish): '+K); }
     r.notes.forEach(n=>lines.push('Note: '+n)); }
   return lines.join('\n');
 }
