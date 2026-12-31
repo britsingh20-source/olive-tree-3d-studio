@@ -667,3 +667,14 @@ Asked: "Measurements are blocking, I can't draw. When I zoom in and select the p
 - Zoomed in, a line locks only to ends within 14 pixels, so it is more exact than the 6 inches of the full view.
 
 Checked: Node checks, and pinch, slide and drawing by touch in a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 83 - ledges on the wall panelling (31 Dec 2026)
+
+Asked: "On wall panelling we should place ledges, like on the TV panel. While doing the wall panelling ask how many ledges or no ledge. We can go for 7 inch." (He first said 8 inch.)
+
+- After the height it asks "How many ledges, or no ledge?": none, 1, 2, 3 or 4 (`lg`). Panelling made before is asked once when it is tapped.
+- Ledges run the full length, 7 inches deep (`LEDGE`), with the light strip below as on the TV ledge. The top one is 10 inches below the top as on the TV wall, the others 18 inches lower each; closer when there is no room.
+- "Change the ledge height" goes through them one by one; "Change the ledge depth" offers 7, 8, 9 and 6 inch; "Change the ledges" asks the number again. A new panelling height moves them with the top.
+- Quotation: each ledge is its own line, length × depth, in the ledge row of Rates, shared with the TV ledge.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
