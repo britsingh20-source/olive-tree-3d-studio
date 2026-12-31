@@ -41,7 +41,7 @@ export const PARTS = {
   shutters:{label:'Shutters',front:'doors'},cutlery:{label:'Cutlery',front:'drawers',n:3},drawers:{label:'Drawers',front:'drawers',n:3},basket:{label:'Wicker basket',front:'basket',n:2},rice:{label:'Rice basket',front:'drawers',n:1},
   thali:{label:'Thali basket',front:'drawers',n:2},oil:{label:'Oil pull-out',front:'pull'},pullout:{label:'Pull-out',front:'pull'},pan:{label:'Pan pull-out',front:'pull'},sink:{label:'Sink',front:'doors'},hob:{label:'Hob',front:'doors'},
   cylinder:{label:'Gas cylinder',front:'doors'},corner:{label:'Corner unit',front:'doors'},dishwasher:{label:'Dishwasher',front:'machine'},washing:{label:'Washing machine',front:'machine'},oven:{label:'Oven / microwave',front:'machine'},
-  open:{label:'Open',front:'open'},none:{label:'Empty place',front:'none'},lowopen:{label:'Open below, closed above',front:'lowopen',top:1},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate box',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
+  open:{label:'Open',front:'open'},none:{label:'Empty place',front:'none'},lowopen:{label:'Open below, closed above',front:'lowopen',top:1},blank:{label:'Closed panel',front:'blank'},tandem:{label:'Cutlery + thali (tandem)',front:'drawers',n:2},scorner:{label:'S corner',front:'scorner'},masala:{label:'Masala boxes',front:'masala',top:1},glass:{label:'Display box (glass)',front:'glass',top:1},plate:{label:'Plate rack',front:'doors',top:1},chimney:{label:'Chimney',front:'machine',top:1},
 };
 export const DOOR = 18; // inches. Bright: 2 doors = 3 ft, 4 doors = 6 ft. Shutters are kept as near to this as the width allows, pairs preferred.
 export const FRONTED = ['wardrobe','loft','tall','base','top','crockery','shoe','pooja','worn'];
@@ -443,7 +443,8 @@ export function autoCount(w){ if(w<=21) return 1; let best=1,b=1e9; for(let n=1;
 export const LEAF=['wallbox','boxunit','tall','crockery','pantry'];
 // Every kind of unit has its own colour in the 3D, so each one is known at once when the walkthrough is made. These are not the finishes.
 export const UNITCOL={base:['green','#8fa491'],top:['cream','#e6dfd0'],pantry:['mustard yellow','#d8a23e'],tall:['blue','#4d7fb8'],boxunit:['brick red','#b8736a'],wallbox:['violet','#a981c4'],crockery:['teal','#2f9c86']};
-export const colourKey=r=>Object.keys(UNITCOL).filter(t=>r.items.some(i=>i.type===t&&!openBox(i))).map(t=>({base:'Units below the slab',top:'Top boxes'}[t]||TYPES[t].label)+' = '+UNITCOL[t][0]).join(', ');
+export const PLATE=['pink','#e58bb0']; // plate rack in the top row
+export const colourKey=r=>Object.keys(UNITCOL).filter(t=>r.items.some(i=>i.type===t&&!openBox(i))).map(t=>({base:'Units below the slab',top:'Top boxes'}[t]||TYPES[t].label)+' = '+UNITCOL[t][0]).concat(r.items.some(i=>i.parts?.some(p=>p.t==='plate'))?['Plate rack = '+PLATE[0]]:[]).join(', ');
 export const unitDoors=(it,w)=>it.doors&&!(it.dfor!=null&&Math.abs(it.dfor-w)>.6)?it.doors:LEAF.includes(it.type)&&w<=24.5?1:autoCount(w);
 // Sections with positions. Sections without a width share what is left; "left" is width nobody has assigned yet.
 export function sections(it,total){

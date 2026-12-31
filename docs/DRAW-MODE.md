@@ -550,3 +550,13 @@ Asked: "Why is the masala box taken as 3 into 2, 6? We put the box there, with a
 - The plate box is counted with glass because it is drawn with glass doors; he has not said yet what he gives there.
 
 Checked: Node checks with 3 × 2 ft, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 72 - plate rack without glass, in its own colour (31 Dec 2026)
+
+Asked: "For the plate rack above the wash basin no need of glass, just colour it to easily identify as plate rack when we develop the 3D walkthrough."
+
+- The plate box is now called **Plate rack**. It has plain shutters, coloured **pink** (`PLATE` in `parse.js`), used by no other unit. The text with the project link says "Plate rack = pink". The colour is only for identification, not the finish.
+- Quotation: one line, plywood box + HDHMR shutter at the kitchen box rate, like the other top boxes. The CNC glass rate is now only for the masala and display boxes. The steel rack inside is listed as given by the customer.
+- He gave the glass shutter rate; it went to his phone through a private `#r=` link, not into this repo.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
