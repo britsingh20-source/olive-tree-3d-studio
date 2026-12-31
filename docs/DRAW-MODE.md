@@ -425,3 +425,12 @@ Asked: "The shutter is 1' 8½\", the pan pull-out left of it is 1 foot. Make the
 - Fault found here: with a unit chosen, a spoken or typed size ("make it 12 inches") changed the length of the whole slab. It is now the width of the chosen unit.
 
 Checked: Node checks with his sizes, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 60 - one door, one handle (31 Dec 2026)
+
+Reported with a picture: between the single shutter and cutlery + thali there is a second handle, about 2 inches from the first.
+
+- `tidyDoors`: a unit below 9 inches under the slab is removed, and of two units that lie over each other only one stays (the one he chose, else the wider). The place that becomes free goes to the units beside it. Runs when a kitchen is opened and after every answer.
+- **Not reproduced exactly.** In 100,000 random saved layouts the old version could keep a door strip of 3 to 8 inches with its own handle when a kitchen was opened. A strip of 2 inches as in his picture did not come up. If he still sees it, his Share link is needed to look at the real data.
+
+Checked: Node checks with a doubled door and with strips, and a phone-size Chromium window. Not checked on a real iPhone.

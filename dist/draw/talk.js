@@ -1,13 +1,13 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s59';
-import {question,choose,answer} from '../site/advise.js?v=s59';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d51';
-import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d51';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d51';
-import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d51';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d51';
-import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d51';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d51';
+import {autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s60';
+import {question,choose,answer} from '../site/advise.js?v=s60';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d52';
+import {tvAsk,tvOld,tvMore,build as buildTV} from './tv.js?v=d52';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d52';
+import {addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d52';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d52';
+import {moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d52';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d52';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -61,7 +61,13 @@ export function shareLittle(r,x){ if(x.type!=='base'||x.w==null||x.pend||!group(
 // A single door needs only 18 inches. What it has more goes to the pan pull-out on the same side, up to 18 inches, so big pans go in and out easily.
 export function panFirst(x){ if(x.type!=='base'||x.pend||!x.parts) return null; const P=x.parts.filter(p=>p.x!=null).sort((a,b)=>a.x-b.x); let any=null; for(const q of P){ if(q.t!=='pan'||q.own||q.w>=PAN-.05) continue; const k=P.indexOf(q),run=[]; for(const d of [-1,1]) for(let i=k+d;P[i]&&!P[i].s;i+=d){ const o=P[i-d]; if(Math.abs(d>0?o.x+o.w-P[i].x:P[i].x+P[i].w-o.x)>.7) break; run.push(P[i]); }
     for(const p of run){ if(p.t!=='shutters'||(p.n??autoCount(p.w))!==1||p.w<=DOOR+.05) continue; const g=Math.min(p.w-DOOR,PAN-q.w); if(g<.05) break; const all=[...run,q].sort((a,b)=>a.x-b.x); let at=all[0].x; p.w-=g; q.w+=g; for(const o of all){ o.x=at; at+=o.w; } any=q; } } return any; }
-export const lastDoors=s=>{ for(const x of room(s).items){ doorRest(room(s),x); shareLittle(room(s),x); panFirst(x); } return s; };
+// No strip of a door with its own handle, and never two doors in one place: a unit below 9 inches goes, of two that lie over each other the chosen one stays.
+export function tidyDoors(x){ if(x.type!=='base'||!x.parts||x.pend) return false; let any=false; const mine=p=>(p.s?4:0)+(p.t!=='shutters'?2:0)+(p.one||p.fx||p.hd?1:0),drop=p=>{ x.parts=x.parts.filter(q=>q!==p); any=true; };
+  for(let turn=0;turn<30;turn++){ const P=x.parts.filter(p=>p.x!=null&&p.t!=='blank'&&p.t!=='none').sort((a,b)=>a.x-b.x||a.w-b.w),thin=P.find(p=>!p.s&&!(p.w>=8.9)); if(thin){ drop(thin); continue; }
+    const i=P.findIndex((p,k)=>k&&P[k-1].x+P[k-1].w>p.x+.3); if(i<0) break; const a=P[i-1],b=P[i],lose=mine(a)!==mine(b)?(mine(a)<mine(b)?a:b):a.w<b.w?a:b,keep=lose===a?b:a; any=true;
+    if(a.t==='shutters'&&b.t==='shutters'&&!a.s&&!b.s&&Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>4){ drop(lose); continue; } if(lose===a) a.w=b.x-a.x; else { const e=b.x+b.w; b.x=keep.x+keep.w; b.w=e-b.x; } } return any; }
+const setDoors=(r,x)=>{ const t=tidyDoors(x); if(t) doorRest(r,x); return t; };
+export const lastDoors=s=>{ for(const x of room(s).items){ tidyDoors(x); doorRest(room(s),x); shareLittle(room(s),x); panFirst(x); if(setDoors(room(s),x)) shareLittle(room(s),x); } return s; };
 // a tap on an empty place: that very place is asked, not another one
 export function tapGap(s,id,along){ const x=findItem(s,id),r=room(s); if(!x||!['base','top'].includes(x.type)||x.w==null||x.type==='base'&&!group(r,x)[0].k?.units||x.type==='top'&&!x.parts?.some(p=>p.x!=null)) return null; const z=free(r,x).find(z=>along>=z.a-.5&&along<=z.b+.5); if(!z) return null; const c=clone(s); for(const y of room(c).items) y.sel=null; c.slab=c.del=c.add=c.want=null; c.part=null; c.target=id; c.hole={id,at:Math.max(z.a+1,Math.min(z.b-1,along))}; return c; }
 // the first empty place of the kitchen, for "Fill the empty places"
@@ -84,7 +90,7 @@ export function inside(s){ const r=room(s),out=[],f=v=>fmt(v,s.unit); if(!r||r.l
     if(it.w>len-c+.05){ out.push(nm+' ends at the floor edge: '+f(len-c)+' long, not '+f(it.w)); it.w=len-c; it.x=c&&it.x>=c-1?c:0; any=true; } else if(it.x+it.w>len+.05||it.x<-.05){ it.x=Math.max(0,Math.min(len-it.w,it.x)); any=true; }
     if(it.d!=null&&it.d>dep+.05){ out.push(nm+' ends at the floor edge: '+f(dep)+' deep, not '+f(it.d)); it.d=dep; it.off=0; any=true; } else if(it.off&&it.off+(it.d??0)>dep+.05){ it.off=Math.max(0,dep-(it.d??0)); any=true; } }
   if(any) relink(s,before); return out; }
-const kept=res=>{ if(res?.state&&res.understood!==false){ const s0=res.state,n=inside(res.state),R=room(res.state); if(R&&!R.items.some(x=>x.sel!=null)) { hang(R); if(R.items.some(x=>BLOCK.includes(x.type))||R.items.some(x=>x.parts?.some(p=>p.s===2))) wet(res.state); { const f=v=>fmt(v,s0.unit); for(const x of R.items){ const u=shareLittle(R,x),pan=panFirst(x); if(pan&&!u) res.changes=[...(res.changes||[]),'Pan pull-out made '+f(pan.w)+', the door beside it is '+f(DOOR)]; if(u) res.changes=[...(res.changes||[]),f(u.total)+' was too small for a unit, shared: '+u.got.map(p=>(p.s?'basin shutters':(NAME[p.t]||PARTS[p.t].label).toLowerCase())+' '+f(p.w)).join(', ')]; } } evenTop(R); fillGaps(R); } if(n.length) res.changes=[...(res.changes||[]).filter(c=>!/length|depth/i.test(c)),...n,'If the room is bigger, say “room 14 by 8”']; } return res; };
+const kept=res=>{ if(res?.state&&res.understood!==false){ const s0=res.state,n=inside(res.state),R=room(res.state); if(R&&!R.items.some(x=>x.sel!=null)) { hang(R); if(R.items.some(x=>BLOCK.includes(x.type))||R.items.some(x=>x.parts?.some(p=>p.s===2))) wet(res.state); { const f=v=>fmt(v,s0.unit); for(const x of R.items){ setDoors(R,x); const u=shareLittle(R,x),pan=panFirst(x); if(pan&&!u) res.changes=[...(res.changes||[]),'Pan pull-out made '+f(pan.w)+', the door beside it is '+f(DOOR)]; if(u) res.changes=[...(res.changes||[]),f(u.total)+' was too small for a unit, shared: '+u.got.map(p=>(p.s?'basin shutters':(NAME[p.t]||PARTS[p.t].label).toLowerCase())+' '+f(p.w)).join(', ')]; } } evenTop(R); fillGaps(R); } if(n.length) res.changes=[...(res.changes||[]).filter(c=>!/length|depth/i.test(c)),...n,'If the room is bigger, say “room 14 by 8”']; } return res; };
 // after a unit was moved with the finger: the corners it left and the corner it came to
 export const settled=s=>kept({state:clone(s)}).state;
 // "room 14 by 8" at any question: only the floor changes, the units keep their corner
