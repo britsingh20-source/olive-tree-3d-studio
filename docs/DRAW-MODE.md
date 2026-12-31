@@ -732,3 +732,16 @@ Asked: "For the display box there should be an option, one with glass, one open 
 - A finished TV unit with side boxes offers first "Display box: glass or open" and "Display box shelves" (`boxMore` in `tv.js`), with the present choice shown. Nothing else of the TV wall is asked again. Both side boxes change together.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 90 - wardrobe is only the box, L shape with one corner (31 Dec 2026)
+
+Asked: "You just add the wardrobe. The shutters I will be calculating and adding. This is L-shaped, one corner, plan according to that. The L shape is a box, there is no frame in that. The door I will be adding."
+
+- `ward.js`: a wardrobe in Draw mode is only the box (`wb`). Doors are not asked and not drawn. It asks height, depth (once for all sides) and the number of shelves (`sn`). Sections of about 3 feet are made by themselves; "Change the sections" sets them for one side (`ps`).
+- L or U: the corner belongs to one side only and is counted once. No side panel and no partition stands where the two sides meet (`wardBox`). Shelves run through the corner.
+- Quotation: each side of the L is a line with its real panels at the wardrobe rate: sides, top and bottom, back, partitions, shelves. The old front × factor is not used for it.
+- "Add the shutters" (`wsh`) draws the doors on the free front only and adds a line "shutters" with its own row "Wardrobe shutters" in Rates, no rate yet. "Remove the shutters" takes them off.
+- After choosing Wardrobe from a list, an L drawn with the pen becomes an L wardrobe. The concrete loft question goes along both sides.
+- Wardrobes saved before lose their doors and ask the shelves once; until then 3 shelves are taken and the line says so.
+
+Checked: Node checks and drawing an L in a phone-size Chromium window. Not checked on a real iPhone.
