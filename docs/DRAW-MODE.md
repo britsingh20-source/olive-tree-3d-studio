@@ -414,3 +414,14 @@ Reported with a picture: "For this 0' 8\", what should be placed?" No unit or sh
 - The reply line says who got it. The basin shutters keep the new width (`g`) while the basin stays inside them. Bigger empty places are asked first. Saved kitchens are corrected when opened.
 
 Checked: Node checks on 11 slab lengths, 3 basin places and 4 sets of units, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 59 - the pan pull-out takes what a single door has too much (31 Dec 2026)
+
+Asked: "The shutter is 1' 8½\", the pan pull-out left of it is 1 foot. Make the shutter 18 inches and increase the pan pull-out, so the pan goes in and out easily."
+
+- A **single door** stays 18 inches when a pan pull-out stands on the same side of the basin. The rest goes to the pan pull-out, up to 18 inches (`panFirst`). Boxes with two doors and the shutters below the basin are not touched.
+- In a small shared space (version 58) the pan pull-out can now also grow up to 18 inches, not 12.
+- Tap the pan pull-out: **Make it 12 / 15 / 18 inches**. A size he chose himself is kept.
+- Fault found here: with a unit chosen, a spoken or typed size ("make it 12 inches") changed the length of the whole slab. It is now the width of the chosen unit.
+
+Checked: Node checks with his sizes, and a phone-size Chromium window. Not checked on a real iPhone.
