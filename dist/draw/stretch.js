@@ -1,12 +1,12 @@
 // Splits a slab into the places Olivetree plans by: shutters below the basin, the S corner with its door, and the rest in modules of about 3 feet.
-import {FIX} from '../site/parse.js?v=s54';
-import {toRect} from './shape.js?v=d46';
+import {FIX} from '../site/parse.js?v=s55';
+import {toRect} from './shape.js?v=d47';
 export const SDOOR=18,DUMMY=2,MOD=36; // the S corner comes out through a 1.5 ft door; everything else is planned in 3 ft
 const MIN=6; // a sliver smaller than this belongs to its neighbour
 const local=(b,c,q)=>({back:[q.x0-c.x0,q.x1-c.x0],left:[c.z1-q.z1,c.z1-q.z0],right:[q.z0-c.z0,q.z1-c.z0],front:[c.x1-q.x1,c.x1-q.x0]}[b.wall]);
 // A floor unit on the side wall (pantry, tall unit, fridge) that stands in front of the end of this slab: nothing opens behind it.
 export const BLOCK=['pantry','tall','boxunit','fridge','crockery','wardrobe'];
-function behind(r,b,c){ const L=b.w,out=[],flat=w=>w==='back'||w==='front'; for(const o of r.items){ if(!BLOCK.includes(o.type)||o.w==null||o.x==null||o.off>6||flat(o.wall)===flat(b.wall)) continue; const q=toRect(o,r.l,r.w,24),gap={back:q.z0-c.z1,left:q.x0-c.x1,right:c.x0-q.x1,front:c.z0-q.z1}[b.wall],far={back:q.z1-c.z1,left:q.x1-c.x1,right:c.x0-q.x0,front:c.z0-q.z0}[b.wall]; if(gap>12||far<3) continue; let [a,e]=local(b,c,q); a=Math.max(0,a); e=Math.min(L,e); if(e-a<MIN||L-e+a<MIN) continue; if(a<=MIN) a=0; else if(e>=L-MIN) e=L; else continue; out.push({a,b:e,zone:'dummy',by:o.id}); } return out; }
+function behind(r,b,c){ const L=b.w,out=[],flat=w=>w==='back'||w==='front'; for(const o of r.items){ if(!BLOCK.includes(o.type)||o.w==null||o.x==null||o.off>6||flat(o.wall)===flat(b.wall)) continue; const q=toRect(o,r.l,r.w,24),gap={back:q.z0-c.z1,left:q.x0-c.x1,right:c.x0-q.x1,front:c.z0-q.z1}[b.wall],far={back:q.z1-c.z1,left:q.x1-c.x1,right:c.x0-q.x0,front:c.z0-q.z0}[b.wall]; if(gap>12||far<3) continue; let [a,e]=local(b,c,q); a=Math.max(0,a); e=Math.min(L,e); if(e-a<MIN||L-e+a<MIN) continue; if(a<=MIN){ a=0; e=Math.min(L,e+DUMMY); } else if(e>=L-MIN){ e=L; a=Math.max(0,a-DUMMY); } else continue; /* and 2 in more, so the handles do not hit */ out.push({a,b:e,zone:'dummy',by:o.id}); } return out; }
 export function zones(r,b){ const L=b.w,c=toRect(b,r.l,r.w,b.type==='top'?12:24),out=[];
   for(const o of r.items){ if(o===b||o.type!==b.type||o.w==null) continue; const q=toRect(o,r.l,r.w,b.type==='top'?12:24); // another side standing against this one's front: that is the corner
     const front={back:Math.abs(q.z0-c.z1),left:Math.abs(q.x0-c.x1),right:Math.abs(q.x1-c.x0),front:Math.abs(q.z1-c.z0)}[b.wall]; if(front>1.5) continue; const [a,e]=local(b,c,q),x=Math.max(0,a),y=Math.min(L,e); if(y-x>=MIN) out.push({a:x,b:y,zone:'corner'}); }

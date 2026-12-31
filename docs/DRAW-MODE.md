@@ -377,3 +377,7 @@ Asked: "The pantry is 2 feet, so the whole 2 feet of the slab behind it is dummy
 - Kitchens saved earlier are corrected when opened. Top boxes are not changed by this.
 
 Checked: Node checks at both corners with four kinds of units, and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 55 - 2 inches more beside a pantry (31 Dec 2026)
+
+Asked whether the same 2 inch dummy as at a slab corner should come beside the pantry: "Yes". The dummy behind a pantry, tall unit, box unit, fridge, crockery unit or wardrobe is now its depth plus 2 inches (2 ft pantry: 2 ft 2 in). This replaces "no extra 2 inches" in version 54.
