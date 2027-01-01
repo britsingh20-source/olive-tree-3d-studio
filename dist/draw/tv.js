@@ -1,6 +1,6 @@
 // Olivetree's TV wall, floor to ceiling: 4 in skirting gap, base box 1 ft high and 16 in deep, wood panelling up to the lintel with a ledge 10 in below it, then PVC louver or header panel. Display boxes at the side in some.
-import {clone,create,findItem,fmt} from '../site/parse.js?v=s105';
-import {centre} from './doors.js?v=d97';
+import {clone,create,findItem,fmt} from '../site/parse.js?v=s106';
+import {centre} from './doors.js?v=d98';
 export const TV={gap:4,box:12,deep:16,ledge:9,board:1,below:10};
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // all parts are made again from the answers, so a new width or lintel changes every one of them

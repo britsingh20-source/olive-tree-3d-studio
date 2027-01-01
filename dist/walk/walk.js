@@ -1,16 +1,16 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s105';
-import {buildRoom} from '../site/model.js?v=s105';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d97';
-import {toRect} from '../draw/shape.js?v=d97';
-import {MICA} from '../draw/mica.js?v=d97';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d97';
+import {boxDummies,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s106';
+import {buildRoom} from '../site/model.js?v=s106';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d98';
+import {toRect} from '../draw/shape.js?v=d98';
+import {MICA} from '../draw/mica.js?v=d98';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d98';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
-const safe=x=>{ const r=x?.rooms?.[0]; if(!r||!(r.l>0)||!(r.w>0)) return null; r.items=(Array.isArray(r.items)?r.items:[]).filter(i=>i&&Object.hasOwn(TYPES,i.type)).slice(0,80); return {name:String(x.name||r.name||'Room').slice(0,40),unit:x.unit==='m'?'m':'ft',cur:0,rooms:[r]}; };
+const safe=x=>{ const r=x?.rooms?.[0]; if(!r||!(r.l>0)||!(r.w>0)) return null; r.items=(Array.isArray(r.items)?r.items:[]).filter(i=>i&&Object.hasOwn(TYPES,i.type)).slice(0,80); boxDummies(r); return {name:String(x.name||r.name||'Room').slice(0,40),unit:x.unit==='m'?'m':'ft',cur:0,rooms:[r]}; };
 let home,plan,rs,store='';
 // ---------- finishes: his own choice, else a plain one for the time being ----------
 const W='g#7a5237',OAK='g#c39a6b',IV='#e9e1cf',FIRST={base:W,top:IV,masala:IV,plate:IV,glass:IV,tall:OAK,pantry:OAK,wallbox:IV,wardrobe:OAK,loft:IV,floorbox:W,tvunit:W,panel:W,ledge:'g#5b3b26',display:IV,arch:W,partition:W,slab:'#2b2c2d'},SLABS=[['Black','#2b2c2d'],['White','#eceae5'],['Grey','#8d8f8e'],['Beige','#cbb99a'],['Brown','#5a4033'],['Green','#3d4b41']];

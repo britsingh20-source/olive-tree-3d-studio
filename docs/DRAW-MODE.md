@@ -837,3 +837,9 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - "My own sizes" under the vertical partitions of an open box: each section from the left, one after another; what is left is the last section. In one sentence: "partition at 3 feet and 1.5 feet".
 - A tapped section has "Width of this section"; the next section gives or takes the difference. "Section 2 width 2 feet" also works.
 - Single shutters, shelves, quotation and walk take the real width of each section (`boxSecs` in `parse.js`). Field `cw`.
+
+## Version 106: corner dummy of an open box for the TV ledge
+- Where a ledge (TV unit or wall panelling) or a TV side display box on the next wall comes into an open box, that end of the box gets a closed dummy by itself: its depth and 2 inches more, so a shutter and its handle open free. 6 inch ledge: 8 inch dummy. It follows the ledge when the ledge depth changes.
+- "Corner dummy" in the open box: by the ledge, no dummy, or his own size. Also spoken: "dummy 8 inches", "no dummy".
+- The sections lie in the free part; with his own sizes the section beside the dummy gives the place. Quotation: the box without the dummy part, and the dummy as one closed board.
+- `cornerLedge`, `boxDummies`, `inBox` in `parse.js`; fields `du`, `dl`, `dr`.
