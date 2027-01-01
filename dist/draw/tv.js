@@ -1,6 +1,6 @@
 // Olivetree's TV wall, floor to ceiling: 4 in skirting gap, base box 1 ft high and 16 in deep, wood panelling up to the lintel with a ledge 10 in below it, then PVC louver or header panel. Display boxes at the side in some.
-import {clone,create,findItem,fmt} from '../site/parse.js?v=s124';
-import {centre} from './doors.js?v=d116';
+import {clone,create,findItem,fmt} from '../site/parse.js?v=s125';
+import {centre} from './doors.js?v=d117';
 export const TV={gap:4,box:12,deep:16,ledge:9,board:1,below:10};
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // all parts are made again from the answers, so a new width or lintel changes every one of them
@@ -8,8 +8,8 @@ export function build(s,id){ const r=s.rooms[0],t=findItem(s,id),v=t?.tv; if(!v|
   const add=(rp,type,o)=>{ const x=create(s,type),i=ids[rp]?.shift(); if(i!=null) x.id=i; Object.assign(x,{rp,on:id,wall:t.wall,wallSet:true,q:{kind:1,panel:1},...o,...(mc(rp)?{mc:mc(rp)}:{})}); return x; },top=t.lift+t.h,lg=v.lin-TV.below,up=lg+TV.board; // ledge underside, and where the 9 in above it starts
   const bt=t.nb?under(r,t)??top:top; v.bt=bt;
   t.pz=v.pz?1:0;
-  // the ivory and wood design: one plain panel with a louver strip, the display box beside it up to the same height, no ledge and nothing above
-  if(v.lin!=null&&v.pz){ const L=['l','b'].includes(v.side)&&v.sw?v.sw:0,R=['r','b'].includes(v.side)&&v.sw?v.sw:0,w=t.w-L-R,sd=(k,x)=>add('side','display',{w:k,ox:x,h:v.lin-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o',pz:1}); if(!v.np) add('panel','panel',{w,ox:L,h:v.lin-bt,lift:bt,doors:1,pz:Math.max(10,Math.min(24,Math.round(w*.27))),pb:t.nb?0:t.lift,...(L&&!R?{pl:'l'}:{})}); if(L) sd(L,0); if(R) sd(R,t.w-R); }
+  // the ivory and wood design: one plain panel with a louver strip, the display box beside it up to the same height, no ledge; above it only the louver he asks for, in the same brown
+  if(v.lin!=null&&v.pz){ const L=['l','b'].includes(v.side)&&v.sw?v.sw:0,R=['r','b'].includes(v.side)&&v.sw?v.sw:0,w=t.w-L-R,sd=(k,x)=>add('side','display',{w:k,ox:x,h:v.lin-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o',pz:1}); if(!v.np) add('panel','panel',{w,ox:L,h:v.lin-bt,lift:bt,doors:1,pz:Math.max(10,Math.min(24,Math.round(w*.27))),pb:t.nb?0:t.lift,...(L&&!R?{pl:'l'}:{})}); if(L) sd(L,0); if(R) sd(R,t.w-R); if(v.top&&v.top!=='no'&&v.th) add('top','panel',{w:t.w,ox:0,h:v.th,lift:v.lin,pk:v.top,pz:1}); }
   else if(v.lin!=null){ const L=['l','b'].includes(v.side)&&v.sw?v.sw:0,R=['r','b'].includes(v.side)&&v.sw?v.sw:0; if(!v.np) add('panel','panel',{w:t.w-L-R,ox:L,h:(L||R?up:v.lin)-bt,lift:bt}); if((L||R)&&!v.np) add('band','panel',{w:t.w,ox:0,h:v.lin-up,lift:up,mc:mc('panel')}); if(L) add('side','display',{w:L,ox:0,h:lg-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o'}); if(R) add('side','display',{w:R,ox:t.w-R,h:lg-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o'}); if(!v.nl) add('ledge','ledge',{w:t.w,ox:0,h:TV.board,d:v.ld??TV.ledge,lift:lg}); if(v.top&&v.top!=='no'&&v.th) add('top','panel',{w:t.w,ox:0,h:v.th,lift:v.lin,pk:v.top}); }
   s.target=target; s.wall=wall; return s; }
 // the base box is taken away (nb): the panelling then ends on the floor box that stands there
@@ -70,7 +70,7 @@ export function boxMore(it){ const v=it.tv; if(!v||!['l','r','b'].includes(v.sid
 // the second TV design, and back to the usual one. Width, lintel and the display box he gave stay
 const plain=(c,id)=>{ const r=c.rooms[0],t=findItem(c,id); delete t.mc; for(const x of r.items) if(x.rp&&x.on===id) delete x.mc; t.tsel=t.tq=null; c.target=id; return t; };
 const PZF=[['TV box: centre glass','drawers on both sides',/(cent|middle).*glass|glass.*(cent|middle)/],['TV box: all drawers','3 drawers',/drawer/],['TV box: all glass','3 glass shutters',/(all|three|3|full).*glass/]];
-export const pzBox=it=>!it.tv?.pz||it.nb?[]:PZF.map((q,k)=>act(q[0],q[1],q[2],st=>{ const c=clone(st),t=findItem(c,it.id); t.pd=k; c.target=it.id; build(c,it.id); return done(c,q[0]); })).filter((o,k)=>k!==(it.pd||0));
+export const pzBox=it=>!it.tv?.pz||it.nb?[]:PZF.map((q,k)=>act(q[0],q[1],q[2],st=>{ const c=clone(st),t=findItem(c,it.id); t.pd=k; c.target=it.id; build(c,it.id); return done(c,q[0]); })).filter((o,k)=>k!==(it.pd||0)).concat(it.tv.top&&it.tv.top!=='no'?[]:act('PVC louver on top','brown, up to the ceiling',/(louv|lower|pvc).*(top|above|up\b)|(top|above).*(louv|lower|pvc)/,st=>{ const c=clone(st),t=findItem(c,it.id); t.tv.top='lv'; t.tv.th=null; t.tsel=null; c.target=it.id; build(c,it.id); return done(c); }));
 export function pzMore(it){ return it.tv?.pz?act('Our usual TV design','wood, ledge, louver on top',/usual|old design|first design/,st=>{ const c=clone(st),t=plain(c,it.id); t.tv.pz=0; if(t.tv.pf!=null) t.lift=t.tv.pf; build(c,it.id); return done(c,'Our usual TV design'); })
   :act('Ivory and wood TV design','louver strip, lit shelves, centre glass',/ivory|second design|new design|design (2|two)/,st=>{ const c=it.tv?clone(st):start(st,it.id),t=plain(c,it.id),v=t.tv; v.pf=t.lift??TV.gap; v.pz=1; v.lin??=84; if(!v.side||v.side==='n'){ if(t.w>=72){ v.side='r'; v.sw=18; } else v.side='n'; } v.sd??=12; v.sn??=3; v.sf='o'; v.top??='no'; if(v.top!=='no'&&!v.th) v.top='no'; t.h=TV.box; t.lift=14; build(c,it.id); return done(c,'Ivory and wood TV design'); }); }
 export function tvMore(it){ return act(it.tv?'Change the TV design':'Make our TV design',it.tv?'lintel, louver, display':'box, panelling, ledge, louver',/tv design|change.*tv|our (tv )?design/,st=>{const c=start(st,it.id);build(c,it.id);return done(c,'TV unit');}); }

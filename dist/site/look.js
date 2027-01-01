@@ -1,18 +1,19 @@
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s124';
+import {boxCells,boxSecs} from './parse.js?v=s125';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
 // the ivory and wood TV design (pz on the base box, the panelling and the display box): plain lifted panel with light below it, a louver strip behind the television down to the base box, open shelves with light, a base box with a glass shutter in the centre and a drawer on both sides
-const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pz?(it.type==='display'?PW:PI):null;
+const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pz?(it.type==='display'?PW:it.rp==='top'?PS:PI):null;
 for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz?'':d(it); }
 // the three fronts of its base box: glass in the centre and a drawer on both sides, or all drawers (pd 1), or all glass (pd 2)
 export const pzF=it=>it.pd===1?'ddd':it.pd===2?'ggg':'dgd';
-export function pzDraw(it,g,add,c){ if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,PS); };
+export function pzDraw(it,g,add,c){ if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
   if(it.type==='tvunit'){ add(w+.6,1.4,d+.5,-.3,h-1.3,0,PW); const F=pzF(it),q=w/3; [...F].forEach((f,i)=>{ if(f==='g'){ add(q-3,.3,.6,i*q+1.5,h-2.4,1,LT); fall(i*q+1,h-2.5,q-2,h-4,.45); if(i===1) add(Math.min(15,q-6),2.2,8,w/2-Math.min(15,q-6)/2,.8,3,'#202326'); } }); if(g.y>3){ add(w-6,.3,.6,3,-.3,2,LT); fall(2,-.3,w-4,g.y-.4,.6); } return; }
   if(it.type==='display'){ const k=it.shelves??3,S=h/(k+1); add(w-1.4,h-1.4,.1,.7,.7,.32,c); for(let i=1;i<=k+1;i++){ const y=i>k?h-.75:S*i-.4; add(w-2.4,.3,.6,1.2,y-.3,1.2,LT); fall(.8,y-.1,w-1.6,S*.8,.5); } return; }
+  if(it.rp==='top'){ if(it.pk==='lv') strip(0,w,0,h,.3,c); return; } // the PVC louver above it, in the same brown as the strip
   const S=it.pz,L=it.pl==='l',sx=L?0:w-S,px=L?S:0,pw=w-S,gap=Math.min(9,h*.16); add(pw,h-gap,1.6,px,gap,d,c); add(pw-1,.35,.5,px+.5,gap-.35,d+.3,LT); fall(px,gap-.1,pw,gap-.2,d+.05); strip(sx,S,0,h,d);
   const tw=Math.min(57,w-10),th=tw*.57,tx=Math.max(3,Math.min(w-3-tw,L?S/2:w-S/2-tw)),ty=gap+(h-gap-th)/2; add(tw,th,1.4,tx,ty,d+1.8,'#17191a'); add(tw-1,th-1,.1,tx+.5,ty+.5,d+3.2,'#0b0d10'); }
 export const LOOKNAME={ivory:'Ivory, marble and gold',teak:'Teak and cream'};

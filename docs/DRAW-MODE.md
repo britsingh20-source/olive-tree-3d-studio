@@ -912,3 +912,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 124
 
 - Ivory and wood TV design: only the centre of the base box is a glass shutter, the left and right are drawers (`pzF`). Buttons: "TV box: centre glass", "all drawers", "all glass" (`it.pd` none, 1, 2).
+
+## Version 125
+
+- Ivory and wood TV design: a PVC louver above it, in the same brown as the louver strip ("PVC louver on top", then its height). An update link can also bring the false ceiling height of a room (`fc`), when the room has none.
