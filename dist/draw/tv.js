@@ -1,6 +1,6 @@
 // Olivetree's TV wall, floor to ceiling: 4 in skirting gap, base box 1 ft high and 16 in deep, wood panelling up to the lintel with a ledge 10 in below it, then PVC louver or header panel. Display boxes at the side in some.
-import {clone,create,findItem,fmt} from '../site/parse.js?v=s102';
-import {centre} from './doors.js?v=d94';
+import {clone,create,findItem,fmt} from '../site/parse.js?v=s103';
+import {centre} from './doors.js?v=d95';
 export const TV={gap:4,box:12,deep:16,ledge:9,board:1,below:10};
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // all parts are made again from the answers, so a new width or lintel changes every one of them
@@ -10,7 +10,7 @@ export function build(s,id){ const r=s.rooms[0],t=findItem(s,id),v=t?.tv; if(!v|
   if(v.lin!=null){ const L=['l','b'].includes(v.side)&&v.sw?v.sw:0,R=['r','b'].includes(v.side)&&v.sw?v.sw:0; if(!v.np) add('panel','panel',{w:t.w-L-R,ox:L,h:(L||R?up:v.lin)-bt,lift:bt}); if((L||R)&&!v.np) add('band','panel',{w:t.w,ox:0,h:v.lin-up,lift:up,mc:mc('panel')}); if(L) add('side','display',{w:L,ox:0,h:lg-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o'}); if(R) add('side','display',{w:R,ox:t.w-R,h:lg-bt,d:v.sd||12,lift:bt,shelves:v.sn??3,df:v.sf||'o'}); if(!v.nl) add('ledge','ledge',{w:t.w,ox:0,h:TV.board,d:v.ld??TV.ledge,lift:lg}); if(v.top&&v.top!=='no'&&v.th) add('top','panel',{w:t.w,ox:0,h:v.th,lift:v.lin,pk:v.top}); }
   s.target=target; s.wall=wall; return s; }
 // the base box is taken away (nb): the panelling then ends on the floor box that stands there
-function under(r,t){ const H=r.items.filter(b=>b.type==='floorbox'&&b.wall===t.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&t.x!=null&&Math.min(b.x+b.w,t.x+t.w)-Math.max(b.x,t.x)>6).map(b=>b.h); return H.length?Math.max(...H):null; }
+function under(r,t){ const H=r.items.filter(b=>b.type==='floorbox'&&b.wall===t.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&t.x!=null&&Math.min(b.x+b.w,t.x+t.w)-Math.max(b.x,t.x)>6).map(b=>(b.lift||0)+b.h); return H.length?Math.max(...H):null; }
 export const settle=(s,r)=>{ for(const t of [...r.items]) if(t.tv&&t.nb&&(under(r,t)??(t.lift??TV.gap)+(t.h??TV.box))!==t.tv.bt) build(s,t.id); };
 // ---------- a floor box below the TV unit, where its own base box is taken away: it ends exactly with the TV unit (tf 1), or has the size he gives (tf 0) ----------
 const RIGHT={back:'right',right:'front',front:'left',left:'back'};

@@ -827,3 +827,8 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - Then the front of the box below is asked: glass centre with drawers left and right, glass centre with shutters left and right, all shutters, all drawers. Same under "Glass in the centre" of any floor box. One tapped shutter can be made glass, drawers or HDHMR.
 - Quotation: the glass is taken out of the box front and has its own line at the glass shutter rate; the partitions beside the glass and the drawers are counted in the box.
 - Field `fk` on a floor box: one letter for each section (`s`, `g`, `d`).
+
+## Version 103: floating box
+- A floor box offers "Make it a floating box": 8 inches clear from the floor, 1 foot high. Of an L he chooses only this side or the full L. The TV panelling above starts on top of the floating box. "Change the clearance" and "Put it on the floor" (its old height comes back).
+- Spoken: "floating box with 8 inch clearance and 1 feet height".
+- Fields: `fl`, `lift`, `fh`. Code: `dist/draw/float.js`.
