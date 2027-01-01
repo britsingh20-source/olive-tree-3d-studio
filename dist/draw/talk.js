@@ -1,22 +1,23 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s109';
-import {question,choose,answer} from '../site/advise.js?v=s109';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d101';
-import {tvAsk,tvOld,tvMore,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d101';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d101';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d101';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d101';
-import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d101';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d101';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d101';
-import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d101';
-import {panelAsk,panelAct,panelStart,panelDue,dropShown} from './panelwalk.js?v=d101';
-import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d101';
-import {floatAsk,floatMore,floatSaid} from './float.js?v=d101';
-import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d101';
-import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d101';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d101';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d101';
+import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s110';
+import {question,choose,answer} from '../site/advise.js?v=s110';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d102';
+import {tvAsk,tvOld,tvMore,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d102';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d102';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d102';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d102';
+import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d102';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d102';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d102';
+import {lookAsk,lookAct,lookStart} from './looks.js?v=d102';
+import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d102';
+import {panelAsk,panelAct,panelStart,panelDue,dropShown} from './panelwalk.js?v=d102';
+import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d102';
+import {floatAsk,floatMore,floatSaid} from './float.js?v=d102';
+import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d102';
+import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d102';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d102';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d102';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -190,10 +191,10 @@ const partOpt=()=>act('Partition wall','4.5 or 9 inch',/partition|half wall|dwar
 export function ask(s){ if(s.mv!=null&&room(s)) return moveAsk(s); if(s.del?.id!=null){ const q=doorAsk(s); if(q) return q; } else if(s.del!=null&&findItem(s,s.del)) return delAsk(s); if(s.slab&&room(s)&&slabCount(s)) return slabAsk(s); if(s.add&&room(s)) return addAsk(s,isKitchen(room(s)),[partOpt()]); let q=askNext(s); q=q&&/^next|^draw|basic$|basin$/.test(q.id)&&!s.want&&(wallGap(s)||/^next/.test(q.id)&&sideGap(s)||s.mica&&/^next/.test(q.id)&&(tvOld(s)||micaAsk(s)))||q; // a partition wall can be added at any question
   if(q&&!s.want&&!/sel|kind$|cnt|gap|join|part|wb|leaf|hside|boxq/.test(q.id)&&!q.opts.some(o=>o.label==='Partition wall')) q={...q,opts:[...q.opts,partOpt()]}; return q; }
 function askNext(s){
-  const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); { const q=ceilAsk(s,r)||panelAsk(s,r); if(q) return q; } if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
+  const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); { const q=lookAsk(s,r)||ceilAsk(s,r)||panelAsk(s,r); if(q) return q; } if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
   if(!it&&isHall(r)&&!r.items.length){ const A=addAsk(s,false,[partOpt()]); return {...A,id:'draw0hall',text:'What comes in this hall? Choose, or draw it with the pen.',say:'What comes in this hall?',opts:A.opts.filter(o=>o.label!=='Nothing')}; }
   if(!it&&isHall(r)){ const q=panelDue(s,r); if(q) return q; }
-  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':isKitchen(r)?'Take the pen and draw the slab on the floor.':'Take the pen and draw the first unit, or tap Add.',say:r.items.length?'Draw the next one.':isKitchen(r)?'Now draw the slab on the floor.':'Now draw the first unit.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),...(r.items.length&&!isKitchen(r)?[panelAct()]:[]),partOpt()]};
+  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':isKitchen(r)?'Take the pen and draw the slab on the floor.':'Take the pen and draw the first unit, or tap Add.',say:r.items.length?'Draw the next one.':isKitchen(r)?'Now draw the slab on the floor.':'Now draw the first unit.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),...(r.items.length?[lookAct(r)]:[]),...(r.items.length&&!isKitchen(r)?[panelAct()]:[]),partOpt()]};
   const G=group(r,it),n=name(r,it);
   if(it.join&&it.type==='box'){ const b=r.items.find(x=>x.id===it.join); if(b) return {id:it.id+'join',kind:'choice',pop:true,text:'Is this part of the same slab?',say:'Is this part of the same slab?',opts:[
     act('Yes, same slab','',/^(yes|same|ok|okay|part|join)|slab|base/,st=>{const c=clone(st),R=room(c),B=R.items.find(x=>x.id===b.id),g=B.grp||B.id,me=group(R,findItem(c,it.id));B.grp=g;const br=toRect(B,R.l,R.w,24);for(const x of me){const xr=toRect(x,R.l,R.w,24);if(touches(xr,br)){const p=toWall({...flush(xr,br),line:true},R.l,R.w);Object.assign(x,{wall:p.wall,x:p.x,w:p.w,off:p.off});if(x.wall!==B.wall)x.after=B.id;}x.type='base';x.grp=g;x.d=null;x.h=null;x.join=null;x.sk=B.sk;x.ct=B.ct;if(x.drawn)x.drawn.d=0;}
@@ -476,6 +477,7 @@ function answerTo(s,q,text){ { const x=newFloor(s,text); if(x) return x; } // sp
   const r=room(s),before=clone(r); let t=text.toLowerCase().replace(/\b(?:kitchen )?(?:slab|platform|counter ?top|counter)\b(?! thick)/g,'base unit').replace(/\bmodular kitchen\b/g,'base unit');
   const low=t.trim(), tk=tokenize(t), sizes=tk.some(x=>['dim','num'].includes(x.k)); let st=clone(s); st.loose=null; let it=findItem(st,q?.on??st.target);
   if(/\b(extend|cover|close)\b/.test(low)&&/\bwall\b|\bshutter|\bslab\b|base unit/.test(low)&&!sizes&&q?.id.indexOf('gap')===-1){ const z=gapsAtWall(r,true)[0]; if(z){ const x=toTheWall(s,z.b.id,z.end,z.g); x.state.target=s.target; relink(x.state,before); return x; } }
+  if(!s.want&&!q?.floor&&q?.id!=='roomlook'&&/\b(room|hall|bedroom|kitchen|ivory|teak|change the|change) look\b|^look$/.test(low)) return lookStart(s);
   if(!s.want&&!q?.floor&&/false ?(ceiling|sealing|ceil)|pop ceiling/.test(low)&&!/^ceil/.test(q?.id||'')){ const o=ceilStart(s),v=tk.find(x=>x.k==='dim'); if(!v) return o; const z=ask(o.state); return z.id==='ceilfalse'?z.set(o.state,v.v):o; }
   if(!s.want&&!q?.floor&&!s.pw&&/panel/.test(low)&&/wall by wall|each|every|all (the )?walls|portion/.test(low)) return panelStart(s);
   if(!s.want&&!q?.floor&&/loft ?box|box.*\bloft|new loft|\badd.*\bloft/.test(low)&&!/delete|remove|change|concrete|slab|full loft/.test(low)&&!/loft$|^ceil/.test(q?.id||'')&&q?.id!=='addwhat') return loftStart(s);

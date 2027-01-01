@@ -1,10 +1,10 @@
 // The arranging screen: choose a room, tap a + beside another room, slide with the finger, mark the doors, see the house in 3D.
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {layout,fmt} from '../site/parse.js?v=s109';
-import {packProject} from './project.js?v=d101';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s109';
-import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d101';
+import {layout,fmt} from '../site/parse.js?v=s110';
+import {packProject} from './project.js?v=d102';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s110';
+import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d102';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=v=>fmt(v,'ft'),nm=s=>s.rooms[0].name;
 let P=null,rs=[],plan=fresh(),sel=null,want=null,mode='',door=null,past=[],save=()=>{},three=null,view=null,held=null;
 export function openHouse(home,rooms,onSave){ P=home;rs=rooms;plan=clean(home.plan,rs);save=()=>{P.plan=plan;onSave();};sel=want=door=null;mode='';past=[];if(three)close3D();draw(); }

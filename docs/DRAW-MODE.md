@@ -860,3 +860,7 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - False ceiling in the walk: a border all round, the middle up at the roof, light behind the edge.
 - Wardrobe `sd`: sliding shutters, two or three; `lk` A cream edge with wood centre, B wood edge with cream centre. Concrete loft `lt:1`: strip light below the slab.
 - `#u=<file>.<key>`: adds to the home of the same name on the phone. Empty rooms take their units, a room he made keeps every unit and only takes the look; a bedroom he has drawn is left alone. The state before is kept under `olive-draw-before`, the finishes under `olive-walk-before`.
+
+## Version 110: the room look in the drawing page as well
+- `dist/site/look.js` holds the looks for the drawing page and the walk: mica colours, shutter design, gold, marble, light. The drawing page shows them on every unit of a room with `th`.
+- "Room look" in the drawing page (also in the Add list, and spoken "room look"), and "Change" on a room in the walk: ivory with marble and gold, teak and cream, or plain colours. Places and sizes are never touched.

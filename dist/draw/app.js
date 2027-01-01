@@ -1,29 +1,29 @@
 import * as T from 'three';
-import {tapCell} from './boxin.js?v=d101';
+import {tapCell} from './boxin.js?v=d102';
 import {OrbitControls} from '../vendor/OrbitControls.js';
-import {boxDummies,TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s109';
-import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d101';
-import {selectSlab} from './slab.js?v=d101';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d101';
-import {tapPart,partIn,dropPart} from './tv.js?v=d101';
-import {tapDoor,noDoor} from './doors.js?v=d101';
-import {wardFix} from './ward.js?v=d101';
-import {archFit} from './arch.js?v=d101';
-import {MICA,COLOURS} from './mica.js?v=d101';
-import {build as buildTV} from './tv.js?v=d101';
-import {openHouse,closeHouse,wire} from './house.js?v=d101';
-import {sizeText} from './quote.js?v=d101';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d101';
-import {clean,marks as openings} from './plan.js?v=d101';
-import {buildRoom,disposeRoom,label} from '../site/model.js?v=s109';
-import {recognise,toRect,wallsShown} from './shape.js?v=d101';
-import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d101';
+import {boxDummies,TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s110';
+import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d102';
+import {selectSlab} from './slab.js?v=d102';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d102';
+import {tapPart,partIn,dropPart} from './tv.js?v=d102';
+import {tapDoor,noDoor} from './doors.js?v=d102';
+import {wardFix} from './ward.js?v=d102';
+import {archFit} from './arch.js?v=d102';
+import {MICA,COLOURS} from './mica.js?v=d102';
+import {build as buildTV} from './tv.js?v=d102';
+import {openHouse,closeHouse,wire} from './house.js?v=d102';
+import {sizeText} from './quote.js?v=d102';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d102';
+import {clean,marks as openings} from './plan.js?v=d102';
+import {buildRoom,disposeRoom,label} from '../site/model.js?v=s110';
+import {recognise,toRect,wallsShown} from './shape.js?v=d102';
+import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d102';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=(m,ms)=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,ms||3200);};
 // ---------- saved on this phone; a shared link carries its own copy ----------
 let db=[];try{const d=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(d))db=d.filter(x=>x?.rooms?.length);}catch{}
-const freshTV=s=>{wardFix(s.rooms[0]);closeL(s);clearHeight(s);longTops(s);for(const i of s.rooms[0].items){i.sel=null;i.ds=null;i.bq=null;i.tsel=null;i.tq=null;i.oq=i.oi=i.og=i.xq=i.fq=i.fq2=i.fa=i.cp=i.lbq=null;if(i.type==='arch')archFit(s.rooms[0]);if(i.type==='wallbox'){i.vt??='c';fixToWall(s.rooms[0],i);}}if(s.rooms[0].items.some(i=>i.type==='base'))relink(s,clone(s.rooms[0]));for(const i of [...s.rooms[0].items])if(i.tv)buildTV(s,i.id);lastDoors(s);boxDummies(s.rooms[0]);s.pw=null;s.rooms[0].fq=null;s.rooms[0].items=s.rooms[0].items.filter(i=>!i.pt);if(!s.rooms[0].so){boxNow(s.rooms[0]);s.rooms[0].so=1;}return s;};for(const s of db)try{freshTV(s);}catch{} // saved TV walls take the present design
+const freshTV=s=>{wardFix(s.rooms[0]);closeL(s);clearHeight(s);longTops(s);for(const i of s.rooms[0].items){i.sel=null;i.ds=null;i.bq=null;i.tsel=null;i.tq=null;i.oq=i.oi=i.og=i.xq=i.fq=i.fq2=i.fa=i.cp=i.lbq=null;if(i.type==='arch')archFit(s.rooms[0]);if(i.type==='wallbox'){i.vt??='c';fixToWall(s.rooms[0],i);}}if(s.rooms[0].items.some(i=>i.type==='base'))relink(s,clone(s.rooms[0]));for(const i of [...s.rooms[0].items])if(i.tv)buildTV(s,i.id);lastDoors(s);boxDummies(s.rooms[0]);s.pw=null;s.rooms[0].fq=s.rooms[0].lq=null;s.rooms[0].items=s.rooms[0].items.filter(i=>!i.pt);if(!s.rooms[0].so){boxNow(s.rooms[0]);s.rooms[0].so=1;}return s;};for(const s of db)try{freshTV(s);}catch{} // saved TV walls take the present design
 let state=null,past=[],q=null;
 const save=()=>{if(!state)return;state.at=Date.now();db=keep([state,...db.filter(x=>x.key!==state.key)]);try{localStorage.setItem(KEY,JSON.stringify(db));}catch{toast('This phone is not saving. Share the list before you close.');}};
 const num=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<5000?v:null,int=v=>{const n=num(v);return n==null?null:Math.min(60,Math.round(n));};

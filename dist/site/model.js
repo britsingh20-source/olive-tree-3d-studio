@@ -1,12 +1,15 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s109';
+import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s110';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
+import {LOOKS,GOLD,marbleDraw,lookExtra,lookFace} from './look.js?v=s110';
 const COL={ledge:'#8a6a4a',display:'#d8c7a8',loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',arch:'#8a5a34',floorbox:'#7d6a58',beam:'#d5d2c8',box:'#c3b190',...Object.fromEntries(Object.entries(UNITCOL).map(([t,c])=>[t,c[1]]))};
 const cache=new Map();
 function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.get(k);
+  if(key!=='wood'&&'ew'.includes(key[0])){const m=new T.MeshBasicMaterial({color:key.slice(1),...(key[0]==='w'?{transparent:true,opacity:.42,depthWrite:false}:{})});m.userData.keep=true;cache.set(k,m);return m;}
+  if('mb'.includes(key[0])){let map;if(key[0]==='m'){const c=(mat.marble??=canvasTex(1024,1024,marbleDraw)).image;map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.MirroredRepeatWrapping;map.repeat.set(2,+key.slice(1)||.6);}const m=new T.MeshStandardMaterial(map?{map,roughness:.25}:{color:key.slice(1),roughness:.45,metalness:.35});m.userData.keep=true;cache.set(k,m);return m;}
   const m=new T.MeshStandardMaterial({roughness:.78,...(key==='wood'?{map:wood}:key[0]==='g'?{map:grain,color:key.slice(1)}:{color:key}),...(ghost?{transparent:true,opacity:.42,depthWrite:false}:{})});m.userData.keep=true;cache.set(k,m);return m;}
 const edgeM=new T.LineBasicMaterial({color:'#3b4a42',transparent:true,opacity:.55}),dashM=new T.LineDashedMaterial({color:'#b5802a',dashSize:3,gapSize:2}),selM=new T.LineBasicMaterial({color:'#0f6b4f'}),dimM=new T.LineBasicMaterial({color:'#0f4637',depthTest:false,transparent:true}),dimGhost=new T.LineBasicMaterial({color:'#a86f14',depthTest:false,transparent:true});
 const faint=new T.MeshBasicMaterial({color:'#e9c98a',transparent:true,opacity:.13,depthWrite:false});faint.userData.keep=true;
@@ -19,6 +22,12 @@ export function label(text,{ghost,small,hot}={}){
   x.fillStyle=ghost?'#7d5010':'#fff';x.textBaseline='middle';x.fillText(text,18,36);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,sizeAttenuation:false,transparent:true}));s.userData.px=[w/68*(small?17:21),small?17:21];s.renderOrder=20;return s;}
 
+// the look of the room on one unit: colours of its boards, the design of its fronts, gold handles. Small pieces of one colour are drawn together
+function dressUp(th,it,g,G,key){const K=LOOKS[th],c=K.c(it,''),ds=K.d(it),hd=K.h(it),by=new Map(),own=mat(key),put=(x,y,z,w,h,d,k)=>{if(k==='m')k='m'+Math.round(h/110*100)/100;if(!by.has(k))by.set(k,[]);by.get(k).push([x,y,z,w,h,d]);},dark=mat('#3f423f'),frame=mat('#3a3f3d'),grip=mat('#c9ced0'),back=mat('#6d6250'),w1=it.type==='arch'?[mat('#8a5a34'),mat('#6b4326')]:[];
+  for(const m of [...G.children]){if(!m.isMesh||m.geometry!==unit)continue;const M=m.material,lf=m.userData.leaf;if(M===dark&&lf){if(hd[0]==='n')m.visible=false;else m.material=mat(GOLD);continue;}if((M===frame||M===grip)&&lf){m.material=mat(GOLD);continue;}if(M===back){m.material=mat('#a99a80');continue;}if(w1.includes(M)){m.material=mat(c);continue;}if(M!==own)continue;m.material=mat(c);
+    const x=m.position.x-m.scale.x/2,y=m.position.y-m.scale.y/2,z=m.position.z+m.scale.z/2;if(lf&&m.scale.z<.9)lookFace(ds,x,y,z,m.scale.x,m.scale.y,c,put,lf.s==='l');else if(!lf&&it.type==='panel'&&!it.pk&&m.scale.y>8)lookFace(ds,x,y,z,m.scale.x,m.scale.y,c,put);}
+  lookExtra(th,it,g,(w,h,d,x,y,z,k)=>put(x,y,z,w,h,d,k));if(it.rp==='panel'&&g.w>40){const w=Math.min(57,g.w-14),h=w*.57;put((g.w-w)/2,(g.h-h)/2+4,1.4,w,h,1.6,'#17191a');}
+  const o=new T.Object3D();for(const[k,L]of by){const I=new T.InstancedMesh(unit,mat(k),L.length);L.forEach(([x,y,z,w,h,d],i)=>{o.scale.set(Math.max(w,.05),Math.max(h,.05),Math.max(d,.04));o.position.set(x+w/2,y+h/2,z+d/2);o.updateMatrix();I.setMatrixAt(i,o.matrix);});I.userData.id=it.id;I.renderOrder=k[0]==='w'?2:0;I.computeBoundingSphere();G.add(I);}}
 export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,ar=null}={}){
   const root=new T.Group(),pick=[],labels=[];const {L,W,H}=lay;
   const line=(pts,m,g)=>{const l=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts.map(p=>new T.Vector3(...p))),m);if(m===dashM)l.computeLineDistances();l.renderOrder=m.depthTest?1:15;g.add(l);return l;};
@@ -126,9 +135,10 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     if(sel){const o=3,z=d+.5,dl=(f,a,b,p)=>{const known=it[f]!=null||(X.need.includes(f)&&!g.miss.includes(f));line([a,b],known?dimM:dimGhost,G);put(G,label(known?fmt(g[f],u):({w:'width',h:'height',d:'depth'}[f]+'?'),{ghost:!known}),p);};
       dl('w',[0,h+o,z],[w,h+o,z],[w/2,h+o,z]);dl('h',[w+o,0,z],[w+o,h,z],[w+o,h/2,z]);{const P=pergola(it);if(P){line([[w+o,h,z],[w+o,P,z]],dimM,G);put(G,label(fmt(P-h,u)),[w+o,(h+P)/2,z]);line([[-8,P,z],[w+8,P,z]],dimM,G);put(G,label('Up to '+fmt(P,u),{small:true}),[w/2,P+5,z]);}}if(!it.cover&&(X.need.includes('d')||it.d!=null))dl('d',[-o,0,0],[-o,0,d],[-o,0,d/2]);}
     else if(szs&&!X.point&&!tags.length){const t=[!g.miss.includes('w')?fmt(w,u):'?',!g.miss.includes('h')?fmt(h,u):'?'];put(G,label(t.join(' × '),{small:true,ghost}),[w/2,h/2,d+1]);}
+    if(r.th&&LOOKS[r.th]&&!ghost)dressUp(r.th,it,g,G,key);
     root.add(G);}
   // doors, windows and open sides from the architect's plan: only a frame on the wall and a mark on the floor
   for(const o of r.op||[]){const C={door:'#8a5a34',window:'#4f9dbb',open:'#7fae8f'}[o.t]||'#8a5a34',y0=o.s||0,y1=o.h||84,b=(u,v,y,h,t)=>{const m=new T.Mesh(unit,new T.MeshStandardMaterial({color:C,roughness:.6})),w=v-u,flat=o.wall==='back'||o.wall==='front',e={back:-t/2,left:-t/2,front:W+t/2,right:L+t/2}[o.wall];m.scale.set(flat?w:t,h,flat?t:w);m.position.set(flat?(u+v)/2:e,y+h/2,flat?e:(u+v)/2);m.userData.mark=1;root.add(m);};const a=o.x,z=o.x+o.w;b(a,z,0,.6,4);if(o.t!=='open'){b(a,a+1.6,y0,y1-y0,2);b(z-1.6,z,y0,y1-y0,2);b(a,z,y1-1.6,1.6,2);if(y0)b(a,z,y0,1.6,2);}}
   return {root,pick,labels};
 }
-export function disposeRoom(m){m.root.traverse(o=>{if(o.isMesh||o.isLine){if(o.geometry!==unit)o.geometry.dispose();if(o.isMesh&&!o.material.userData.keep)o.material.dispose();}if(o.isSprite){o.material.map.dispose();o.material.dispose();}});}
+export function disposeRoom(m){m.root.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isMesh||o.isLine){if(o.geometry!==unit)o.geometry.dispose();if(o.isMesh&&!o.material.userData.keep)o.material.dispose();}if(o.isSprite){o.material.map.dispose();o.material.dispose();}});}

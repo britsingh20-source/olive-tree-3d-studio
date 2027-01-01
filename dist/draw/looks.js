@@ -1,0 +1,8 @@
+// The look of a room, chosen by him: the mica colours and designs of the client's pictures on everything in that room. No unit changes its place or size.
+import {clone} from '../site/parse.js?v=s110';
+import {LOOKS,LOOKNAME,IVO,TEAK,CREAM} from '../site/look.js?v=s110';
+const act=(label,detail,re,fn,sw)=>({label,detail,re,fn,...(sw?{sw}:{})}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
+export const setLook=(st,t)=>{ const c=clone(st),r=c.rooms[0]; r.lq=null; if(t) r.th=t; else delete r.th; if(t==='ivory') for(const i of r.items) if(i.type==='wallbox'&&i.mc) i.mc={...i.mc,n:'Ivory',c:IVO}; return done(c,t?'Look: '+LOOKNAME[t]:'Plain colours'); };
+export function lookAsk(s,r){ if(!r.lq) return null; const now=t=>(r.th||'')===t?'now':''; return {id:'roomlook',kind:'choice',text:'Look of this room? The units stay as they are.',say:'Which look for this room?',opts:[act(LOOKNAME.ivory,now('ivory')||'fluted, marble behind the TV',/ivory|marble|gold|white/,st=>setLook(st,'ivory'),IVO),act(LOOKNAME.teak,now('teak')||'wood with cream shutters',/teak|cream|wood|brown/,st=>setLook(st,'teak'),TEAK.slice(1)),act('Plain colours',now('')||'only to know the units',/plain|normal|remove|no look/,st=>setLook(st,'')),act('Go back','',/^(no|nothing|cancel|back)\b/,st=>{ const c=clone(st); c.rooms[0].lq=null; return done(c); })]}; }
+export const lookStart=st=>{ const c=clone(st); c.add=c.want=c.del=c.slab=null; c.rooms[0].lq=1; return done(c,'Room look'); };
+export const lookAct=r=>act('Room look',LOOKS[r.th]?LOOKNAME[r.th]+' now':'mica colour, design, marble',/\blook\b|finish|theme/,lookStart);
