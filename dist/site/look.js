@@ -1,16 +1,23 @@
+import {czShelves,czLouver,LEDGE} from './parse.js?v=s129';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s128';
+import {boxCells,boxSecs} from './parse.js?v=s129';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
 // the marble and louver TV design (pz on every part of our TV unit, the layout stays the same): brown louver behind, a marble panel in front of it with light around, lit shelves, ledge, a glass centre in the base box
-const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
-for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz?'':d(it); }
+const PI='#e6d9c1',PW='g#a67c55',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.cz?(it.cz===2?PS:PI):it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
+for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz||it.cz?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz||it.cz?'':d(it); }
 // the three fronts of its base box: glass in the centre and a drawer on both sides, or all drawers (pd 1), or all glass (pd 2)
 export const pzF=it=>it.pd===1?'ddd':it.pd===2?'ggg':'dgd';
-export function pzDraw(it,g,add,c){ if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
+// half-round wood panel with light around it, a light line, a louver and shelves that stand one left, one right (see czShelves). add(…, 1 or 2): the half-round shape, flat side left or right
+function czDraw(it,g,add,c){ const {w,h,d}=g,b=it.cb||0,H=h-b,R=it.cs==='r',X=(x,q)=>R?w-x-q:x,G='w#ffe3a9',L=it.cz===2?w:it.cz===3?czLouver(it):0,sl=it.ld||LEDGE;
+  if(L){ add(L,H,.3,X(0,L),b,d,PD); const n=Math.max(3,Math.round(L/2.1)),q=L/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,X(0,L)+i*q+q*.15,b,d+.3,it.cz===2?c:PS); }
+  if(it.cz!==2){ const W=w-L,mw=W*.62,mh=H*.78,y=b+(H-mh)/2,x=L+1.8,z=d+.1; add(.7,H,.5,X(L+.3,.7),b,d,LT); for(let i=0;i<8;i++) add(1.4+i*.9,H,.004,X(L+.3,1.4+i*.9),b,z+i*.02,G);
+    for(let i=0;i<9;i++) add(mw+.8+i*.8,mh+1.6+i*1.6,.004,X(x,mw+.8+i*.8),y-.8-i*.8,z+.2+i*.02,G,R?2:1); add(mw+.5,mh+1,.3,X(x,mw+.5),y-.5,z+.5,LT,R?2:1); add(mw,mh,1,X(x,mw),y,z+.8,PW,R?2:1); }
+  for(const q of czShelves(it)){ const z=it.cz===2?d+.4:d; add(q.w,2,sl,q.x,q.y-2,z,PW); add(q.w-2,.3,.7,q.x+1,q.y-2.3,z+1.8,LT); for(let i=0;i<8;i++) add(q.w-1,1+i*1.1,.004,q.x+.5,q.y-2.2-1-i*1.1,d+2+i*.02,G); } }
+export function pzDraw(it,g,add,c){ if(it.cz) return czDraw(it,g,add,c); if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
   if(it.type==='tvunit'){ add(w+.6,1.4,d+.5,-.3,h-1.3,0,PW); const F=pzF(it),q=w/3; [...F].forEach((f,i)=>{ if(f==='g'){ add(q-3,.3,.6,i*q+1.5,h-2.4,1,LT); fall(i*q+1,h-2.5,q-2,h-4,.45); if(i===1) add(Math.min(15,q-6),2.2,8,w/2-Math.min(15,q-6)/2,.8,3,'#202326'); } }); if(g.y>3){ add(w-6,.3,.6,3,-.3,2,LT); fall(2,-.3,w-4,g.y-.4,.6); } return; }
   if(it.type==='display'){ const k=it.shelves??3,S=h/(k+1); add(w-1.4,h-1.4,.1,.7,.7,.32,c); for(let i=1;i<=k+1;i++){ const y=i>k?h-.75:S*i-.4; add(w-2.4,.3,.6,1.2,y-.3,1.2,LT); fall(.8,y-.1,w-1.6,S*.8,.5); } return; }
   if(it.rp==='ledge') return;
@@ -27,7 +34,7 @@ let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 export const marbleDraw=(c,w,h,bg='#f7f4ef',vein='120,113,106')=>{ c.fillStyle=bg; c.fillRect(0,0,w,h); const V=(x0,y0,x1,y1,lw,a)=>{ const n=9; let px=x0,py=y0; c.lineCap='round'; for(let i=1;i<=n;i++){ const t=i/n,x=x0+(x1-x0)*t+(rnd()-.5)*w*.07,y=y0+(y1-y0)*t+(rnd()-.5)*h*.05; c.strokeStyle='rgba('+vein+','+(a*(.55+rnd()*.6))+')'; c.lineWidth=lw*(.5+rnd()); c.beginPath(); c.moveTo(px,py); c.quadraticCurveTo((px+x)/2+(rnd()-.5)*50,(py+y)/2+(rnd()-.5)*50,x,y); c.stroke(); px=x; py=y; } }; const L=[[0,.02,1,.42],[0,.3,1,.78],[.1,.62,1,1.02],[0,.72,.6,1.05],[.35,-.05,1,.2]]; c.filter='blur(16px)'; for(const q of L) V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,46,.2); c.filter='blur(2px)'; for(const q of L){ V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,9,.42); V(q[0]*w,(q[1]+.03)*h,q[2]*w,(q[3]+.05)*h,3,.5); } c.filter='none'; for(let i=0;i<14;i++) V(rnd()*w,rnd()*h,rnd()*w,rnd()*h,1.2,.16); };
 export const goldDraw=(c,w,h)=>marbleDraw(c,w,h,'#eee5d6','176,136,84'); // ivory marble with gold veins
 // what belongs to the look besides the colours: marble and gold lines on the TV wall, light in the open boxes, the frame of the loft, the cushions. add(w,h,d,x,y,z,key)
-export function lookExtra(th,it,g,add){ if(it.pz) return; const ivory=th==='ivory',LED='e#fff0c4';
+export function lookExtra(th,it,g,add){ if(it.pz||it.cz) return; const ivory=th==='ivory',LED='e#fff0c4';
     if(ivory&&(it.rp==='panel'||it.rp==='top')&&g.w>50){ const w=Math.min(66,g.w*.56),x=(g.w-w)/2,z=it.rp==='top'?1.7:g.d+.1; add(w,g.h-.1,1.1,x,.05,z,'m'); add(.7,g.h,1,x-.8,0,z-.1,LED); add(.7,g.h,1,x+w+.1,0,z-.1,LED); add(3.4,g.h,.05,x-4.2,0,z+.45,'w#ffdf9a'); add(3.4,g.h,.05,x+w+.8,0,z+.45,'w#ffdf9a'); for(const u of [x*.45,g.w-x*.45]) add(.5,g.h,.6,u-.25,0,z+.1,GOLD); }
     if(ivory&&it.wp&&g.w>30) for(const u of g.w>70?[.22,.5,.78]:[.3,.7]) add(.5,g.h,.5,g.w*u-.25,0,g.d+.35,GOLD);
     if(it.type==='wallbox'&&['w','p','g'].includes(it.vt)){ const C=boxCells(it),S=boxSecs(it,g.w); S.forEach((q,i)=>{ for(let k=1;k<=C[i]+1;k++){ const y=k>C[i]?g.h-.9:g.h*k/(C[i]+1)-.65; add(q.w-2.4,.3,.5,q.a+1.2,y,2,LED); add(q.w-1.8,Math.min(9,g.h/(C[i]+1)*.6),.04,q.a+.9,y-Math.min(9,g.h/(C[i]+1)*.6),.75,'w#ffe2a6'); } }); }

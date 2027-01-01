@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s128';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s128';
-import {buildRoom} from '../site/model.js?v=s128';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d120';
-import {toRect} from '../draw/shape.js?v=d120';
-import {MICA} from '../draw/mica.js?v=d120';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d120';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s129';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s129';
+import {buildRoom,HALF} from '../site/model.js?v=s129';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d121';
+import {toRect} from '../draw/shape.js?v=d121';
+import {MICA} from '../draw/mica.js?v=d121';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d121';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -20,7 +20,7 @@ const usual=(it,part)=>it.mc?.c||(it.pk==='lv'?'#e4dccb':it.wp?OAK:part==='slab'
 // the look of a whole room (r.th), from the client's pictures: it stands wherever he has not chosen himself. '-' is his own choice of plain or of the short black handle
 const thOf=k=>{ const t=fin[k+':look']??rs?.find(s=>s.key===k)?.rooms[0].th; return LOOKS[t]?t:''; };
 const lookOf=k=>LOOKS[thOf(k)],itemAt=(k,id)=>rs?.find(s=>s.key===k)?.rooms[0].items.find(i=>i.id===id);
-const finish=(k,it,part)=>{ if(it.rp==='band') it={...it,id:it.id}; return fin[key(k,it.id,part)]||(it.pz?it.mc?.c||pzC(it):'')||lookOf(k)?.c(it,part)||usual(it,part); };
+const finish=(k,it,part)=>{ if(it.rp==='band') it={...it,id:it.id}; return fin[key(k,it.id,part)]||(it.pz||it.cz?it.mc?.c||pzC(it):'')||lookOf(k)?.c(it,part)||usual(it,part); };
 // shutter design and handle of a unit: kept beside its colour as key#d and key#h, the mica number as key#n
 const DESIGN=[['Plain',''],['Fluted','flute'],['Frame','frame'],['Line grooves','line'],['Glass','glass'],['Cream edge, wood centre','sA'],['Wood edge, cream centre','sB']],HANDLE=[['Short black',''],['Short gold','s:#b48a45'],['Short steel','s:#c3c8ca'],['Long black','l:#25282a'],['Long gold','l:#b48a45'],['Gold knob','k:#b48a45'],['Edge profile','p:#25282a'],['No handle','n:#000']];
 const opt=(k,id,part,w)=>{ const v=fin[key(k,id,part)+w]; if(v) return v==='-'?'':v; const L=w==='#n'?null:lookOf(k),it=L&&itemAt(k,id); return it?L[w==='#d'?'d':'h'](it)||'':''; };
@@ -50,7 +50,7 @@ function trays(lf,B,inv,dp,col){ // what is inside a drawer or a pull-out
   if(lf.k==='basket'){ const h=lf.h*.58,c='#a9773f',e='#7c5328',W=lf.w-2.2,D=Math.min(L,18); add(W,.6,D,1.1,1.4,-.4,c); add(W,h,.7,1.1,1.4,-.4,c); add(W,h,.7,1.1,1.4,-.4-D+.7,c); add(.7,h,D,1.1,1.4,-.4,c); add(.7,h,D,1.1+W-.7,1.4,-.4,c); for(let i=0;i<5;i++){ const y=1.4+h*(i+.5)/5; add(W+.3,.3,D+.3,.95,y,-.25,e); } add(W+.5,.8,1,.85,1.2+h,-.2,e); add(W-1.4,h-.4,D-1.4,1.8,1.7,-1.1,'#5a3c1e'); }
   if(lf.k==='pull') for(const y of [.06,.4,.7]){ const Y=lf.h*y+1,wd=lf.w-2.6; add(wd,.4,L,1.3,Y,0,S); add(.3,2.4,L,1.3,Y,0,S); add(.3,2.4,L,1.3+wd-.3,Y,0,S); const n=Math.floor(L/4); for(let i=0;i<n;i++) if(lf.t==='pan'){ if(i%2===0) add(Math.min(wd-1,9),2.6,6,1.3+(wd-Math.min(wd-1,9))/2,Y+.5,-.8-i*4,'#3a3d3e'); } else add(Math.min(3,wd-1),lf.h*.2,2.8,1.3+(wd-3)/2,Y+.4,-.8-i*4,['#c98f2b','#e6dfc8','#7d8f5a','#a8482f'][i%4]); } }
 const UNIT=new T.BoxGeometry(1,1,1);
-function room(s){ const r=s.rooms[0],p=plan.rooms[s.key]; if(!p) return; const q={...r,th:null,items:r.items.map(i=>({...i,pz:0,tg:i.pz&&i.type==='tvunit'?pzF(i):i.pz&&i.rp==='top'?1:0,mc:{c:NONE}}))},lay=layout(q); for(const g of lay.items) if(g.it.h==null||g.it.d==null&&!TYPES[g.it.type].need.includes('d')) g.d=g.d||1; const M=buildRoom(q,lay,{sizes:false}),G=new T.Group(); G.rotation.y=-p.r*Math.PI/2; const [ox,oz]=toWorld(s,p,0,0); G.position.set(ox,0,oz); G.add(M.root); G.updateMatrixWorld(true);
+function room(s){ const r=s.rooms[0],p=plan.rooms[s.key]; if(!p) return; const q={...r,th:null,items:r.items.map(i=>({...i,pz:0,cz:0,lg:i.cz?0:i.lg,tg:i.pz&&i.type==='tvunit'?pzF(i):i.pz&&i.rp==='top'?1:0,mc:{c:NONE}}))},lay=layout(q); for(const g of lay.items) if(g.it.h==null||g.it.d==null&&!TYPES[g.it.type].need.includes('d')) g.d=g.d||1; const M=buildRoom(q,lay,{sizes:false}),G=new T.Group(); G.rotation.y=-p.r*Math.PI/2; const [ox,oz]=toWorld(s,p,0,0); G.position.set(ox,0,oz); G.add(M.root); G.updateMatrixWorld(true);
   const out=new T.Group(),mine=[]; s.lay=lay;
   for(const c of M.root.children){ const id=c.userData.id; if(id==null) continue; const it=r.items.find(i=>i.id===id&&!['door','window'].includes(i.type)),g=lay.items.find(g=>g.it.id===id); if(!it||!g) continue; const B=new Bake(),by=new Map(),data={room:s,id},c0=c.matrixWorld;
     const part=x=>{ if(!it.parts?.some(p=>p.x!=null)||it.type!=='top') return ''; return partOf(it.parts.find(p=>p.x!=null&&x>=p.x-.2&&x<=p.x+p.w+.2)?.t); };
@@ -82,7 +82,7 @@ function caution(q,M){ const G=new T.Group(); G.matrixAutoUpdate=false; G.matrix
   const o=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:t,toneMapped:false})); o.position.set(q.x-W/2-7,H/2+5,1.2); G.add(o); const red=new T.MeshBasicMaterial({color:'#d3211a',toneMapped:false}),bar=(w,h,x,y)=>{ const m=new T.Mesh(UNIT,red); m.scale.set(w,h,.5); m.position.set(x,y,1.6); G.add(m); },x=q.x-3; bar(.9,q.v,x,-q.v/2); bar(6,.9,x,-.5); bar(6,.9,x,-q.v+.5);
   const l=tex(256,128,(c,w,h)=>{ c.fillStyle='#d3211a'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; c.textAlign='center'; c.font='900 96px Arial, sans-serif'; c.fillText(q.v+'"',w/2,98); }); l.wrapS=l.wrapT=T.ClampToEdgeWrapping; const n=new T.Mesh(new T.PlaneGeometry(10,5),new T.MeshBasicMaterial({map:l,toneMapped:false})); n.position.set(x,-q.v*.78,2.2); G.add(n); G.traverse(m=>{ m.userData.sign=1; }); return G; }
 // things only the walk needs: a shelf behind the doors, plates in the rack, the television
-function extra(s,it,g,B,M){ const add=(w,h,d,x,y,z,k)=>{ const m=new T.Mesh(UNIT); m.scale.set(w,h,d); m.position.set(x+w/2,y+h/2,z+d/2); m.updateMatrix(); B.add(m,new T.Matrix4().multiplyMatrices(M,m.matrix),k); };
+function extra(s,it,g,B,M){ const add=(w,h,d,x,y,z,k,hf)=>{ const m=new T.Mesh(hf?HALF[hf]:UNIT); m.scale.set(w,h,d); m.position.set(x+w/2,y+h/2,z+d/2); m.updateMatrix(); B.add(m,new T.Matrix4().multiplyMatrices(M,m.matrix),k); };
   if(['base','top'].includes(it.type)) for(const p of it.parts||[]) if(p.x!=null&&p.t==='shutters'&&p.s!==1) add(p.w-1.4,.7,g.d-3,p.x+.7,(it.type==='base'?4:0)+(g.h-(it.type==='base'?8:0))*.5,.6,'#efe6d4'); else if(p.x!=null&&p.t==='plate') for(const y of g.h<20?[3]:[4,14]){ add(p.w-1.4,.4,g.d-2.5,p.x+.7,y,.8,'#b9c0c3'); const n=Math.floor((p.w-3)/2.2); for(let i=0;i<n;i++) add(.35,y>9?5:8,y>9?5:7.5,p.x+1.6+i*2.2,y+.5,2,i%5?'#f4f2ec':'#8fa7ad'); }
   if(it.type==='wallbox'&&!['w','p','g'].includes(it.vt)) add(g.w-1.4,.7,g.d-2,.7,g.h*.5,.5,'#efe6d4');
   pzDraw(it,g,add,finish(s.key,it,'')); if(it.rp==='panel'&&g.w>40&&!it.pz){ const w=Math.min(57,g.w-14),h=w*.57; add(w,h,1.6,(g.w-w)/2,(g.h-h)/2+4,1.4,'#17191a'); add(w-1,h-1,.1,(g.w-w)/2+.5,(g.h-h)/2+4.5,3,'#0b0d10'); }

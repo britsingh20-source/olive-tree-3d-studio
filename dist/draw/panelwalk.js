@@ -1,9 +1,9 @@
 // Wall panelling asked portion by portion: every free part of the four walls is shown, one after another, and he says yes or no.
 // s.pw: {no: portions he does not want, n: how many were asked}. The portion on show stands in the room as a panel with pt:1; it goes away when he says no.
-import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s128';
-import {toRect} from './shape.js?v=d120';
-import {ceiling} from './loftbox.js?v=d120';
-import {relink,along} from './talk.js?v=d120';
+import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s129';
+import {toRect} from './shape.js?v=d121';
+import {ceiling} from './loftbox.js?v=d121';
+import {relink,along} from './talk.js?v=d121';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const len=(r,w)=>['back','front'].includes(w)?r.l:r.w,MIN=12;
 export function portions(r){ const out=[]; if(r?.l==null||r.w==null) return out; const top0=r.h??ceiling(r)??132; for(const wall of ['back','right','front','left']){ const n=len(r,wall),U=[],caps=[];
@@ -20,3 +20,10 @@ export function panelAsk(s,r){ const it=s.pw&&r.items.find(i=>i.pt); if(!it) ret
 export const panelAct=(d='I ask each portion, you say yes or no')=>act('Wall panelling, wall by wall',d,/wall by wall|each wall|every wall|all.*wall|portion|(ask|whole|full).*panel/,panelStart);
 // with three units or more in the hall it is asked once by itself
 export const panelDue=(s,r)=>{ if(r.pq||r.items.filter(i=>!i.rp).length<3) return null; const n=portions(r).length; if(!n) return null; return {id:'askpanel'+r.items.length,kind:'choice',text:'Wall panelling: shall I ask you wall by wall? '+n+' free portion'+(n>1?'s':'')+'.',say:'Wall panelling, shall I ask you wall by wall?',opts:[act('Yes, ask me','each portion, yes or no',/^(yes|ok|okay|ask)\b|panel/,panelStart),act('Not now','',/^(no|not|later|skip)\b/,st=>{ const c=clone(st); c.rooms[0].pq=1; return done(c); })]}; };
+
+// the half-round design: a panel in a corner works together with the panel on the other wall. The wider one gets the half-round wood, the other one the louver; a panel that stands alone gets both
+const NEXT={back:'right',right:'front',front:'left',left:'back'};
+export function czOn(r,it){ const L=len(r,it.wall),P=r.items.filter(x=>x.wp&&!x.pt&&x.id!==it.id&&x.x!=null&&x.w!=null&&x.h!=null),atR=i=>len(r,i.wall)-i.x-i.w<4,atL=i=>i.x<4,o=(it.x!=null&&atR(it)&&P.find(x=>x.wall===NEXT[it.wall]&&atL(x)))||(it.x!=null&&atL(it)&&P.find(x=>NEXT[x.wall]===it.wall&&atR(x)))||null,low=i=>Math.max(0,...r.items.filter(b=>b.type==='floorbox'&&!b.fl&&b.wall===i.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&Math.min(b.x+b.w,i.x+i.w)-Math.max(b.x,i.x)>6).map(b=>b.h)),put=(i,cz,cs,cb)=>Object.assign(i,{cz,cs,cb,lq:null});
+  if(!o){ put(it,3,'l',low(it)); return [it]; } const [A,B]=it.w>=o.w?[it,o]:[o,it],cb=Math.max(low(A),low(B)),a=NEXT[A.wall]===B.wall?'r':'l'; put(A,1,a,cb); put(B,2,a==='l'?'r':'l',cb); return [A,B]; }
+export const czOff=(r,it)=>{ for(const x of r.items) if(x.id===it.id||x.cz&&it.cz!==3&&x.cz!==3) delete x.cz,delete x.cs,delete x.cb; };
+export const czAct=it=>act(it.cz?'Plain wall panelling':'Half-round design',it.cz?'without the half-round wood':'louver, half-round wood, 3 shelves, light',it.cz?/plain|normal|usual/:/half.?round|round|moon|design/,st=>{ const c=clone(st),x=findItem(c,it.id); if(it.cz) czOff(c.rooms[0],x); else{ if(x.lg==null) x.lg=0; czOn(c.rooms[0],x); } c.target=it.id; return done(c,it.cz?'Plain wall panelling':'Half-round design'); });

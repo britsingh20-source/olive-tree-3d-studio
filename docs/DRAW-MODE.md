@@ -928,3 +928,9 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 128
 
 - Marble and louver TV design: between the ledge and the lintel a plain wood panel that stands forward, in the wood of the TV box top. The PVC louver starts at the lintel, pasted on the wall, and an LED strip on the step lights it from below.
+
+## Version 129
+
+- Wall panelling → "Half-round design": ivory panel, half-round wood with light around it, a light line, a louver, and shelves one left, one right. In a corner the wider panel gets the half-round wood and the other one the louver, with the middle shelf going around the corner (`it.cz` 1, 2; 3 = both on one panel). "Plain wall panelling" goes back.
+- New mica "TV wood", the wood of the TV box top.
+- A unit whose place was drawn or tapped keeps that place after the room is opened again (before, some answers could push it to the end of the wall).
