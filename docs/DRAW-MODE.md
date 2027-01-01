@@ -867,3 +867,6 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 
 ## Version 111
 - Ivory look: the floor boxes and the floating box have plain shutters and drawers, not fluted. The wall panels stay fluted.
+
+## Version 112
+- Quotation: the glass shutter in the front of a floor or floating box is charged on its front area only.
