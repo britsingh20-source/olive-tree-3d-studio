@@ -1,13 +1,13 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s120';
-import {toRect} from './shape.js?v=d112';
-import {turnAct,canTurn} from './move.js?v=d112';
-import {MICA} from './mica.js?v=d112';
-import {panelAct} from './panelwalk.js?v=d112';
-import {lookAct} from './looks.js?v=d112';
-import {ceilAct} from './ceil.js?v=d112';
-import {archStart} from './arch.js?v=d112';
-import {along} from './talk.js?v=d112';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s121';
+import {toRect} from './shape.js?v=d113';
+import {turnAct,canTurn} from './move.js?v=d113';
+import {MICA} from './mica.js?v=d113';
+import {panelAct} from './panelwalk.js?v=d113';
+import {lookAct} from './looks.js?v=d113';
+import {ceilAct} from './ceil.js?v=d113';
+import {archStart} from './arch.js?v=d113';
+import {along} from './talk.js?v=d113';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
 export function standAt(it){ const F=it.fs; if(!F||it.w==null) return; const hi=Math.max(F.a,F.b-it.w),x=v=>Math.max(F.a,Math.min(hi,v)); it.x=F.s!=null?x(F.s):F.p!=null?(v=>v-F.a<6?F.a:hi-v<6?hi:v)(x(F.p-it.w/2)):F.r?F.b-it.w:F.a; }

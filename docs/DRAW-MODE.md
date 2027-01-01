@@ -896,3 +896,5 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 **Back sheet in a wall box with an open part (version 119).** `bs:'#rrggbb'` on a `wallbox` with `vt:'o'` draws a laminate sheet on the back of the open part, a strip light at its top and, when the open part is more than 16 inches high, a mixie and a kettle to show the size. Only a plan sets it; there is no button for it.
 
 **Caution sign near a wall end (version 120).** When the wall left of the chimney is shorter than 55 inches, the yellow sign becomes smaller so that it is not cut at the wall end.
+
+**Closed side of a concrete loft (version 121).** `se:'l'`, `'r'` or `'lr'` on a `loft` with `rc:1` draws a side sheet where the loft is open at its end. Only a plan sets it. The calculation says that this side is not counted.

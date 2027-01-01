@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s120';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s120';
-import {buildRoom} from '../site/model.js?v=s120';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d112';
-import {toRect} from '../draw/shape.js?v=d112';
-import {MICA} from '../draw/mica.js?v=d112';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d112';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s121';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s121';
+import {buildRoom} from '../site/model.js?v=s121';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d113';
+import {toRect} from '../draw/shape.js?v=d113';
+import {MICA} from '../draw/mica.js?v=d113';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d113';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -110,7 +110,7 @@ function shell(){ const wm=new T.MeshStandardMaterial({color:'#f3efe5',roughness
   const cove=z=>{ const b=Math.min(28,(z.x1-z.x0)/4.5,(z.z1-z.z0)/4.5),x0=z.x0+b,x1=z.x1-b,z0=z.z0+b,z1=z.z1-b,y=z.fh,t=z.rh,LED=mat('e#ffefc2'); bx(z.x0,z.x1,y,HT,z.z0,z0,cm,false); bx(z.x0,z.x1,y,HT,z1,z.z1,cm,false); bx(z.x0,x0,y,HT,z0,z1,cm,false); bx(x1,z.x1,y,HT,z0,z1,cm,false); if(t<HT-.5) bx(x0,x1,t,HT,z0,z1,cm,false); const m=y+(t-y)*.42; for(const [a,c,d,e] of [[x0,x1,z0,z0+.5],[x0,x1,z1-.5,z1],[x0,x0+.5,z0,z1],[x1-.5,x1,z0,z1]]) bx(a,c,m,m+1,d,e,LED,false);
     for(const [cx,cz,w,r] of [[(x0+x1)/2,z0+7,x1-x0,0],[(x0+x1)/2,z1-7,x1-x0,Math.PI],[x0+7,(z0+z1)/2,z1-z0,Math.PI/2],[x1-7,(z0+z1)/2,z1-z0,-Math.PI/2]]){ const o=new T.Mesh(new T.PlaneGeometry(w,14),WASH); o.rotation.set(Math.PI/2,0,0); const g=new T.Group(); g.add(o); g.rotation.y=r; g.position.set(cx,t-.25,cz); scene.add(g); }
     const L=(a,c)=>{ const o=new T.Mesh(new T.CircleGeometry(2.6,24),LAMP); o.rotation.x=Math.PI/2; o.position.set(a,y-.2,c); scene.add(o); },nx=Math.max(2,Math.round((z.x1-z.x0)/56)),nz=Math.max(2,Math.round((z.z1-z.z0)/56)); for(let i=0;i<nx;i++) for(const c of [z.z0+b*.68,z.z1-b*.68]) L(z.x0+(i+.5)*(z.x1-z.x0)/nx,c); for(let i=1;i<nz-1;i++) for(const a of [z.x0+b*.68,z.x1-b*.68]) L(a,z.z0+(i+.5)*(z.z1-z.z0)/nz); };
-  for(const z of Z){ if(z.fh) cove(z); if(plan.ex&&!['void','stairdown'].includes(z.t)) fl(grow(z,WALL+.2),z.t==='court'?green:fm,z.t==='court'?.05:0); const hi=TALL.includes(z.t)||lv(z.z0)&&z.t==='stairdown'; const u=z.u?{x0:z.u[0],z0:z.u[1],x1:z.u[2],z1:z.u[3]}:z; if(z.t!=='court'&&z.t!=='void'||lv(z.z0)&&z.t==='void'&&z.u){ const C=z.t==='void'?z:u,c=new T.Mesh(new T.PlaneGeometry(C.x1-C.x0+2*WALL,C.z1-C.z0+2*WALL),cm); c.rotation.x=Math.PI/2; c.position.set((C.x0+C.x1)/2,z.t==='stair'||z.t==='high'?HT*2:HT,(C.z0+C.z1)/2); scene.add(c); }
+  for(const z of Z){ if(z.fh) cove(z); if(plan.ex&&!['void','stairdown'].includes(z.t)) fl(grow(z,WALL+.2),z.t==='court'?green:fm,z.t==='court'?.05:0); const hi=TALL.includes(z.t)||lv(z.z0)&&z.t==='stairdown'; const u=z.u?{x0:z.u[0],z0:z.u[1],x1:z.u[2],z1:z.u[3]}:z; if(z.t!=='court'&&z.t!=='void'||lv(z.z0)&&z.t==='void'&&z.u){ const C=z.t==='void'?z:u,c=new T.Mesh(new T.PlaneGeometry(C.x1-C.x0+2*WALL,C.z1-C.z0+2*WALL),cm); c.rotation.x=Math.PI/2; c.position.set((C.x0+C.x1)/2,z.t==='stair'||z.t==='high'?HT*2:HT-.2,(C.z0+C.z1)/2); scene.add(c); }
     const ring=(y0,y1)=>{ for(const [x0,x1,z0,z1] of [[u.x0-WALL,u.x1+WALL,u.z0-WALL,u.z0],[u.x0-WALL,u.x1+WALL,u.z1,u.z1+WALL],[u.x0-WALL,u.x0,u.z0,u.z1],[u.x1,u.x1+WALL,u.z0,u.z1]]) bx(x0,x1,y0,y1,z0,z1,wm); }; if(z.t==='void'&&z.u) fl(u,fm,-HT,0); if(TALL.includes(z.t)) ring(HT,HT*2); if(z.t==='void'||z.t==='stairdown') ring(-HT-10,0);
     if(z.t==='stair'||z.t==='stairdown'){ const st=new T.MeshStandardMaterial({color:'#d9d2c3',roughness:.4}),n=10,m=(z.x0+z.x1)/2,ld=36,q=(z.z1-z.z0-ld)/n,h=HT/(2*n),dn=z.t==='stairdown'; for(let i=0;i<n;i++){ const y1=dn?-h*(i+1):h*(i+1),y2=dn?-HT+h*(i+1):HT/2+h*(i+1),a=z.z1-(i+1)*q,b=z.z1-i*q; if(dn){ bx(m,z.x1,y1-7,y1,a,b,st); bx(z.x0,m,y2-7,y2,a,b,st); } else{ bx(z.x0,m,Math.max(0,y1-14),y1,a,b,st); const c=z.z0+ld+i*q; bx(m,z.x1,y2-14,y2,c,c+q,st); } } bx(z.x0,z.x1,(dn?-HT/2:HT/2)-6,dn?-HT/2:HT/2,z.z0,z.z0+ld,st); if(dn){ bx(m-.6,m+.6,34,36,z.z0+ld,z.z1,rail); for(let i=z.z0+ld;i<z.z1;i+=12) bx(m-.3,m+.3,-h*((z.z1-i)/q),34,i-.3,i+.3,rail); } else{ const a=n*q,b=h*n,o=new T.Mesh(UNIT,rail); o.scale.set(1.6,2,Math.hypot(a,b)); o.position.set(m,34+h/2+b/2,z.z1-a/2); o.rotation.x=Math.atan2(b,a); o.userData.wall=1; scene.add(o); } if(!dn) for(let i=0;i<n;i+=2) bx(m-.4,m+.4,h*(i+1),h*(i+1)+34,z.z1-(i+.5)*q-.4,z.z1-(i+.5)*q+.4,rail); W.push({x0:z.x0,x1:z.x1,z0:z.z0,z1:z.z1}); }
     if(z.t==='void') W.push({x0:z.x0,x1:z.x1,z0:z.z0,z1:z.z1}); }
