@@ -1,10 +1,10 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s115';
+import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s116';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
-import {LOOKS,GOLD,marbleDraw,lookExtra,lookFace} from './look.js?v=s115';
+import {LOOKS,GOLD,marbleDraw,lookExtra,lookFace} from './look.js?v=s116';
 const COL={ledge:'#8a6a4a',display:'#d8c7a8',loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',arch:'#8a5a34',floorbox:'#7d6a58',beam:'#d5d2c8',box:'#c3b190',...Object.fromEntries(Object.entries(UNITCOL).map(([t,c])=>[t,c[1]]))};
 const cache=new Map();
 function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.get(k);
@@ -124,6 +124,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     else if(it.type==='pillar'||it.type==='beam'||it.type==='partition'){box(w,h,d,0,0,0,key);const P=pergola(it);if(P){const k='#8a5a34',H=P-h,n=Math.max(2,Math.round((w-1.5)/4.5)),q=(w-1.5)/n;box(w,1.5,d,0,h,0,k);box(w,2.5,d,0,P-2.5,0,k);for(let i=0;i<=n;i++)box(1.5,H-4,d,i*q,h+1.5,0,k);}} // the slats are drawn 1.5 inch wide, about 3 inches apart
     else if(it.type==='base'){const c=it.sl||it.ct||Math.min(1.2,h*.1),p=it.sk??Math.min(4,h*.12),bd=it.sl?d-.7:Math.max(d-1.7,d*.5); // drawn kitchens: doors in line with the slab, so a joint shows only its 2 in dummy
       box(w,c,d,0,h-c,0,'#3b3d3c');box(w,p,bd-2>0?bd-2:bd,0,0,0,'#4c504d');if(it.parts?.some(q=>q.t==='none'&&q.x!=null)){let at=0;for(const q of it.parts.filter(q=>q.t==='none'&&q.x!=null)){if(q.x-at>.6)carcass(at,p,q.x-at,h-c-p,bd);at=q.x+q.w;}if(w-at>.6)carcass(at,p,w-at,h-c-p,bd);}else carcass(0,p,w,h-c-p,bd);if(it.parts?.length)fronts(p,h-c-p,bd);else front(0,p,w,h-c-p,bd);
+      if(!ghost)for(const q of it.gg||[])if(q.at>0&&q.at<w){lit(glassM,.5,q.h,d-3,q.at-.25,h+.1,.3);for(const[y,H,z,D]of[[h+.05,.5,.3,d-3],[h+q.h-.35,.45,.3,d-3],[h+.1,q.h-.3,d-3.1,.45]])box(.8,H,D,q.at-.4,y,z,'#7fa9ae');} // glass partition on the slab, between the wash basin and the stove
       for(const x of it.fix||[]){const F=FIX[x.t],fw=Math.min(F.w,w-2),fd=Math.min(F.d,d-4),x0=x.at-fw/2,z0=(d-fd)/2+.8;
         if(x.t==='sink'){box(fw,.25,fd,x0,h+.05,z0,'#dfe3e4');box(fw-3,.12,fd-4,x0+1.5,h+.3,z0+2.4,'#7f898d');box(2,.14,2,x.at-1,h+.42,z0+fd/2,'#3c4245');box(1,9,1,x.at-.5,h,z0-.6,'#c4cacc');box(1,1,6,x.at-.5,h+8.5,z0-.6,'#c4cacc');}
         else{box(fw,.4,fd,x0,h+.05,z0,'#15181a');for(const k of[.27,.73]){box(8,.5,8,x0+fw*k-4,h+.4,z0+fd/2-5,'#6e7477');box(3,.7,3,x0+fw*k-1.5,h+.5,z0+fd/2-2.5,'#b98a3a');box(1.6,.8,1.6,x0+fw*k-.8,h+.4,z0+fd-2.4,'#cfd3d4');}}}}

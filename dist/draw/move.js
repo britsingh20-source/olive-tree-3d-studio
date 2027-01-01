@@ -1,8 +1,8 @@
 // The Move button: slide any unit and see the free length on each side. Room inches; units never go through each other.
-import {space,inWay} from './add.js?v=d107';
-import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s115';
-import {archTo,archMoveText} from './arch.js?v=d107';
-import {toRect} from './shape.js?v=d107';
+import {space,inWay} from './add.js?v=d108';
+import {TYPES,clone,findItem,layout,fmt,itemName,WALLS} from '../site/parse.js?v=s116';
+import {archTo,archMoveText} from './arch.js?v=d108';
+import {toRect} from './shape.js?v=d108';
 const room=s=>s.rooms[0], len=(r,w)=>['back','front'].includes(w)?r.l:r.w, uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c), AX={x:['x0','x1'],z:['z0','z1']};
 const flat=w=>w==='back'||w==='front', free=(it,g)=>(g.off||0)>.5||it.type==='partition'||it.type==='arch';
 // give every unit its own place first, so moving one never shifts another
