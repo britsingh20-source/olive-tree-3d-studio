@@ -1,9 +1,9 @@
 // Wall panelling asked portion by portion: every free part of the four walls is shown, one after another, and he says yes or no.
 // s.pw: {no: portions he does not want, n: how many were asked}. The portion on show stands in the room as a panel with pt:1; it goes away when he says no.
-import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s129';
-import {toRect} from './shape.js?v=d121';
-import {ceiling} from './loftbox.js?v=d121';
-import {relink,along} from './talk.js?v=d121';
+import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s130';
+import {toRect} from './shape.js?v=d122';
+import {ceiling} from './loftbox.js?v=d122';
+import {relink,along} from './talk.js?v=d122';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const len=(r,w)=>['back','front'].includes(w)?r.l:r.w,MIN=12;
 export function portions(r){ const out=[]; if(r?.l==null||r.w==null) return out; const top0=r.h??ceiling(r)??132; for(const wall of ['back','right','front','left']){ const n=len(r,wall),U=[],caps=[];
@@ -26,4 +26,4 @@ const NEXT={back:'right',right:'front',front:'left',left:'back'};
 export function czOn(r,it){ const L=len(r,it.wall),P=r.items.filter(x=>x.wp&&!x.pt&&x.id!==it.id&&x.x!=null&&x.w!=null&&x.h!=null),atR=i=>len(r,i.wall)-i.x-i.w<4,atL=i=>i.x<4,o=(it.x!=null&&atR(it)&&P.find(x=>x.wall===NEXT[it.wall]&&atL(x)))||(it.x!=null&&atL(it)&&P.find(x=>NEXT[x.wall]===it.wall&&atR(x)))||null,low=i=>Math.max(0,...r.items.filter(b=>b.type==='floorbox'&&!b.fl&&b.wall===i.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&Math.min(b.x+b.w,i.x+i.w)-Math.max(b.x,i.x)>6).map(b=>b.h)),put=(i,cz,cs,cb)=>Object.assign(i,{cz,cs,cb,lq:null});
   if(!o){ put(it,3,'l',low(it)); return [it]; } const [A,B]=it.w>=o.w?[it,o]:[o,it],cb=Math.max(low(A),low(B)),a=NEXT[A.wall]===B.wall?'r':'l'; put(A,1,a,cb); put(B,2,a==='l'?'r':'l',cb); return [A,B]; }
 export const czOff=(r,it)=>{ for(const x of r.items) if(x.id===it.id||x.cz&&it.cz!==3&&x.cz!==3) delete x.cz,delete x.cs,delete x.cb; };
-export const czAct=it=>act(it.cz?'Plain wall panelling':'Half-round design',it.cz?'without the half-round wood':'louver, half-round wood, 3 shelves, light',it.cz?/plain|normal|usual/:/half.?round|round|moon|design/,st=>{ const c=clone(st),x=findItem(c,it.id); if(it.cz) czOff(c.rooms[0],x); else{ if(x.lg==null) x.lg=0; czOn(c.rooms[0],x); } c.target=it.id; return done(c,it.cz?'Plain wall panelling':'Half-round design'); });
+export const czAct=it=>act(it.cz?'Plain wall panelling':'Half-round design',it.cz?'without the half-round wood':'louver, half-round wood, 3 shelves',it.cz?/plain|normal|usual/:/half.?round|round|moon|design/,st=>{ const c=clone(st),x=findItem(c,it.id); if(it.cz) czOff(c.rooms[0],x); else{ if(x.lg==null) x.lg=0; czOn(c.rooms[0],x); } c.target=it.id; return done(c,it.cz?'Plain wall panelling':'Half-round design'); });

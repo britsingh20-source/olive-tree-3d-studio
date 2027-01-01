@@ -934,3 +934,8 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 - Wall panelling → "Half-round design": ivory panel, half-round wood with light around it, a light line, a louver, and shelves one left, one right. In a corner the wider panel gets the half-round wood and the other one the louver, with the middle shelf going around the corner (`it.cz` 1, 2; 3 = both on one panel). "Plain wall panelling" goes back.
 - New mica "TV wood", the wood of the TV box top.
 - A unit whose place was drawn or tapped keeps that place after the room is opened again (before, some answers could push it to the end of the wall).
+
+## Version 130
+
+- "TV wood" is the first TV wood again (g#b98450), on the TV unit, the half-round design and the mica list. Rooms saved with the version 129 colour change by themselves.
+- Half-round design of the wall panelling: no lights.
