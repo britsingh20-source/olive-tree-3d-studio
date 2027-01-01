@@ -864,3 +864,6 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 ## Version 110: the room look in the drawing page as well
 - `dist/site/look.js` holds the looks for the drawing page and the walk: mica colours, shutter design, gold, marble, light. The drawing page shows them on every unit of a room with `th`.
 - "Room look" in the drawing page (also in the Add list, and spoken "room look"), and "Change" on a room in the walk: ivory with marble and gold, teak and cream, or plain colours. Places and sizes are never touched.
+
+## Version 111
+- Ivory look: the floor boxes and the floating box have plain shutters and drawers, not fluted. The wall panels stay fluted.
