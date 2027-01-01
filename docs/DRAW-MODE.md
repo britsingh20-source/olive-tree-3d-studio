@@ -870,3 +870,10 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 
 ## Version 112
 - Quotation: the glass shutter in the front of a floor or floating box is charged on its front area only.
+
+## Version 113: L-shaped stairs and a double-height hall in a house from a plan
+
+- `plan.ex.zones` has two more types. `high`: a hall two floors high; one can walk in it, its upper walls and ceiling take the size `u` of the space above. `flight`: one straight part of a stair (`d` the way up, `a` to `b` part of the storey, `k` steps), so an L stair is two flights and a landing. `at`: where the name of a zone is written (x, z, width).
+- `void` with `u`: looking down from the first floor shows the tiled floor below. `railup` in `opens`: a railing at first-floor level seen from the ground floor. A window with `s:0` is a glass sliding door.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
