@@ -877,3 +877,10 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - `void` with `u`: looking down from the first floor shows the tiled floor below. `railup` in `opens`: a railing at first-floor level seen from the ground floor. A window with `s:0` is a glass sliding door.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+## Version 114: turning steps, and a link that only corrects the house plan
+
+- `wind` in `plan.ex.zones`: turning steps in the corner between two flights (`k` steps, `a` to `b` of the storey), round the corner x1 z0. Every step has its own underside, as a folded concrete stair.
+- `plan.pu` in a `#u=` link: only the plan (stairs, windows, openings) of every project of that name is replaced. No unit is added, moved or removed.
+
+Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
