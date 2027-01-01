@@ -1,10 +1,10 @@
 // Draws one room from layout(). Exact outer sizes as measured; shutter splits, colours and thicknesses are only for looks.
 import * as T from 'three';
-import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s116';
+import {slides,boxSecs,boxKinds,boxFronts,boxCells,doorsOf,wardBox,freeFront,ledges,LEDGE,notch,pergola,PLATE,UNITCOL,unitDoors,autoCount,dressing,TYPES,PARTS,FIX,fmt,sections,shutterCount} from './parse.js?v=s117';
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
 const wood=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#a77d56';c.fillRect(0,0,w,h);for(let i=0;i<170;i++){const v=Math.sin(i*47.2)*.5+.5;c.strokeStyle=i%2?'rgba(60,32,14,.13)':'rgba(255,236,205,.12)';c.lineWidth=.5+v*2.4;c.beginPath();c.moveTo(i*1.55,0);c.bezierCurveTo(i*1.55+9,h*.3,i*1.55-9,h*.6,i*1.55+3,h);c.stroke();}});
 const grain=canvasTex(256,512,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);for(let i=0;i<190;i++){const v=Math.sin(i*31.7)*.5+.5;c.strokeStyle='rgba(40,22,10,'+(.05+v*.14)+')';c.lineWidth=.5+v*2.2;c.beginPath();c.moveTo(i*1.4,0);c.bezierCurveTo(i*1.4+8,h*.3,i*1.4-8,h*.6,i*1.4+3,h);c.stroke();}}); // grain runs from bottom to top
-import {LOOKS,GOLD,marbleDraw,lookExtra,lookFace} from './look.js?v=s116';
+import {LOOKS,GOLD,marbleDraw,lookExtra,lookFace} from './look.js?v=s117';
 const COL={ledge:'#8a6a4a',display:'#d8c7a8',loft:'#e6dfd0',top:'#e6dfd0',base:'#8fa491',tvunit:'#6f7c74',panel:'#cbbd9f',entpanel:'#b98f62',shoe:'#c3b190',pooja:'#d9b877',study:'#c3b190',dresser:'#c9b7a4',worn:'#a3ac96',shelf:'#c9b18c',seat:'#c9b18c',bed:'#b89a78',pillar:'#d5d2c8',partition:'#cfc7b6',arch:'#8a5a34',floorbox:'#7d6a58',beam:'#d5d2c8',box:'#c3b190',...Object.fromEntries(Object.entries(UNITCOL).map(([t,c])=>[t,c[1]]))};
 const cache=new Map();
 function mat(key,ghost){const k=key+(ghost?'*':'');if(cache.has(k))return cache.get(k);
@@ -70,7 +70,7 @@ export function buildRoom(r,lay,{selected=null,unit:u='ft',sizes=true,only=null,
     const fronts=(Y0,FH,z)=>{ // kitchen sections, left to right
       const S=sections(it,w),dark='#3f423f',gp=.18,key0=key;
       for(const q of S.list){const P=PARTS[q.p.t],x0=q.x,fw=q.w,dn=it.type==='top'&&q.p.dn||0,y0=Y0-dn,fh=FH+dn;if(fw<.5)continue;if(q.p.t==='none'){box(fw,fh,z,x0,y0,0,'#ffffff').material=hidM;continue;}const face=(yy,hh,k=key)=>box(fw-2*gp,hh-2*gp,.7,x0+gp,yy+gp,z,k),bar=(yy)=>box(Math.min(6,fw*.4),.35,.45,x0+fw/2-Math.min(6,fw*.4)/2,yy,z+.7,dark);
-        box(.35,fh,z-.4,x0-.17,y0,.4,key);
+        if(!(q.p.t==='chimney'&&it.type==='top'&&x0<.6))box(.35,fh,z-.4,x0-.17,y0,.4,key); // a chimney alone has no box beside it
         if(it.sl&&['doors','drawers','blank'].includes(P.front))box(fw,fh,.2,x0,y0,z-.25,'#414a42'); // the gaps between doors read as thin dark lines
         if(P.front==='doors'){const dw=fw/q.n,key=q.p.t==='plate'?PLATE[1]:key0;for(let i=0;i<q.n;i++){leaf('door',x0+i*dw,dw,y0,fh,z,q.n===1?(q.p.hd==='l'?'l':'r'):i%2?'l':'r',q.p.t,i);box(dw-2*gp,fh-2*gp,.7,x0+i*dw+gp,y0+gp,z,key);const hx=x0+(q.n===1?(q.p.hd==='l'?1.2:fw-1.6):i%2?i*dw+1.1:(i+1)*dw-1.6);box(.4,5,.5,hx,it.type==='top'?y0+1.5:y0+fh-7,z+.7,dark);}cur=null;
           if(q.p.t==='sink'&&it.type==='base'){const sw=Math.min(24,fw-3);box(sw,.12,d*.6,x0+(fw-sw)/2,h+.02,d*.2,'#c9ced0');box(sw-2,.1,d*.6-2,x0+(fw-sw)/2+1,h+.16,d*.2+1,'#8f979a');box(.7,8,.7,x0+fw/2,h,d*.12,'#c9ced0');}

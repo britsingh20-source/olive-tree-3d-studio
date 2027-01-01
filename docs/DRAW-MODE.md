@@ -888,3 +888,5 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 Version 115: a `#u=` link with `plan.pu` can also bring a room new: `plan.pk` holds, by room name, how the room looked in the last link (`roomSig`: type, wall, place, length). Only a room that still looks so is replaced; a room he changed himself stays and is named in the message. The state before is kept under `olive-draw-before`.
 
 Version 116: `gg` on a slab: glass partitions standing on it (`at` along the slab, `h` above it), between the wash basin and the stove. Drawn only; not in the quotation, no rate was given.
+
+Version 117: a chimney that stands alone on the wall has no side board.
