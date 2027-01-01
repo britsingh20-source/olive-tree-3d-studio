@@ -1,9 +1,9 @@
 // False ceiling of a room: 9 inches or 1 foot below the roof, or at the top of his loft box. All that goes up to the ceiling then ends there: loft, wardrobe, louver, panelling.
 // r.rh: roof height, r.fc: the drop, r.h: the finished ceiling. r.fq: being asked. r.fn: he does not want it.
-import {clone,findItem,layout,fmt} from '../site/parse.js?v=s126';
-import {ceiling} from './loftbox.js?v=d118';
-import {build} from './tv.js?v=d118';
-import {relink} from './talk.js?v=d118';
+import {clone,findItem,layout,fmt} from '../site/parse.js?v=s127';
+import {ceiling} from './loftbox.js?v=d119';
+import {build} from './tv.js?v=d119';
+import {relink} from './talk.js?v=d119';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const end=it=>(it.lift||0)+(it.h||0),roof=r=>r.rh??ceiling(r);
 function drop(st,v,top){ const c=clone(st),r=c.rooms[0],b=clone(r),R=roof(r),old=r.h??R,F=R-v,f=x=>fmt(x,st.unit),near=x=>Math.abs(x-old)<1.1||Math.abs(x-R)<1.1; for(const it of r.items){ if(it.h==null&&!it.tv) continue; if(it.tv){ const t=it.tv; if(t.th&&t.top&&t.top!=='no'&&(near(t.lin+t.th)||t.lin+t.th>F)) t.th=Math.max(4,F-t.lin); continue; } if(it.rp||it.type==='beam') continue; const y=it.rc?it.lift??84:it.lift||0; if(y<F-4&&(near(y+it.h)||y+it.h>F+.05)) it.h=F-y; }

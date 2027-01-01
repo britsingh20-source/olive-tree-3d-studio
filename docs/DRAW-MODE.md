@@ -920,3 +920,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 126
 
 - "Ivory and wood" is now "Marble and louver TV design": an ivory marble panel with gold veins in front of a brown louver, light around it, a wall light, lit shelves, ivory drawers and a glass centre. It changes only the look: base box, ledge, lintel, display box and louver keep the sizes he gave, and the ledge stays.
+
+## Version 127
+
+- Marble and louver TV design: the marble runs over the whole width of the panelling. No louver and no wall light at the side; the louver shows only above and below the marble and above the ledge.
