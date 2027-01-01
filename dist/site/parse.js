@@ -257,7 +257,9 @@ export function freeFront(r,it){ const w=it.w,all={a:0,b:w}; if(it.x==null||!(w>
   for(const o of r.items){ if(o===it||o.nb||o.x==null||!(o.w>0)||F(o.wall)===F(it.wall)||(o.lift??0)>(o.type==='floorbox'?30:12)||!['floorbox','wardrobe','tall','pantry','boxunit','crockery','shoe','pooja','study','tvunit','base','partition','dresser','fridge'].includes(o.type)) continue; const c=box(o,o.d??TYPES[o.type].d),near={back:[c.z0-q.z1,c.z1-q.z1],left:[c.x0-q.x1,c.x1-q.x1],right:[q.x0-c.x1,q.x0-c.x0],front:[q.z0-c.z1,q.z0-c.z0]}[it.wall]; if(near[0]>4||near[1]<3) continue; const e={back:[c.x0-q.x0,c.x1-q.x0],left:[q.z1-c.z1,q.z1-c.z0],right:[c.z0-q.z0,c.z1-q.z0],front:[q.x1-c.x1,q.x1-c.x0]}[it.wall]; if(Math.min(e[1],w)-Math.max(e[0],0)>1) used.push(e); }
   let at=0,best=null; for(const [a,b] of [...used.sort((p,q)=>p[0]-q[0]),[w,w]]){ if(a-at>5&&(!best||a-at>best.b-best.a)) best={a:at,b:Math.min(a,w)}; at=Math.max(at,b); } return best||all; }
 // Shutters of a wardrobe or floor box, one by one. L, R: that end is in a corner, beside a unit on the next wall. cl, cr: a 2 inch dummy there. dh: the handle side of each shutter.
-export const DUMMY=2,hasDoors=it=>it.type==='wardrobe'?!!(it.wb&&it.wsh):it.type==='wallbox'?openBox(it)&&!!it.of:it.type==='floorbox'&&!it.fd;
+export const DUMMY=2,hasDoors=it=>it.type==='wardrobe'?!!(it.wb&&it.wsh&&!it.sd):it.type==='wallbox'?openBox(it)&&!!it.of:it.type==='floorbox'&&!it.fd;
+// sliding shutters of a wardrobe (sd): two, or three on a long one
+export const slides=(it,w)=>it.dc||(w>84?3:2);
 // shelves of each section of an open box, from left to right
 // front of a floor box, section by section: s shutter, g glass shutter, d drawers. Null when all are the same
 export const boxKinds=(r,it)=>{ if(it.type!=='floorbox'||!it.fk||it.fd) return null; const n=doorsOf(r,it).n; return it.fk.length===n?[...it.fk]:null; };

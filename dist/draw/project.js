@@ -1,5 +1,5 @@
 // A project is one home: Kitchen, Dining, Bedroom... Each room stays one drawing; the project only groups them.
-import {summary} from '../site/parse.js?v=s108';
+import {summary} from '../site/parse.js?v=s109';
 export const roomOf=s=>s.rooms[0];
 export const roomsIn=(db,id)=>db.filter(s=>s.proj===id).sort((a,b)=>(a.made??0)-(b.made??0));
 export const loose=db=>db.filter(s=>!s.proj);
@@ -22,3 +22,11 @@ export async function unpackProject(t,safe){ let b=un64(t.slice(1)); if(t[0]==='
 
 // a short link, #f=<file>.<key>: the project lies locked (AES-GCM) in plans/, and only the key in the link opens it
 export async function openLocked(t){ const [id,key]=t.split('.'); if(!/^[a-z0-9]{4,20}$/.test(id||'')||!/^[A-Za-z0-9]{16,40}$/.test(key||'')) throw new Error('link'); const r=await fetch(new URL('plans/'+id+'.bin',import.meta.url),{cache:'no-store'}); if(!r.ok) throw new Error('file'); const b=new Uint8Array(await r.arrayBuffer()),k=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)),'AES-GCM',false,['decrypt']); return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))); }
+
+// a link that adds to a home he already has on the phone (#u=): rooms that are still empty get their units, a room he made keeps every unit and only takes the look (th).
+// Nothing he drew is removed. What was there before is kept under olive-draw-before.
+export function mergeProject(o,db,homes,uid,openings,clean){ const has=p=>roomsIn(db,p.id).filter(s=>roomOf(s).items.length).length,H=homes.filter(h=>h.name.replace(/ \(copy\)$/,'')===o.name).sort((a,b)=>has(b)-has(a))[0]; const ivory='#e8dcc8';
+  if(!H){ const id=uid(),p={id,name:o.name}; o.rooms.forEach((r,i)=>{ r.key='k'+uid(); r.proj=id; r.made=i+1; r.at=Date.now(); }); p.plan=planBack(o.plan,o.rooms); if(p.plan?.ex) for(const r of o.rooms) if(!r.rooms[0].op){ const m=openings(clean(p.plan,o.rooms),r); if(m.length) r.rooms[0].op=m; } return {db:[...o.rooms,...db],homes:[p,...homes],id,keys:o.rooms.map(r=>r.key),text:o.name+' opened with the bedrooms'}; }
+  const mine=roomsIn(db,H.id); try{ localStorage.setItem('olive-draw-before',JSON.stringify({home:H,rooms:mine})); }catch{} const full=[],look=[],kept=[],idx=[]; for(const n of o.rooms){ const s=mine.find(m=>roomOf(m).name.toLowerCase()===roomOf(n).name.toLowerCase()); if(!s) continue; const a=roomOf(s),b=roomOf(n); if(b.items.length&&a.items.length){ kept.push(a.name); continue; } if(!b.th) continue; a.th=b.th; idx.push(mine.indexOf(s)); if(b.items.length){ a.items=b.items; for(const k of ['h','rh','fc','fn']) if(b[k]!=null) a[k]=b[k]; if(b.op) a.op=b.op; s.seq=1+Math.max(...a.items.map(i=>i.id)); s.target=null; full.push(a.name); } else { for(const i of a.items) if(i.type==='wallbox'&&i.mc) i.mc={...i.mc,n:'Ivory',c:ivory}; look.push(a.name); } s.at=Date.now(); }
+  if(H.plan?.ex&&o.plan?.ex?.wins) H.plan.ex.wins=o.plan.ex.wins; try{ const k='olive-walk-1:'+H.name,f=JSON.parse(localStorage.getItem(k)||'{}'); localStorage.setItem('olive-walk-before',JSON.stringify(f)); for(const q of Object.keys(f)) if(idx.some(i=>q.startsWith('r'+i+':'))) delete f[q]; localStorage.setItem(k,JSON.stringify(f)); }catch{}
+  const say=[full.length&&'Added: '+full.join(', '),look.length&&'New look: '+look.join(', ')+' (your units are not changed)',kept.length&&'Not touched, because you already have units there: '+kept.join(', ')].filter(Boolean).join('. '); return {db,homes,id:H.id,keys:mine.map(r=>r.key),text:say||'Nothing to add'}; }

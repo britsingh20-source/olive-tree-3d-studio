@@ -854,3 +854,9 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - False ceiling (`ceil.js`): asked once after the loft box, in the Add list, or spoken "false ceiling 9 inches". 9 inches, 1 foot, or at the top of the loft box. Loft, wardrobe, louver and panelling that went up to the ceiling end there. Room fields `rh` roof, `fc` drop, `h` finished ceiling, `fn` not wanted. The walk shows it.
 - Entrance arch: in a room with a plan it stands in the wall, in an opening of the plan (`wo:1`) or in a new opening where he draws or taps (`wo:2`). The walk cuts the wall there and closes it above the arch.
 - "Wall panelling, wall by wall" (`panelwalk.js`): every free portion of the four walls is shown and asked, yes or no; below windows as well. Asked once by itself in a hall with three units or more (`pq`). The portion on show is a panel with `pt:1`, never saved as a real one.
+
+## Version 109: looks from the client's pictures, sliding wardrobes, a link that adds to a home
+- Room look `th`: `ivory` (fluted ivory, gold handles and glass frames, marble behind the TV with light on both sides, light in the open boxes) and `teak` (teak and cream). It stands in the walk wherever he has not chosen himself; `-` in the finishes is his own choice of plain.
+- False ceiling in the walk: a border all round, the middle up at the roof, light behind the edge.
+- Wardrobe `sd`: sliding shutters, two or three; `lk` A cream edge with wood centre, B wood edge with cream centre. Concrete loft `lt:1`: strip light below the slab.
+- `#u=<file>.<key>`: adds to the home of the same name on the phone. Empty rooms take their units, a room he made keeps every unit and only takes the look; a bedroom he has drawn is left alone. The state before is kept under `olive-draw-before`, the finishes under `olive-walk-before`.
