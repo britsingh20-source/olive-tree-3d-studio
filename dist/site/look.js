@@ -1,14 +1,14 @@
-import {czShelves,czLouver,LEDGE} from './parse.js?v=s130';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s131';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s130';
+import {boxCells,boxSecs} from './parse.js?v=s131';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
 // the marble and louver TV design (pz on every part of our TV unit, the layout stays the same): brown louver behind, a marble panel in front of it with light around, lit shelves, ledge, a glass centre in the base box
-const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.cz?(it.cz===2?PS:PI):it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
-for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz||it.cz?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz||it.cz?'':d(it); }
+const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pf?PW:it.cz?(it.cz===2?PS:PI):it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
+for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz||it.cz||it.pf?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz||it.cz||it.pf?'':d(it); }
 // the three fronts of its base box: glass in the centre and a drawer on both sides, or all drawers (pd 1), or all glass (pd 2)
 export const pzF=it=>it.pd===1?'ddd':it.pd===2?'ggg':'dgd';
 // half-round wood panel, a louver and shelves, without any light: shelves that stand one left, one right (see czShelves). add(…, 1 or 2): the half-round shape, flat side left or right
@@ -16,7 +16,15 @@ function czDraw(it,g,add,c){ const {w,h,d}=g,b=it.cb||0,H=h-b,R=it.cs==='r',X=(x
   if(L){ add(L,H,.3,X(0,L),b,d,PD); const n=Math.max(3,Math.round(L/2.1)),q=L/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,X(0,L)+i*q+q*.15,b,d+.3,it.cz===2?c:PS); }
   if(it.cz!==2){ const W=w-L,mw=W*.62,mh=H*.78; add(mw,mh,1,X(L+.3,mw),b+(H-mh)/2,d,PW,R?2:1); }
   for(const q of czShelves(it)) add(q.w,2,sl,q.x,q.y-2,it.cz===2?d+.4:d,PW); }
-export function pzDraw(it,g,add,c){ if(it.cz) return czDraw(it,g,add,c); if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
+// pergola with a shelf box (pf): posts left and right, in the middle a 9 inch deep box with a leaf panel above and below and three shelves, the upper and the lower one with slats and light behind. pfs: which side it opens to
+function pgDraw(it,g,add,c){ const P=pergola(it); if(!P) return; const {w,h,d}=g,b=h+1.5,H=P-2.5-b,B=w<40?0:Math.max(14,Math.min(18,w*.27)),x0=(w-B)/2,D=9,z0=(d-D)/2,F=it.pfs==='b',Z=(z,t)=>F?z0+D-z-t:z0+z,bk=(x,W,y,Hh,z,t,k,s)=>add(W,Hh,t,x,y,Z(z,t),k,s);
+  add(w,1.5,d,0,h,0,c); add(w,2.5,d,0,P-2.5,0,c); const side=(a,W)=>{ const n=Math.max(1,Math.round((W-1.5)/4.5)),q=(W-1.5)/n; for(let i=0;i<=n;i++) add(1.5,H,d,a+i*q,b,0,c); }; if(!B){ side(0,w); return; } side(0,x0-3); side(x0+B+3,x0-3);
+  add(1,H,D,x0,b,z0,c); add(1,H,D,x0+B-1,b,z0,c); for(const x of [x0-.35,x0+B]) add(.35,H,.6,x,b,d/2-.3,LT); const W=B-2,X=x0+1,lf=Math.max(7,H*.17),sh=(H-2*lf)/3,Y=[b,b+lf,b+lf+sh,b+lf+2*sh,b+lf+3*sh,b+H]; bk(x0+1,W,b,H,D-.5,.5,c);
+  Y.forEach(y=>bk(X,W,Math.min(y,b+H-.9),.9,0,D-.6,c));
+  for(const i of [0,4]){ const y=Y[i]+.9,q=Y[i+1]-y; bk(X,W,y,q,2.2,.5,'e#f6e7c8'); bk(X+W*.06,W*.88,y+.1,q-.4,1.6,.6,c,3); }
+  for(const i of [1,3]){ const y=Y[i]+.9,q=Y[i+1]-y; bk(X,W,y,q,D-.7,.2,'e#ffe6b0'); const n=Math.round(W/1.8),p=W/n; for(let k=0;k<n;k++) bk(X+k*p+p*.22,p*.56,y,q,D-1.6,.8,c); }
+  { const y=Y[2]+.9,q=Y[3]-y; bk(X,W,y,q,D-.8,.3,PI); bk(X+W/2-1,2,y+q-.25,.25,3,2,LT); } }
+export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.cz) return czDraw(it,g,add,c); if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
   if(it.type==='tvunit'){ add(w+.6,1.4,d+.5,-.3,h-1.3,0,PW); const F=pzF(it),q=w/3; [...F].forEach((f,i)=>{ if(f==='g'){ add(q-3,.3,.6,i*q+1.5,h-2.4,1,LT); fall(i*q+1,h-2.5,q-2,h-4,.45); if(i===1) add(Math.min(15,q-6),2.2,8,w/2-Math.min(15,q-6)/2,.8,3,'#202326'); } }); if(g.y>3){ add(w-6,.3,.6,3,-.3,2,LT); fall(2,-.3,w-4,g.y-.4,.6); } return; }
   if(it.type==='display'){ const k=it.shelves??3,S=h/(k+1); add(w-1.4,h-1.4,.1,.7,.7,.32,c); for(let i=1;i<=k+1;i++){ const y=i>k?h-.75:S*i-.4; add(w-2.4,.3,.6,1.2,y-.3,1.2,LT); fall(.8,y-.1,w-1.6,S*.8,.5); } return; }
   if(it.rp==='ledge') return;

@@ -1,23 +1,23 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s130';
-import {question,choose,answer} from '../site/advise.js?v=s130';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d122';
-import {tvAsk,tvOld,tvMore,pzMore,pzBox,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d122';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d122';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d122';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d122';
-import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d122';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d122';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d122';
-import {lookAsk,lookAct,lookStart} from './looks.js?v=d122';
-import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d122';
-import {panelAsk,panelAct,panelStart,panelDue,dropShown,czAct} from './panelwalk.js?v=d122';
-import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d122';
-import {floatAsk,floatMore,floatSaid} from './float.js?v=d122';
-import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d122';
-import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d122';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d122';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d122';
+import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s131';
+import {question,choose,answer} from '../site/advise.js?v=s131';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d123';
+import {tvAsk,tvOld,tvMore,pzMore,pzBox,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d123';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d123';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d123';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d123';
+import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d123';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d123';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d123';
+import {lookAsk,lookAct,lookStart} from './looks.js?v=d123';
+import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d123';
+import {panelAsk,panelAct,panelStart,panelDue,dropShown,czAct} from './panelwalk.js?v=d123';
+import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d123';
+import {floatAsk,floatMore,floatSaid} from './float.js?v=d123';
+import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d123';
+import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d123';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d123';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d123';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -281,7 +281,7 @@ const no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const PERG=/p[aeu]r+[aeiou]*g[aeou]+l+[ae]|\bgola\b/;
 function setPerg(s,id,v){ const f=v=>fmt(v,s.unit),r=room(s),it=findItem(s,id); if(v>0&&!(v>it.h+6)) return no(s,'The partition wall is already '+f(it.h)+' high. Say a bigger height from the floor.'); if(v>0&&r.h!=null&&v>r.h+.05) return no(s,'The roof is only '+f(r.h)+' high.'); if(v>144) return no(s,'Please check that height: '+f(v)+'.'); const c=clone(s); for(const y of group(room(c),findItem(c,id))) if(y.type==='partition'){ y.pg=v||null; y.pga=0; } c.target=id; return done(c,v?'Pergola partition: '+f(v-it.h)+' high, up to '+f(v)+' from the floor':'Pergola partition removed'); }
 function pergAsk(s,it){ const f=v=>fmt(v,s.unit),set=(st,v)=>setPerg(st,it.id,v); return {id:it.id+'pergh',kind:'num',on:it.id,mark:{id:it.id},pop:true,text:'Pergola partition: up to what height from the floor?',say:'Pergola up to what height from the floor?',set,opts:[[LINTEL,'lintel level'],[78,''],[90,''],[96,'']].filter(([v])=>v>it.h+6).map(([v,d])=>act(f(v),d,v===LINTEL?/lintel/:/^$/,st=>set(st,v)))}; }
-const pergMore=it=>{ if(it.type!=='partition'||it.h==null) return []; const ask1=st=>{ const c=clone(st); findItem(c,it.id).pga=1; c.target=it.id; return done(c); }; return pergola(it)?[act('Change the pergola height','up to '+fmt(it.pg)+' now',/pergola.*(height|change)|(height|change).*pergola/,ask1),act('Remove the pergola','keep the wall',/remove.*pergola|no pergola/,st=>setPerg(st,it.id,0))]:it.h+6<LINTEL?[act('Pergola partition on top','up to the lintel, '+fmt(LINTEL),PERG,st=>setPerg(st,it.id,LINTEL))]:[]; };
+const pergMore=it=>{ if(it.type!=='partition'||it.h==null) return []; const ask1=st=>{ const c=clone(st); findItem(c,it.id).pga=1; c.target=it.id; return done(c); }; const pf=(l,d,re,fn,m)=>act(l,d,re,st=>{ const c=clone(st),x=findItem(c,it.id); fn(x); c.target=it.id; return done(c,m); }); return pergola(it)?[act('Change the pergola height','up to '+fmt(it.pg)+' now',/pergola.*(height|change)|(height|change).*pergola/,ask1),act('Remove the pergola','keep the wall',/remove.*pergola|no pergola/,st=>setPerg(st,it.id,0)),...(it.pf?[pf('Turn the shelves','to the other side',/turn|other side/,x=>{x.pfs=x.pfs==='b'?'f':'b';},'The shelves open to the other side'),pf('Plain pergola','only posts',/plain|only posts/,x=>{x.pf=0;},'Plain pergola')]:[pf('Pergola with shelf box','posts, leaf panels, 3 shelves',/shel|leaf/,x=>{x.pf=1;x.pfs??='f';},'Pergola with shelf box')])]:it.h+6<LINTEL?[act('Pergola partition on top','up to the lintel, '+fmt(LINTEL),PERG,st=>setPerg(st,it.id,LINTEL))]:[]; };
 // ---------- living hall: wall panelling, and the floor box ----------
 const boxBelow=(r,p)=>r.items.find(b=>b.type==='floorbox'&&!b.fl&&b.wall===p.wall&&!(b.off>6)&&b.x!=null&&b.w!=null&&b.h!=null&&Math.min(b.x+b.w,p.x+p.w)-Math.max(b.x,p.x)>1);
 function hallAsk(s,r,it){ const f=v=>fmt(v,s.unit),B={on:it.id,mark:{id:it.id},pop:true},P=it.type==='panel',N=P?'Wall panelling':'Floor box',put=(st,o,m)=>{ const c=clone(st),b=clone(room(c)),x=findItem(c,it.id); for(const y of P?[x]:group(room(c),x).filter(y=>!('h' in o)||!!y.fl===!!x.fl)){ Object.assign(y,o); if(y.drawn) for(const k of Object.keys(o)) y.drawn[k]=0; } c.target=x.id; if(!P&&x.grp) relink(c,b); return done(c,m); };

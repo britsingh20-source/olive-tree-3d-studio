@@ -1,7 +1,7 @@
 // Inside an open box: shelves (horizontal), vertical partitions, and a front with glass or HDHMR shutters.
 // os: shelves, ov: vertical partitions, oc: shelves of each section when they differ (one digit each), of: front, 'g' glass, 'h' HDHMR, else open. oq, oi: what is being asked.
 // cf: a front for each section by itself, one letter each (o open, g glass, h HDHMR), always one single shutter. ch: its handle side, l or r. og: the kind he already said.
-import {clone,findItem,fmt,openBox,itemName,boxFronts,boxSecs,inBox,cornerLedge,FREE,tokenize} from '../site/parse.js?v=s130';
+import {clone,findItem,fmt,openBox,itemName,boxFronts,boxSecs,inBox,cornerLedge,FREE,tokenize} from '../site/parse.js?v=s131';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 const change=(id,fn,m)=>st=>{ const c=clone(st),x=findItem(c,id); fn(x); c.target=id; return done(c,...(m?[m]:[])); },many=(n,w)=>n+' '+w+(n===1?'':w==='shelf'?'':'s'),shelves=n=>n?n===1?'1 shelf':n+' shelves':'no shelf',walls=n=>n?many(n,'partition'):'no partition';
 const FRONT={g:'glass shutters',h:'HDHMR shutters'},shelfText=x=>x.oc?.length===(x.ov||0)+1?[...x.oc].join(', ')+' shelves, section by section':shelves(x.os||0);

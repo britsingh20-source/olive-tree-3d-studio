@@ -939,3 +939,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 
 - "TV wood" is the first TV wood again (g#b98450), on the TV unit, the half-round design and the mica list. Rooms saved with the version 129 colour change by themselves.
 - Half-round design of the wall panelling: no lights.
+
+## Version 131
+
+- Pergola → "Pergola with shelf box": wood posts left and right, in the middle a 9 inch deep box with a leaf panel above and below and 3 shelves, slats with light behind two of them (`it.pf`). "Turn the shelves" opens it to the other side (`it.pfs`), "Plain pergola" goes back. Size, wall and height stay.
