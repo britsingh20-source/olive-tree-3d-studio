@@ -1,7 +1,7 @@
 // A small picture of one unit in its room: only that unit has colour, everything else is grey and see-through, so nothing hides it.
 import * as T from 'three';
-import {layout,TYPES} from '../site/parse.js?v=s119';
-import {buildRoom,disposeRoom} from '../site/model.js?v=s119';
+import {layout,TYPES} from '../site/parse.js?v=s120';
+import {buildRoom,disposeRoom} from '../site/model.js?v=s120';
 let R=null,broken=false;
 const grey=new T.MeshStandardMaterial({color:'#c9c7c1',roughness:1,transparent:true,opacity:.34,depthWrite:false}),floor=new T.MeshStandardMaterial({color:'#e7e3da',roughness:1}),wall=new T.MeshStandardMaterial({color:'#f3f1ec',roughness:1}),thin=new T.LineBasicMaterial({color:'#b4b1a9',transparent:true,opacity:.6}),edge=new T.LineBasicMaterial({color:'#e85d00',depthTest:false}),fill=new T.MeshBasicMaterial({color:'#ff8a1f',transparent:true,opacity:.1,depthWrite:false});
 for(const m of [grey,floor,wall,thin,edge,fill]) m.userData.keep=true;

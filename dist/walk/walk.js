@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s119';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s119';
-import {buildRoom} from '../site/model.js?v=s119';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d111';
-import {toRect} from '../draw/shape.js?v=d111';
-import {MICA} from '../draw/mica.js?v=d111';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d111';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s120';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s120';
+import {buildRoom} from '../site/model.js?v=s120';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d112';
+import {toRect} from '../draw/shape.js?v=d112';
+import {MICA} from '../draw/mica.js?v=d112';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d112';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -77,8 +77,8 @@ function grip(hd,lf,put){ const [t,c]=hd.split(':'),z=lf.z+.7,door=lf.k==='door'
   if(!door){ const w=t==='l'?lf.w*.7:t==='k'?1.3:Math.min(6,lf.w*.4),y=lf.y+lf.h*(lf.k==='pull'?.8:.7); return put(x-w/2,y,z+.5,w,t==='k'?1.3:.45,.5,c),put(x-w*.4,y+.1,z,.4,.25,.6,c),put(x+w*.4-.4,y+.1,z,.4,.25,.6,c); }
   const h=t==='l'?Math.min(lf.h*.72,48):t==='k'?1.3:Math.min(6,lf.h*.4),y=t==='l'?lf.y+(lf.h-h)/2:low?lf.y+lf.h*.5-h/2:top?lf.y+1.6:lf.y+lf.h-1.6-h; put(x,y,z+.55,t==='k'?1.3:.5,h,.5,c); if(t==='k') put(x+.4,y+.4,z,.5,.5,.6,c); else for(const v of [.1,.88]) put(x+.12,y+h*v,z,.28,.35,.6,c); }
 // a chimney that stands too high or too low above the slab: cr = the right range in inches, chosen for this home. The sign goes by itself when the height is right
-function chimGap(r,it){ if(it.type!=='top'||!Array.isArray(it.cr)||it.lift==null) return null; const p=it.parts?.find(p=>p.t==='chimney'),b=r.items.find(i=>i.id===it.above); if(!p||b?.h==null) return null; const v=Math.round(it.lift-b.h-(b.sl??4)); return {v,lo:it.cr[0],hi:it.cr[1],x:p.x||0,w:p.w,bad:v<it.cr[0]||v>it.cr[1]}; }
-function caution(q,M){ const G=new T.Group(); G.matrixAutoUpdate=false; G.matrix.copy(M); const W=46,H=25,t=tex(920,500,(c,w,h)=>{ c.fillStyle='#111'; c.fillRect(0,0,w,h); c.fillStyle='#ffce1f'; c.fillRect(14,14,w-28,h-28); c.fillStyle='#111'; c.beginPath(); c.moveTo(135,70); c.lineTo(240,255); c.lineTo(30,255); c.closePath(); c.fill(); c.fillStyle='#ffce1f'; c.textAlign='center'; c.font='900 150px Arial, sans-serif'; c.fillText('!',135,238); c.fillStyle='#111'; c.textAlign='left'; c.font='900 118px Arial, sans-serif'; c.fillText('CAUTION',275,150); c.font='700 62px Arial, sans-serif'; c.fillText('Chimney height',275,235); c.textAlign='center'; c.font='900 84px Arial, sans-serif'; c.fillText('Here: '+q.v+'" from slab',w/2,352); c.font='900 72px Arial, sans-serif'; c.fillStyle='#b3170c'; c.fillText('Should be '+q.lo+'" to '+q.hi+'"',w/2,446); }); t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
+function chimGap(r,it){ if(it.type!=='top'||!Array.isArray(it.cr)||it.lift==null) return null; const p=it.parts?.find(p=>p.t==='chimney'),b=r.items.find(i=>i.id===it.above); if(!p||b?.h==null) return null; const v=Math.round(it.lift-b.h-(b.sl??4)); return {v,lo:it.cr[0],hi:it.cr[1],x:p.x||0,w:p.w,left:(it.x||0)+(p.x||0),bad:v<it.cr[0]||v>it.cr[1]}; }
+function caution(q,M){ const G=new T.Group(); G.matrixAutoUpdate=false; G.matrix.copy(M); const W=q.left>32&&q.left<55?q.left-9:46,H=W*25/46,t=tex(920,500,(c,w,h)=>{ c.fillStyle='#111'; c.fillRect(0,0,w,h); c.fillStyle='#ffce1f'; c.fillRect(14,14,w-28,h-28); c.fillStyle='#111'; c.beginPath(); c.moveTo(135,70); c.lineTo(240,255); c.lineTo(30,255); c.closePath(); c.fill(); c.fillStyle='#ffce1f'; c.textAlign='center'; c.font='900 150px Arial, sans-serif'; c.fillText('!',135,238); c.fillStyle='#111'; c.textAlign='left'; c.font='900 118px Arial, sans-serif'; c.fillText('CAUTION',275,150); c.font='700 62px Arial, sans-serif'; c.fillText('Chimney height',275,235); c.textAlign='center'; c.font='900 84px Arial, sans-serif'; c.fillText('Here: '+q.v+'" from slab',w/2,352); c.font='900 72px Arial, sans-serif'; c.fillStyle='#b3170c'; c.fillText('Should be '+q.lo+'" to '+q.hi+'"',w/2,446); }); t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
   const o=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:t,toneMapped:false})); o.position.set(q.x-W/2-7,H/2+5,1.2); G.add(o); const red=new T.MeshBasicMaterial({color:'#d3211a',toneMapped:false}),bar=(w,h,x,y)=>{ const m=new T.Mesh(UNIT,red); m.scale.set(w,h,.5); m.position.set(x,y,1.6); G.add(m); },x=q.x-3; bar(.9,q.v,x,-q.v/2); bar(6,.9,x,-.5); bar(6,.9,x,-q.v+.5);
   const l=tex(256,128,(c,w,h)=>{ c.fillStyle='#d3211a'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; c.textAlign='center'; c.font='900 96px Arial, sans-serif'; c.fillText(q.v+'"',w/2,98); }); l.wrapS=l.wrapT=T.ClampToEdgeWrapping; const n=new T.Mesh(new T.PlaneGeometry(10,5),new T.MeshBasicMaterial({map:l,toneMapped:false})); n.position.set(x,-q.v*.78,2.2); G.add(n); G.traverse(m=>{ m.userData.sign=1; }); return G; }
 // things only the walk needs: a shelf behind the doors, plates in the rack, the television
