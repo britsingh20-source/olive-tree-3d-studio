@@ -259,6 +259,8 @@ export function freeFront(r,it){ const w=it.w,all={a:0,b:w}; if(it.x==null||!(w>
 // Shutters of a wardrobe or floor box, one by one. L, R: that end is in a corner, beside a unit on the next wall. cl, cr: a 2 inch dummy there. dh: the handle side of each shutter.
 export const DUMMY=2,hasDoors=it=>it.type==='wardrobe'?!!(it.wb&&it.wsh):it.type==='wallbox'?openBox(it)&&!!it.of:it.type==='floorbox'&&!it.fd;
 // shelves of each section of an open box, from left to right
+// front of a floor box, section by section: s shutter, g glass shutter, d drawers. Null when all are the same
+export const boxKinds=(r,it)=>{ if(it.type!=='floorbox'||!it.fk||it.fd) return null; const n=doorsOf(r,it).n; return it.fk.length===n?[...it.fk]:null; };
 // front of each section: o open, g glass, h HDHMR
 export const boxFronts=it=>{ const m=(it.ov||0)+1; return it.cf?.length===m?[...it.cf]:Array(m).fill(it.of||'o'); };
 export const boxCells=it=>{ const m=(it.ov||0)+1; return it.oc?.length===m?[...it.oc].map(Number):Array(m).fill(it.os||0); };

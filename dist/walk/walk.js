@@ -1,12 +1,12 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s101';
-import {buildRoom} from '../site/model.js?v=s101';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d93';
-import {toRect} from '../draw/shape.js?v=d93';
-import {MICA} from '../draw/mica.js?v=d93';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d93';
+import {layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s102';
+import {buildRoom} from '../site/model.js?v=s102';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d94';
+import {toRect} from '../draw/shape.js?v=d94';
+import {MICA} from '../draw/mica.js?v=d94';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d94';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------

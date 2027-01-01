@@ -821,3 +821,9 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - Spoken: "last section glass shutter", "section 2 HDHMR shutter", "one glass shutter". A tapped section also takes its own number of shelves.
 - Quotation: only that section is charged as a glass or HDHMR shutter, on a line of its own.
 - Fields: `cf` front of each section (`o`, `g`, `h`), `ch` handle side of each.
+
+## Version 102: TV unit over a window, glass centre below the TV
+- "Extend the TV unit": up to the window, close 1, 2 or all window panels (a panel is about 2 feet, as drawn in the walk), or a spoken size. It stops before the next unit. Panelling, ledge, louver and the floor box that ended with the TV go along. Code: `dist/draw/tvwide.js`.
+- Then the front of the box below is asked: glass centre with drawers left and right, glass centre with shutters left and right, all shutters, all drawers. Same under "Glass in the centre" of any floor box. One tapped shutter can be made glass, drawers or HDHMR.
+- Quotation: the glass is taken out of the box front and has its own line at the glass shutter rate; the partitions beside the glass and the drawers are counted in the box.
+- Field `fk` on a floor box: one letter for each section (`s`, `g`, `d`).

@@ -1,5 +1,6 @@
 // Olivetree's TV wall, floor to ceiling: 4 in skirting gap, base box 1 ft high and 16 in deep, wood panelling up to the lintel with a ledge 10 in below it, then PVC louver or header panel. Display boxes at the side in some.
-import {clone,create,findItem,fmt} from '../site/parse.js?v=s101';
+import {clone,create,findItem,fmt} from '../site/parse.js?v=s102';
+import {centre} from './doors.js?v=d94';
 export const TV={gap:4,box:12,deep:16,ledge:9,board:1,below:10};
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 // all parts are made again from the answers, so a new width or lintel changes every one of them
@@ -17,8 +18,8 @@ export function tvOver(r,b){ if(b?.type!=='floorbox'||b.off>6||b.x==null) return
 // which end of this side is in the corner of its L: that end never moves
 const cornerEnd=(r,b)=>{ const o=b.after!=null?r.items.find(x=>x.id===b.after):b.grp?r.items.find(x=>x.after===b.id):null; return !o||o.wall===b.wall?null:RIGHT[b.wall]===o.wall?'b':'a'; };
 export function tvSpan(r,b,t=tvOver(r,b)){ if(!t) return null; const c=cornerEnd(r,b),a=c==='a'?b.x:t.x,e=c==='b'?b.x+b.w:t.x+t.w; return e-a>=18?{x:a,w:e-a,c}:null; }
-export function fitTV(r,b){ const q=tvSpan(r,b); if(!q) return false; if(b.w==null||Math.abs(q.w-b.w)>.05) b.dc=null; b.x=q.x; b.w=q.w; b.tf=1; b.drawn={...b.drawn,w:0}; if(b.fs) b.fs=null; return true; }
-export function fitAll(r,before){ for(const b of r.items) if(b.tf===1){ const o=before?.items.find(x=>x.id===b.id),t=tvOver(r,b); if(!t){ delete b.tf; continue; } if(o&&o.tf===1&&(o.w!==b.w||o.x!==b.x)) b.tf=0; } }
+export function fitTV(r,b){ const q=tvSpan(r,b); if(!q) return false; const ch=b.w==null||Math.abs(q.w-b.w)>.05; if(ch) b.dc=null; b.x=q.x; b.w=q.w; if(ch&&b.fk) centre(r,b,b.fk[0]==='g'?'s':b.fk[0]); b.tf=1; b.drawn={...b.drawn,w:0}; if(b.fs) b.fs=null; return true; }
+export function fitAll(r,before){ for(const b of r.items) if(b.tf===1){ const o=before?.items.find(x=>x.id===b.id),t=tvOver(r,b); if(!t){ delete b.tf; continue; } const q=tvSpan(r,b,t); if(o&&o.tf===1&&(o.w!==b.w||o.x!==b.x)&&!(q&&Math.abs(q.w-b.w)<.5&&Math.abs(q.x-b.x)<.5)) b.tf=0; } }
 export const refit=r=>{ for(const b of r.items) if(b.tf===1) fitTV(r,b); };
 // lengths are told from the wall corner, like the TV unit itself; of an L the other side may stand in that corner (off)
 const wallLen=(r,b)=>['back','front'].includes(b.wall)?r.l:r.w,offOf=(r,b,q)=>q.c==='a'?b.x:q.c==='b'?wallLen(r,b)-b.x-b.w:0;
