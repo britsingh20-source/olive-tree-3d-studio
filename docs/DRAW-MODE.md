@@ -904,3 +904,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 - TV unit → "Ivory and wood TV design": ivory panel lifted off the wall with a light behind it, a wood louver strip down to the floor, open lit shelves on the right, a wood top and 3 drawers. "Our usual TV design" goes back. Works in Draw, in the walk and in the quotation lines (`it.pz`).
 - Wall box with a mirror on its door (`it.mr`), floor box with a closed dummy at its far end (`it.cd`).
 - An update link (`#u=`) without extra plan data now leaves the plan's extras as they are, and clears the old walk colours of a TV unit that got the new design.
+
+## Version 123
+
+- Ivory and wood TV design: the base box now has 3 glass shutters with light inside. "TV box: drawers" brings the 3 drawers back (`it.pd`). The louver strip stops at the base box, nothing below it.

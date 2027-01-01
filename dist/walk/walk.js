@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s122';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra,pzC,pzDraw} from '../site/look.js?v=s122';
-import {buildRoom} from '../site/model.js?v=s122';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d114';
-import {toRect} from '../draw/shape.js?v=d114';
-import {MICA} from '../draw/mica.js?v=d114';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d114';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s123';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra,pzC,pzDraw} from '../site/look.js?v=s123';
+import {buildRoom} from '../site/model.js?v=s123';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d115';
+import {toRect} from '../draw/shape.js?v=d115';
+import {MICA} from '../draw/mica.js?v=d115';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d115';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -50,7 +50,7 @@ function trays(lf,B,inv,dp,col){ // what is inside a drawer or a pull-out
   if(lf.k==='basket'){ const h=lf.h*.58,c='#a9773f',e='#7c5328',W=lf.w-2.2,D=Math.min(L,18); add(W,.6,D,1.1,1.4,-.4,c); add(W,h,.7,1.1,1.4,-.4,c); add(W,h,.7,1.1,1.4,-.4-D+.7,c); add(.7,h,D,1.1,1.4,-.4,c); add(.7,h,D,1.1+W-.7,1.4,-.4,c); for(let i=0;i<5;i++){ const y=1.4+h*(i+.5)/5; add(W+.3,.3,D+.3,.95,y,-.25,e); } add(W+.5,.8,1,.85,1.2+h,-.2,e); add(W-1.4,h-.4,D-1.4,1.8,1.7,-1.1,'#5a3c1e'); }
   if(lf.k==='pull') for(const y of [.06,.4,.7]){ const Y=lf.h*y+1,wd=lf.w-2.6; add(wd,.4,L,1.3,Y,0,S); add(.3,2.4,L,1.3,Y,0,S); add(.3,2.4,L,1.3+wd-.3,Y,0,S); const n=Math.floor(L/4); for(let i=0;i<n;i++) if(lf.t==='pan'){ if(i%2===0) add(Math.min(wd-1,9),2.6,6,1.3+(wd-Math.min(wd-1,9))/2,Y+.5,-.8-i*4,'#3a3d3e'); } else add(Math.min(3,wd-1),lf.h*.2,2.8,1.3+(wd-3)/2,Y+.4,-.8-i*4,['#c98f2b','#e6dfc8','#7d8f5a','#a8482f'][i%4]); } }
 const UNIT=new T.BoxGeometry(1,1,1);
-function room(s){ const r=s.rooms[0],p=plan.rooms[s.key]; if(!p) return; const q={...r,th:null,items:r.items.map(i=>({...i,pz:0,mc:{c:NONE}}))},lay=layout(q); for(const g of lay.items) if(g.it.h==null||g.it.d==null&&!TYPES[g.it.type].need.includes('d')) g.d=g.d||1; const M=buildRoom(q,lay,{sizes:false}),G=new T.Group(); G.rotation.y=-p.r*Math.PI/2; const [ox,oz]=toWorld(s,p,0,0); G.position.set(ox,0,oz); G.add(M.root); G.updateMatrixWorld(true);
+function room(s){ const r=s.rooms[0],p=plan.rooms[s.key]; if(!p) return; const q={...r,th:null,items:r.items.map(i=>({...i,pz:0,tg:i.pz&&!i.pd&&i.type==='tvunit'?1:0,mc:{c:NONE}}))},lay=layout(q); for(const g of lay.items) if(g.it.h==null||g.it.d==null&&!TYPES[g.it.type].need.includes('d')) g.d=g.d||1; const M=buildRoom(q,lay,{sizes:false}),G=new T.Group(); G.rotation.y=-p.r*Math.PI/2; const [ox,oz]=toWorld(s,p,0,0); G.position.set(ox,0,oz); G.add(M.root); G.updateMatrixWorld(true);
   const out=new T.Group(),mine=[]; s.lay=lay;
   for(const c of M.root.children){ const id=c.userData.id; if(id==null) continue; const it=r.items.find(i=>i.id===id&&!['door','window'].includes(i.type)),g=lay.items.find(g=>g.it.id===id); if(!it||!g) continue; const B=new Bake(),by=new Map(),data={room:s,id},c0=c.matrixWorld;
     const part=x=>{ if(!it.parts?.some(p=>p.x!=null)||it.type!=='top') return ''; return partOf(it.parts.find(p=>p.x!=null&&x>=p.x-.2&&x<=p.x+p.w+.2)?.t); };

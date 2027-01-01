@@ -1,23 +1,23 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s122';
-import {question,choose,answer} from '../site/advise.js?v=s122';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d114';
-import {tvAsk,tvOld,tvMore,pzMore,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d114';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d114';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d114';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d114';
-import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d114';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d114';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d114';
-import {lookAsk,lookAct,lookStart} from './looks.js?v=d114';
-import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d114';
-import {panelAsk,panelAct,panelStart,panelDue,dropShown} from './panelwalk.js?v=d114';
-import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d114';
-import {floatAsk,floatMore,floatSaid} from './float.js?v=d114';
-import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d114';
-import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d114';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d114';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d114';
+import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s123';
+import {question,choose,answer} from '../site/advise.js?v=s123';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d115';
+import {tvAsk,tvOld,tvMore,pzMore,pzBox,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d115';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d115';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d115';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d115';
+import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d115';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d115';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d115';
+import {lookAsk,lookAct,lookStart} from './looks.js?v=d115';
+import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d115';
+import {panelAsk,panelAct,panelStart,panelDue,dropShown} from './panelwalk.js?v=d115';
+import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d115';
+import {floatAsk,floatMore,floatSaid} from './float.js?v=d115';
+import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d115';
+import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d115';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d115';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d115';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -261,7 +261,7 @@ function more(r,it,G){
   else { const has=r.items.filter(x=>x.rc||x.type==='loft'),wd=[...new Set(r.items.filter(x=>['wardrobe','tall','pantry','boxunit','crockery'].includes(x.type)).map(x=>x.wall))].filter(w=>!has.some(x=>x.wall===w)),ws=wd.length?wd:['back','left','right','front'].filter(w=>!has.some(x=>x.wall===w)); // the concrete loft of any room gets only shutters
     if(ws.length) K.push(act(has.length?'Loft on another wall':'Loft shutters','on the concrete slab',/loft|concrete/,st=>{const c=clone(st);room(c).loftq=[...ws];nextLoft(c);return done(c,'Loft');})); }
   { const k=(it.type==='base'||BLOCK.includes(it.type))&&behindCorner(r,slabsOf(r,it)); if(k&&(it.type==='base'||k.o.id===it.id)) K.unshift(act('S corner at the '+TYPES[k.o.type].label.toLowerCase().replace(' unit',''),'uses the corner behind it',/corner/,useCorner)); }
-  if(it.type==='tvunit') K.unshift(...(it.w!=null?[pzMore(it)]:[]),tvMore(it));
+  if(it.type==='tvunit') K.unshift(...(it.w!=null?[...pzBox(it),pzMore(it)]:[]),tvMore(it));
   const shown=it.type==='tvunit'?[...wideMore(r,it),...backMore(it),...boxMore(it)]:it.type==='floorbox'?[...floatMore(it),...frontMore(it),...fitMore(r,it)]:openBox(it)&&it.lift!=null?[...boxInside(it,r),...doorMore(it)]:[];
   if(it.type==='wallbox'&&it.lift!=null) { const row=underRow(r,it)?st=>{const c=clone(st);return toRow(c,it.id)?done(c,'Choose what comes inside'):no(st,'This box must be above the slab.');}:null,W=wallboxMore(it,'ft',row); if(row&&!openBox(it)) K.unshift(W.shift()); if(/colour/.test(W[0].label)) K.unshift(W.shift()); opts.unshift(...W); }
   if(canTurn(it)&&(it.type!=='wallbox'||it.lift!=null)) K.unshift(turnAct(it.id));
