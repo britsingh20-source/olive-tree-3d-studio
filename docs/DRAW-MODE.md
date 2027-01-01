@@ -848,3 +848,9 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - "Loft box" in the Add list of every room, and spoken "add loft box": plywood box with shutters on any wall, also above boxes and a window. Asked: wall, length, bottom height (above the window, or on top of the boxes), height (up to the ceiling when it is known), depth. Each can be changed later.
 - The free length stops at a wardrobe or panel that goes up to the ceiling. The ceiling is the room height, or else the top of the highest unit.
 - A loft on a concrete slab is still "Loft shutters". Quotation: full loft box at the loft rate. Field `lb`; code `dist/draw/loftbox.js`.
+
+## Version 108: strip light, false ceiling, arch in the wall, panelling wall by wall
+- Loft box: LED strip light below it (`lt:0` takes it away). Named in the quotation with its length, without a rate.
+- False ceiling (`ceil.js`): asked once after the loft box, in the Add list, or spoken "false ceiling 9 inches". 9 inches, 1 foot, or at the top of the loft box. Loft, wardrobe, louver and panelling that went up to the ceiling end there. Room fields `rh` roof, `fc` drop, `h` finished ceiling, `fn` not wanted. The walk shows it.
+- Entrance arch: in a room with a plan it stands in the wall, in an opening of the plan (`wo:1`) or in a new opening where he draws or taps (`wo:2`). The walk cuts the wall there and closes it above the arch.
+- "Wall panelling, wall by wall" (`panelwalk.js`): every free portion of the four walls is shown and asked, yes or no; below windows as well. Asked once by itself in a hall with three units or more (`pq`). The portion on show is a panel with `pt:1`, never saved as a real one.

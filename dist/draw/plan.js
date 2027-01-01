@@ -1,6 +1,6 @@
 // The house plan: finished rooms stand side by side, with doors between them. All lengths in inches, seen from above.
-import {layout,TYPES} from '../site/parse.js?v=s107';
-import {toRect} from './shape.js?v=d99';
+import {layout,TYPES} from '../site/parse.js?v=s108';
+import {toRect} from './shape.js?v=d100';
 export const WALL=4.5; // only for drawing the wall between two rooms
 export const SIDES=['back','right','front','left']; // clockwise from the top
 const R=s=>s.rooms[0], uni=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c);
