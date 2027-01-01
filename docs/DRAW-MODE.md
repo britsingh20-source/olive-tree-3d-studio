@@ -832,3 +832,8 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - A floor box offers "Make it a floating box": 8 inches clear from the floor, 1 foot high. Of an L he chooses only this side or the full L. The TV panelling above starts on top of the floating box. "Change the clearance" and "Put it on the floor" (its old height comes back).
 - Spoken: "floating box with 8 inch clearance and 1 feet height".
 - Fields: `fl`, `lift`, `fh`. Code: `dist/draw/float.js`.
+
+## Version 104: vertical partitions at his own sizes
+- "My own sizes" under the vertical partitions of an open box: each section from the left, one after another; what is left is the last section. In one sentence: "partition at 3 feet and 1.5 feet".
+- A tapped section has "Width of this section"; the next section gives or takes the difference. "Section 2 width 2 feet" also works.
+- Single shutters, shelves, quotation and walk take the real width of each section (`boxSecs` in `parse.js`). Field `cw`.

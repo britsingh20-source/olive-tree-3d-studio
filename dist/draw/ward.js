@@ -1,6 +1,6 @@
 // Wardrobe: only the box, with partitions and shelves inside. The shutters are added by himself. An L or U shape is one box: the corner belongs
 // to one side only, and no panel stands between the two sides there.
-import {clone,findItem,fmt,wardBox} from '../site/parse.js?v=s103';
+import {clone,findItem,fmt,wardBox} from '../site/parse.js?v=s104';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const legs=(r,it)=>it.grp?r.items.filter(x=>x.grp===it.grp&&x.type==='wardrobe'):[it];
 export function wardFix(r){ for(const x of r.items) if(x.type==='wardrobe'){ if(!x.wb){ x.wb=1; x.doors=x.drawers=x.shelves=null; } x.q={...x.q,kind:1,doors:1,rest:1,side:1}; } }
