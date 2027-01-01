@@ -1,8 +1,8 @@
 // A floor box as a floating box: fixed on the wall, clear of the floor. Our usual: 8 inches clear, the box 1 foot high; the TV panelling then starts on top of it.
 // fl: floating, lift: clear height below it, fh: its height while it stood on the floor, fq2: being asked (g which side of an L, c clearance), fa: sizes he already said.
-import {clone,findItem,fmt} from '../site/parse.js?v=s117';
-import {tvOver} from './tv.js?v=d109';
-import {relink} from './talk.js?v=d109';
+import {clone,findItem,fmt} from '../site/parse.js?v=s118';
+import {tvOver} from './tv.js?v=d110';
+import {relink} from './talk.js?v=d110';
 export const CLEAR=8,HIGH=12;
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const sides=(r,it)=>it.grp?r.items.filter(x=>x.grp===it.grp&&x.type==='floorbox'):[it];

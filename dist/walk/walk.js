@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s117';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s117';
-import {buildRoom} from '../site/model.js?v=s117';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d109';
-import {toRect} from '../draw/shape.js?v=d109';
-import {MICA} from '../draw/mica.js?v=d109';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d109';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s118';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,lookExtra} from '../site/look.js?v=s118';
+import {buildRoom} from '../site/model.js?v=s118';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d110';
+import {toRect} from '../draw/shape.js?v=d110';
+import {MICA} from '../draw/mica.js?v=d110';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d110';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -62,7 +62,7 @@ function room(s){ const r=s.rooms[0],p=plan.rooms[s.key]; if(!p) return; const q
         if(k) e.B.add(o,L,k); else e.loose.push([o,L]); return; }
       if(k&&it.type==='panel'&&!it.pk&&hex(m)===NONE&&o.scale.y>8) face(opt(s.key,id,'','#d'),o,k,(x,y,z,w,h,d,c)=>{ const q=new T.Mesh(UNIT); q.scale.set(w,h,d); q.position.set(x+w/2,y+h/2,z+d/2); q.updateMatrix(); B.add(q,new T.Matrix4().multiplyMatrices(c0,q.matrix),c); });
       if(k) B.add(o,o.matrixWorld,k); else{ const n=new T.Mesh(o.geometry,m); n.matrixAutoUpdate=false; n.matrix.copy(o.matrixWorld); n.renderOrder=o.renderOrder; Object.assign(n.userData,data); out.add(n); } });
-    extra(s,it,g,B,c.matrixWorld);
+    extra(s,it,g,B,c.matrixWorld); { const q=chimGap(s.rooms[0],it); if(q?.bad) out.add(caution(q,c.matrixWorld)); }
     B.into(out,data);
     for(const e of by.values()){ const o={room:s,id,x:e.lf.x+e.lf.w/2,part:part(e.lf.x+e.lf.w/2),door:e.door,sign:e.lf.s==='l'?1:-1,P:e.P,at:0,to:0,home:e.P.position.clone(),q:e.P.quaternion.clone(),reach:e.door?0:e.lf.k==='slide'?(e.lf.s==='r'?e.lf.w-2.5:0):Math.min(g.d-5,e.lf.k==='basket'?14:15),n:new T.Vector3(...(e.lf.k==='slide'?[1,0,0]:[0,0,1])).transformDirection(c.matrixWorld)}; const d={...data,leaf:o}; e.B.into(e.P,d); for(const [m,L] of e.loose){ const n=new T.Mesh(m.geometry,m.material); n.matrixAutoUpdate=false; n.matrix.copy(L); n.renderOrder=m.renderOrder; Object.assign(n.userData,d); e.P.add(n); } const old=s.leaves?.find(l=>l.id===id&&Math.abs(l.x-o.x)<.1&&l.P.position.distanceTo(o.P.position)<40&&Math.abs(l.home.y-o.home.y)<.1); if(old){ o.at=old.at; o.to=old.to; } mine.push(o); pose(o); out.add(e.P); } }
   if(s.out){ scene.remove(s.out); s.out.traverse(o=>{ if(o.isMesh&&o.userData.id!=null&&o.geometry!==UNIT&&!o.matrixAutoUpdate===false) o.geometry.dispose?.(); }); } s.out=out; s.leaves=mine; scene.add(out); }
@@ -76,6 +76,11 @@ function grip(hd,lf,put){ const [t,c]=hd.split(':'),z=lf.z+.7,door=lf.k==='door'
   if(t==='p') return door?put(L?lf.x+.15:lf.x+lf.w-.75,lf.y+.15,z,.6,lf.h-.3,.35,c):put(lf.x+.2,lf.y+lf.h-.8,z,lf.w-.4,.6,.35,c);
   if(!door){ const w=t==='l'?lf.w*.7:t==='k'?1.3:Math.min(6,lf.w*.4),y=lf.y+lf.h*(lf.k==='pull'?.8:.7); return put(x-w/2,y,z+.5,w,t==='k'?1.3:.45,.5,c),put(x-w*.4,y+.1,z,.4,.25,.6,c),put(x+w*.4-.4,y+.1,z,.4,.25,.6,c); }
   const h=t==='l'?Math.min(lf.h*.72,48):t==='k'?1.3:Math.min(6,lf.h*.4),y=t==='l'?lf.y+(lf.h-h)/2:low?lf.y+lf.h*.5-h/2:top?lf.y+1.6:lf.y+lf.h-1.6-h; put(x,y,z+.55,t==='k'?1.3:.5,h,.5,c); if(t==='k') put(x+.4,y+.4,z,.5,.5,.6,c); else for(const v of [.1,.88]) put(x+.12,y+h*v,z,.28,.35,.6,c); }
+// a chimney that stands too high or too low above the slab: cr = the right range in inches, chosen for this home. The sign goes by itself when the height is right
+function chimGap(r,it){ if(it.type!=='top'||!Array.isArray(it.cr)||it.lift==null) return null; const p=it.parts?.find(p=>p.t==='chimney'),b=r.items.find(i=>i.id===it.above); if(!p||b?.h==null) return null; const v=Math.round(it.lift-b.h-(b.sl??4)); return {v,lo:it.cr[0],hi:it.cr[1],x:p.x||0,w:p.w,bad:v<it.cr[0]||v>it.cr[1]}; }
+function caution(q,M){ const G=new T.Group(); G.matrixAutoUpdate=false; G.matrix.copy(M); const W=46,H=25,t=tex(920,500,(c,w,h)=>{ c.fillStyle='#111'; c.fillRect(0,0,w,h); c.fillStyle='#ffce1f'; c.fillRect(14,14,w-28,h-28); c.fillStyle='#111'; c.beginPath(); c.moveTo(135,70); c.lineTo(240,255); c.lineTo(30,255); c.closePath(); c.fill(); c.fillStyle='#ffce1f'; c.textAlign='center'; c.font='900 150px Arial, sans-serif'; c.fillText('!',135,238); c.fillStyle='#111'; c.textAlign='left'; c.font='900 118px Arial, sans-serif'; c.fillText('CAUTION',275,150); c.font='700 62px Arial, sans-serif'; c.fillText('Chimney height',275,235); c.textAlign='center'; c.font='900 84px Arial, sans-serif'; c.fillText('Here: '+q.v+'" from slab',w/2,352); c.font='900 72px Arial, sans-serif'; c.fillStyle='#b3170c'; c.fillText('Should be '+q.lo+'" to '+q.hi+'"',w/2,446); }); t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
+  const o=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:t,toneMapped:false})); o.position.set(q.x-W/2-7,H/2+5,1.2); G.add(o); const red=new T.MeshBasicMaterial({color:'#d3211a',toneMapped:false}),bar=(w,h,x,y)=>{ const m=new T.Mesh(UNIT,red); m.scale.set(w,h,.5); m.position.set(x,y,1.6); G.add(m); },x=q.x-3; bar(.9,q.v,x,-q.v/2); bar(6,.9,x,-.5); bar(6,.9,x,-q.v+.5);
+  const l=tex(256,128,(c,w,h)=>{ c.fillStyle='#d3211a'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; c.textAlign='center'; c.font='900 96px Arial, sans-serif'; c.fillText(q.v+'"',w/2,98); }); l.wrapS=l.wrapT=T.ClampToEdgeWrapping; const n=new T.Mesh(new T.PlaneGeometry(10,5),new T.MeshBasicMaterial({map:l,toneMapped:false})); n.position.set(x,-q.v*.78,2.2); G.add(n); G.traverse(m=>{ m.userData.sign=1; }); return G; }
 // things only the walk needs: a shelf behind the doors, plates in the rack, the television
 function extra(s,it,g,B,M){ const add=(w,h,d,x,y,z,k)=>{ const m=new T.Mesh(UNIT); m.scale.set(w,h,d); m.position.set(x+w/2,y+h/2,z+d/2); m.updateMatrix(); B.add(m,new T.Matrix4().multiplyMatrices(M,m.matrix),k); };
   if(['base','top'].includes(it.type)) for(const p of it.parts||[]) if(p.x!=null&&p.t==='shutters'&&p.s!==1) add(p.w-1.4,.7,g.d-3,p.x+.7,(it.type==='base'?4:0)+(g.h-(it.type==='base'?8:0))*.5,.6,'#efe6d4'); else if(p.x!=null&&p.t==='plate') for(const y of g.h<20?[3]:[4,14]){ add(p.w-1.4,.4,g.d-2.5,p.x+.7,y,.8,'#b9c0c3'); const n=Math.floor((p.w-3)/2.2); for(let i=0;i<n;i++) add(.35,y>9?5:8,y>9?5:7.5,p.x+1.6+i*2.2,y+.5,2,i%5?'#f4f2ec':'#8fa7ad'); }
@@ -139,11 +144,11 @@ function tour(){ const order=n=>/hall|living/i.test(n)?0:/kitchen/i.test(n)?1:/d
     for(const g of s.lay.items) if(g.it.rp==='panel'&&r.items.some(t=>t.id===g.it.on&&t.nb)) its.push(g); // the TV wall without its base box
     for(const g of its){ const it=g.it=r.items.find(i=>i.id===g.it.id),one=(x,w,o={})=>list.push({s,it,g,x,w,y:g.y-(o.dn||0),h:g.h+(o.dn||0),name:itemName(r,it).replace('Base unit','Kitchen slab units'),part:'',...o}); if(it.type==='partition'&&!it.pg) continue; if(it.w==null&&g.miss.includes('w')) continue;
       if(it.tv){ const top=s.lay.items.filter(q=>q.it.on===it.id||q===g),hi=Math.max(...top.map(q=>q.y+q.h)); one(0,g.w,{name:'TV unit',y:0,h:hi,all:top.map(q=>q.it.id)}); }
-      else if(it.rp==='panel') one(0,g.w,{name:'TV panelling',all:s.lay.items.filter(q=>q.it.on===it.on&&['panel','band','ledge'].includes(q.it.rp)).map(q=>q.it.id)}); else if(it.type==='top'&&it.parts?.some(p=>p.x!=null)){ for(const p of it.parts) if(p.x!=null&&p.t!=='chimney'&&p.t!=='none'&&p.t!=='blank') one(p.x,p.w,{name:LAB[p.t]||'Top box shutters',part:partOf(p.t),dn:p.dn||0}); }
+      else if(it.rp==='panel') one(0,g.w,{name:'TV panelling',all:s.lay.items.filter(q=>q.it.on===it.on&&['panel','band','ledge'].includes(q.it.rp)).map(q=>q.it.id)}); else if(it.type==='top'&&it.parts?.some(p=>p.x!=null)){ { const q=chimGap(r,it); if(q?.bad) one(q.x-46,q.w+46,{name:'Chimney',note:'Caution: '+q.v+'" above the slab. It should be '+q.lo+'" to '+q.hi+'"'}); } for(const p of it.parts) if(p.x!=null&&p.t!=='chimney'&&p.t!=='none'&&p.t!=='blank') one(p.x,p.w,{name:LAB[p.t]||'Top box shutters',part:partOf(p.t),dn:p.dn||0}); }
       else if(it.pg) one(0,g.w,{name:'Pergola partition',y:0,h:it.pg});
       else one(0,g.w,it.type==='base'?{name:'Below the slab, '+(it.fix?.some(x=>x.t==='hob')?'stove side':it.fix?.some(x=>x.t==='sink')?'wash basin side':WALLS_[it.wall])}:{}); }
     const c=q=>{ const a=itemRect(s,q.g); return [(a.x0+a.x1)/2,(a.z0+a.z1)/2]; },Q=rect(s,plan.rooms[s.key]),m=[(Q.x0+Q.x1)/2,(Q.z0+Q.z1)/2]; list.forEach(q=>{ const [x,z]=c(q); q.ang=Math.atan2(z-m[1],x-m[0])*(1)+(q.it.type==='top'?.02:0); }); list.sort((a,b)=>a.ang-b.ang);
-    steps.push({s,room:1,name:s.name,info:f(r.l)+' × '+f(r.w)}); for(const q of list) steps.push({...q,info:(q.w>0?f(q.w)+' wide':'')+(q.h>0?' × '+f(q.h)+' high':'')}); } }
+    steps.push({s,room:1,name:s.name,info:f(r.l)+' × '+f(r.w)}); for(const q of list) steps.push({...q,info:q.note||(q.w>0?f(q.w)+' wide':'')+(q.h>0?' × '+f(q.h)+' high':'')}); } }
 const WALLS_={left:'left side',right:'right side',back:'back side',front:'entrance side'};
 const fov=()=>{ const v=cam.fov*Math.PI/360; return [Math.tan(v)*cam.aspect,Math.tan(v)]; };
 function view(q){ const s=q.s,p=plan.rooms[s.key],Q=rect(s,p); if(q.room){ let best=null; const I=s.lay.items.filter(g=>g.w>0&&!g.it.rp&&!['door','window'].includes(g.it.type)).map(g=>({b:itemRect(s,g),n:g.w*g.h})),N=I.reduce((t,i)=>t+i.n,0),mix=(m,k0,k1)=>N?m*.45+.55*I.reduce((t,i)=>t+(i.b[k0]+i.b[k1])/2*i.n,0)/N:m,H=I.length||!plan.ex?null:(()=>{const z=all.filter(o=>plan.rooms[o.key]&&lv(plan.rooms[o.key].z)===lv(Q.z0)).map(o=>rect(o,plan.rooms[o.key]));return [(Math.min(...z.map(q=>q.x0))+Math.max(...z.map(q=>q.x1)))/2,(Math.min(...z.map(q=>q.z0))+Math.max(...z.map(q=>q.z1)))/2];})(),c=H?[((Q.x0+Q.x1)/2+H[0])/2,((Q.z0+Q.z1)/2+H[1])/2]:[mix((Q.x0+Q.x1)/2,'x0','x1'),mix((Q.z0+Q.z1)/2,'z0','z1')]; for(let x=Q.x0+14;x<Q.x1-13;x+=8) for(let z=Q.z0+14;z<Q.z1-13;z+=8) if(ok(x,z)){ const d=Math.hypot(x-c[0],z-c[1]); if(!best||d>best.d) best={d,x,z}; } best??={x:c[0],z:c[1]}; return {x:best.x,z:best.z,look:[c[0],46,c[1]]}; }

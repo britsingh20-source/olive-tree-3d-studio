@@ -890,3 +890,5 @@ Version 115: a `#u=` link with `plan.pu` can also bring a room new: `plan.pk` ho
 Version 116: `gg` on a slab: glass partitions standing on it (`at` along the slab, `h` above it), between the wash basin and the stove. Drawn only; not in the quotation, no rate was given.
 
 Version 117: a chimney that stands alone on the wall has no side board.
+
+Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right height above the slab in inches, chosen for that home. When the chimney stands higher or lower, the walk shows a yellow caution sign with a red measure line beside it, and stops at the chimney. At the right height the sign is gone.
