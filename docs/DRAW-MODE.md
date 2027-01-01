@@ -908,3 +908,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 123
 
 - Ivory and wood TV design: the base box now has 3 glass shutters with light inside. "TV box: drawers" brings the 3 drawers back (`it.pd`). The louver strip stops at the base box, nothing below it.
+
+## Version 124
+
+- Ivory and wood TV design: only the centre of the base box is a glass shutter, the left and right are drawers (`pzF`). Buttons: "TV box: centre glass", "all drawers", "all glass" (`it.pd` none, 1, 2).

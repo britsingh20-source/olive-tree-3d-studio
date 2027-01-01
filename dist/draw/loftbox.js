@@ -1,7 +1,7 @@
 // A loft box of our own: plywood box with shutters, on any wall, above the boxes and above the window, up to the ceiling. (A loft on his concrete slab is rc, see talk.js.)
 // lb: made here. lift: its bottom from the floor. lbq: the size asked again (w, lift, h, d).
-import {clone,findItem,layout,fmt,TYPES} from '../site/parse.js?v=s123';
-import {relink} from './talk.js?v=d115';
+import {clone,findItem,layout,fmt,TYPES} from '../site/parse.js?v=s124';
+import {relink} from './talk.js?v=d116';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const len=(r,w)=>['back','front'].includes(w)?r.l:r.w,RT={back:'right',right:'front',front:'left',left:'back'},HIGH=100;
 const placed=(r,skip)=>layout(r).items.filter(g=>g.it.id!==skip&&g.it.x!=null&&!g.it.nb&&!g.miss.includes('w')&&!(g.off>6)&&!TYPES[g.it.type].point&&g.it.type!=='beam'||g.it.rp&&g.it.id!==skip).map(g=>{ const t=g.it.rp?r.items.find(i=>i.id===g.it.on):null,x=t?(t.x??0)+(g.it.ox||0):g.it.x; return {it:g.it,wall:g.it.wall,a:x,b:x+g.w,top:g.y+g.h,y:g.y,d:g.it.d??g.d}; });
