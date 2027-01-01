@@ -815,3 +815,9 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - One sentence also works: "2 shelves and 1 vertical partition", "glass shutter".
 - Quotation: sides, top and bottom, back, partitions and shelves are counted once as panels. In rooms they go at the wardrobe / display box rate, in the kitchen at the kitchen box rate. Glass or HDHMR shutters are a line of their own.
 - Fields: `os` shelves, `ov` partitions, `oc` shelves per section, `of` front (`g`, `h`). Code: `dist/draw/boxin.js`, `boxCells` in `parse.js`.
+
+## Version 101: single shutter on one section of an open box
+- "Single shutter" in the open box: choose the section (or tap it in the 3D), then glass, HDHMR or open, then the handle side. The other sections stay as they are. A box without partitions takes one shutter on its full front.
+- Spoken: "last section glass shutter", "section 2 HDHMR shutter", "one glass shutter". A tapped section also takes its own number of shelves.
+- Quotation: only that section is charged as a glass or HDHMR shutter, on a line of its own.
+- Fields: `cf` front of each section (`o`, `g`, `h`), `ch` handle side of each.
