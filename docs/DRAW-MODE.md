@@ -898,3 +898,9 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 **Caution sign near a wall end (version 120).** When the wall left of the chimney is shorter than 55 inches, the yellow sign becomes smaller so that it is not cut at the wall end.
 
 **Closed side of a concrete loft (version 121).** `se:'l'`, `'r'` or `'lr'` on a `loft` with `rc:1` draws a side sheet where the loft is open at its end. Only a plan sets it. The calculation says that this side is not counted.
+
+## Version 122
+
+- TV unit → "Ivory and wood TV design": ivory panel lifted off the wall with a light behind it, a wood louver strip down to the floor, open lit shelves on the right, a wood top and 3 drawers. "Our usual TV design" goes back. Works in Draw, in the walk and in the quotation lines (`it.pz`).
+- Wall box with a mirror on its door (`it.mr`), floor box with a closed dummy at its far end (`it.cd`).
+- An update link (`#u=`) without extra plan data now leaves the plan's extras as they are, and clears the old walk colours of a TV unit that got the new design.
