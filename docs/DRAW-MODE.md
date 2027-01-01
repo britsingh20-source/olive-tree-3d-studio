@@ -843,3 +843,8 @@ Version 99: a floor box below a TV unit whose own base box is taken away is firs
 - "Corner dummy" in the open box: by the ledge, no dummy, or his own size. Also spoken: "dummy 8 inches", "no dummy".
 - The sections lie in the free part; with his own sizes the section beside the dummy gives the place. Quotation: the box without the dummy part, and the dummy as one closed board.
 - `cornerLedge`, `boxDummies`, `inBox` in `parse.js`; fields `du`, `dl`, `dr`.
+
+## Version 107: loft box
+- "Loft box" in the Add list of every room, and spoken "add loft box": plywood box with shutters on any wall, also above boxes and a window. Asked: wall, length, bottom height (above the window, or on top of the boxes), height (up to the ceiling when it is known), depth. Each can be changed later.
+- The free length stops at a wardrobe or panel that goes up to the ceiling. The ceiling is the room height, or else the top of the highest unit.
+- A loft on a concrete slab is still "Loft shutters". Quotation: full loft box at the loft rate. Field `lb`; code `dist/draw/loftbox.js`.
