@@ -916,3 +916,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 125
 
 - Ivory and wood TV design: a PVC louver above it, in the same brown as the louver strip ("PVC louver on top", then its height). An update link can also bring the false ceiling height of a room (`fc`), when the room has none.
+
+## Version 126
+
+- "Ivory and wood" is now "Marble and louver TV design": an ivory marble panel with gold veins in front of a brown louver, light around it, a wall light, lit shelves, ivory drawers and a glass centre. It changes only the look: base box, ledge, lintel, display box and louver keep the sizes he gave, and the ledge stays.
