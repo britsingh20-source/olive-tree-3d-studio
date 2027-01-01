@@ -924,3 +924,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 127
 
 - Marble and louver TV design: the marble runs over the whole width of the panelling. No louver and no wall light at the side; the louver shows only above and below the marble and above the ledge.
+
+## Version 128
+
+- Marble and louver TV design: between the ledge and the lintel a plain wood panel that stands forward, in the wood of the TV box top. The PVC louver starts at the lintel, pasted on the wall, and an LED strip on the step lights it from below.

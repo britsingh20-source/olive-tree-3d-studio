@@ -1,12 +1,12 @@
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s127';
+import {boxCells,boxSecs} from './parse.js?v=s128';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
 // the marble and louver TV design (pz on every part of our TV unit, the layout stays the same): brown louver behind, a marble panel in front of it with light around, lit shelves, ledge, a glass centre in the base box
-const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pz?(it.type==='display'||it.rp==='ledge'?PW:['top','panel','band'].includes(it.rp)?PS:PI):null;
+const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
 for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz?'':d(it); }
 // the three fronts of its base box: glass in the centre and a drawer on both sides, or all drawers (pd 1), or all glass (pd 2)
 export const pzF=it=>it.pd===1?'ddd':it.pd===2?'ggg':'dgd';
@@ -14,7 +14,9 @@ export function pzDraw(it,g,add,c){ if(!it.pz) return; const {w,h,d}=g,fall=(x,y
   if(it.type==='tvunit'){ add(w+.6,1.4,d+.5,-.3,h-1.3,0,PW); const F=pzF(it),q=w/3; [...F].forEach((f,i)=>{ if(f==='g'){ add(q-3,.3,.6,i*q+1.5,h-2.4,1,LT); fall(i*q+1,h-2.5,q-2,h-4,.45); if(i===1) add(Math.min(15,q-6),2.2,8,w/2-Math.min(15,q-6)/2,.8,3,'#202326'); } }); if(g.y>3){ add(w-6,.3,.6,3,-.3,2,LT); fall(2,-.3,w-4,g.y-.4,.6); } return; }
   if(it.type==='display'){ const k=it.shelves??3,S=h/(k+1); add(w-1.4,h-1.4,.1,.7,.7,.32,c); for(let i=1;i<=k+1;i++){ const y=i>k?h-.75:S*i-.4; add(w-2.4,.3,.6,1.2,y-.3,1.2,LT); fall(.8,y-.1,w-1.6,S*.8,.5); } return; }
   if(it.rp==='ledge') return;
-  if(it.rp==='top'||it.rp==='band'){ if(it.rp==='band'||it.pk==='lv') strip(0,w,0,h,d,c); return; }
+  // from the ledge to the lintel: a plain wood panel that stands forward. The louver above is pasted on the wall, so the LED strip lies on the step and lights it from below
+  if(it.rp==='band'){ add(w,h,Math.max(.3,3.2-d),0,0,d,c); add(w-1,.3,.6,.5,h,2,LT); for(let i=0;i<12;i++) add(w,1.2+i*1.5,.004,0,h,1.5+i*.02,'w#ffe3a9'); return; }
+  if(it.rp==='top'){ if(it.pk==='lv') strip(0,w,0,h,0,c); return; }
   // the marble over the whole width of the panelling; the louver behind it shows only above and below, with light
   strip(0,w,0,h,d,c); const V=it.pz>30?Math.min(it.pz,h):h,x0=0,mw=w,y0=7,mh=V-y0-4,z=d+1.5; if(mh<12) return;
   [1,.62,.3].forEach((f,i)=>{ const k=z+i*.03-.05; add(mw,f*4,.02,x0,y0-f*4,k,GL); add(mw,f*3,.02,x0,y0+mh,k,GL); });
