@@ -884,3 +884,5 @@ Checked: Node checks and a phone-size Chromium window. Not checked on a real iPh
 - `plan.pu` in a `#u=` link: only the plan (stairs, windows, openings) of every project of that name is replaced. No unit is added, moved or removed.
 
 Checked: Node checks and a phone-size Chromium window. Not checked on a real iPhone.
+
+Version 115: a `#u=` link with `plan.pu` can also bring a room new: `plan.pk` holds, by room name, how the room looked in the last link (`roomSig`: type, wall, place, length). Only a room that still looks so is replaced; a room he changed himself stays and is named in the message. The state before is kept under `olive-draw-before`.
