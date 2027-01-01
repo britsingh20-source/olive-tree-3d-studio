@@ -1,5 +1,5 @@
 // Single shutters of a wardrobe and of a floor box: tap one to choose it, handle left or right, and a 2 inch dummy in a corner when he wants it.
-import {clone,findItem,fmt,doorsOf,hasDoors,DUMMY,itemName} from '../site/parse.js?v=s104';
+import {clone,findItem,fmt,doorsOf,hasDoors,DUMMY,itemName} from '../site/parse.js?v=s105';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 const L=/\bleft\b/,R=/\bright\b/,name=(r,it)=>itemName(r,it).replace(/ \d+$/,'');
 const change=(id,back,fn,m)=>st=>{ const c=clone(st),x=findItem(c,id); fn(x,c.rooms[0]); c.target=back??id; return done(c,...(m?[typeof m==='function'?m(x):m]:[])); };

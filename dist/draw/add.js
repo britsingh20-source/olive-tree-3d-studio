@@ -1,10 +1,10 @@
 // "What do you want to add?" and the two boxes that hang on a wall: the wall box with shutters, and the open box without shutters in the colour he chooses.
-import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s104';
-import {toRect} from './shape.js?v=d96';
-import {turnAct,canTurn} from './move.js?v=d96';
-import {MICA} from './mica.js?v=d96';
-import {archStart} from './arch.js?v=d96';
-import {along} from './talk.js?v=d96';
+import {fmt,FIX,TYPES,openBox,findItem,clone} from '../site/parse.js?v=s105';
+import {toRect} from './shape.js?v=d97';
+import {turnAct,canTurn} from './move.js?v=d97';
+import {MICA} from './mica.js?v=d97';
+import {archStart} from './arch.js?v=d97';
+import {along} from './talk.js?v=d97';
 const room=s=>s.rooms[s.cur],act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 export const OPEN=12;
 export function standAt(it){ const F=it.fs; if(!F||it.w==null) return; const hi=Math.max(F.a,F.b-it.w),x=v=>Math.max(F.a,Math.min(hi,v)); it.x=F.s!=null?x(F.s):F.p!=null?(v=>v-F.a<6?F.a:hi-v<6?hi:v)(x(F.p-it.w/2)):F.r?F.b-it.w:F.a; }
