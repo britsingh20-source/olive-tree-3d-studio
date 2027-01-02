@@ -4,10 +4,11 @@ import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s134';
 import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,REDOAK,oakDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s134';
 import {buildRoom,HALF} from '../site/model.js?v=s134';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d126';
-import {toRect} from '../draw/shape.js?v=d126';
-import {MICA,newWood} from '../draw/mica.js?v=d126';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d126';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d127';
+import {toRect} from '../draw/shape.js?v=d127';
+import {realLink} from '../draw/realview.js?v=d127';
+import {MICA,newWood} from '../draw/mica.js?v=d127';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d127';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -203,6 +204,7 @@ async function start(){ const h=location.hash;
   else{ const L=onPhone().filter(x=>x.n); if(!L.length) return say('No house plan was found on this phone. Open this link in the same browser where you draw, and arrange the rooms in the house plan first.'); const one=L.length>1?await choose(L):L[0]; say('Opening the house…'); await new Promise(r=>setTimeout(r,60)); home=one.make(); if(!home) return say('One room has no size yet. Open the project in the drawing tool and complete it.'); }
   rs=home.rooms; rs.forEach((s,i)=>s.key='r'+i); const P=home.plan||{rooms:{},doors:[]}; plan={rooms:Object.fromEntries(Object.entries(P.rooms||{}).filter(([k])=>rs[k]).map(([k,v])=>['r'+k,{x:+v.x||0,z:+v.z||0,r:((v.r|0)%4+4)%4}])),doors:(P.doors||[]).filter(d=>rs[d.k]&&['back','left','right','front'].includes(d.side)&&d.w>0).map(d=>({...d,k:'r'+d.k})),pass:(P.pass||[]).filter(q=>q.x1>q.x0&&q.z1>q.z0).slice(0,9)}; plan.ex=cleanEx(P.ex); up=plan.ex?.up??1e9; all=[...rs]; for(const [i,z] of (plan.ex?.zones||[]).entries()){ if(z.t==='flight'||z.t==='wind') continue; const k='z'+i; all.push({key:k,zone:z.t,u:z.u,name:z.n,rooms:[{name:z.n,l:z.x1-z.x0,w:z.z1-z.z0,items:[]}]}); plan.rooms[k]={x:z.x0,z:z.z0,r:0}; } if(!rs.some(s=>plan.rooms[s.key])) return say('The rooms are not joined yet. Arrange them in the house plan first, then share the project.');
   tidy(); if(!plan.doors.length) openings();
+  { const b=$('realv'); b.hidden=!realLink(home.name); b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=()=>{ location.href=realLink(home.name,sel?.s?.name); }; }
   store='olive-walk-1:'+home.name; try{ let t=localStorage.getItem(store); if(!t) for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(store+':')&&(localStorage.getItem(k)||'').length>(t||'').length) t=localStorage.getItem(k); } fin=JSON.parse((t||'{}').replace(/g#(a67c55|b98450)/g,'g#b4652f'))||{}; }catch{}
   try{ ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }catch{ return say('3D cannot start on this phone. Close other tabs and try again.'); }
   ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.toneMapping=T.NeutralToneMapping; ren.toneMappingExposure=1.02; ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFSoftShadowMap; ren.shadowMap.autoUpdate=false; $('stage').prepend(ren.domElement); scene=new T.Scene(); scene.background=new T.Color(plan.ex?'#cfe2ec':'#e9e6de'); const pm=new T.PMREMGenerator(ren); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.72;

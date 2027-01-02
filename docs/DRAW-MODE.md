@@ -960,3 +960,4 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Realistic view (`/real/`)
 
 - A link `/real/#v=<file>.<key>` opens rooms that were rendered with real light, seen all around (drag to look, two fingers to zoom, a button per room). The round pictures and their list lie locked in `dist/draw/plans/`, the same way as the other links. No sizes, no rates. They are made outside of this repository from the 3D of the walk, so a change in Draw does not change them: they are rendered again when the design is final.
+- `/draw/#w=<file>.<key>` joins a realistic view to the home of the same name on that phone (`realview.js`, `olive-real-1`). Then "Realistic view" stands on the project page, in the rooms that are in it, and in the walk; Back leads to where he was. (Version 135)

@@ -1,24 +1,25 @@
 import * as T from 'three';
-import {tapCell} from './boxin.js?v=d126';
+import {tapCell} from './boxin.js?v=d127';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {boxDummies,TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s134';
-import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d126';
-import {selectSlab} from './slab.js?v=d126';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d126';
-import {tapPart,partIn,dropPart} from './tv.js?v=d126';
-import {tapDoor,noDoor} from './doors.js?v=d126';
-import {wardFix} from './ward.js?v=d126';
-import {archFit} from './arch.js?v=d126';
+import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d127';
+import {selectSlab} from './slab.js?v=d127';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d127';
+import {tapPart,partIn,dropPart} from './tv.js?v=d127';
+import {tapDoor,noDoor} from './doors.js?v=d127';
+import {wardFix} from './ward.js?v=d127';
+import {archFit} from './arch.js?v=d127';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {MICA,COLOURS,newWood} from './mica.js?v=d126';
-import {build as buildTV} from './tv.js?v=d126';
-import {openHouse,closeHouse,wire} from './house.js?v=d126';
-import {sizeText} from './quote.js?v=d126';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d126';
-import {clean,marks as openings} from './plan.js?v=d126';
+import {realOf,realKeep,realLink} from './realview.js?v=d127';
+import {MICA,COLOURS,newWood} from './mica.js?v=d127';
+import {build as buildTV} from './tv.js?v=d127';
+import {openHouse,closeHouse,wire} from './house.js?v=d127';
+import {sizeText} from './quote.js?v=d127';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d127';
+import {clean,marks as openings} from './plan.js?v=d127';
 import {buildRoom,disposeRoom,label} from '../site/model.js?v=s134';
-import {recognise,toRect,wallsShown} from './shape.js?v=d126';
-import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d126';
+import {recognise,toRect,wallsShown} from './shape.js?v=d127';
+import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d127';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=(m,ms)=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,ms||3200);};
@@ -159,7 +160,7 @@ const names=()=>{$('names').innerHTML=NAMES.map(n=>`<button type="button" aria-p
 const many=(n,w)=>n+' '+w+(n===1?'':'s'),card=s=>{const r=s.rooms[0];return `<div class="room"><button class="old" data-key="${esc(s.key)}"><b>${esc(r.name)} ${esc(fmt(r.l,s.unit))} × ${esc(fmt(r.w,s.unit))}</b><br><small>${many(r.items.length,'unit')}${s.proj?` · <span class="${s.ok?'ok':'wip'}">${s.ok?'Finished':'Working'}</span>`:''}</small></button><button class="dots" data-more="${esc(s.key)}" aria-label="Options for ${esc(r.name)}">⋯</button></div>`;};
 const named=s=>{const c=clone(s);for(const i of c.rooms[0].items)if(i.mc?.c)i.mc.name=MICA.find(m=>m[1]===i.mc.c)?.[0];return c;}; // mica names for the list
 function home(){mic(false);window.speechSynthesis?.cancel();$('pop').hidden=true;setPen(false);if(state)proj=homes.some(p=>p.id===state.proj)?state.proj:null;state=null;past=[];for(const i of['stage','talk','say','fresh','list','sound'])$(i).hidden=true;$('opts').innerHTML='';$('start').hidden=false;$('size').value='';$('bad').hidden=true;lists();$('start').scrollTop=0;}
-function lists(){const P=homes.find(p=>p.id===proj),L=loose(db);$('title').textContent=P?P.name:'Olive Tree · Draw';$('phome').hidden=!!P;$('pone').hidden=!P;
+function lists(){const P=homes.find(p=>p.id===proj),L=loose(db);$('title').textContent=P?P.name:'Olive Tree · Draw';$('phome').hidden=!!P;$('pone').hidden=!P;$('preal').hidden=!P||!realOf(P.name);
   if(!P){$('homes').innerHTML=homes.length?'<h2>Projects</h2>'+homes.map(p=>{const g=progress(roomsIn(db,p.id));return `<button class="old" data-home="${esc(p.id)}"><b>${esc(p.name)}</b><br><small>${g.all?many(g.all,'room')+' · '+g.done+' finished':'No rooms yet'}</small></button>`;}).join(''):'';$('olds').innerHTML=L.length?'<h2>Rooms without a project</h2>'+L.map(card).join(''):'';return;}
   const rs=roomsIn(db,P.id),g=progress(rs);$('pinfo').textContent=g.all?g.done+' of '+many(g.all,'room')+' finished':'Add the first room below.';$('prooms').innerHTML=rs.map(card).join('');$('pshare').hidden=$('parr').hidden=$('pquote').hidden=!rs.length;$('parr').innerHTML=Object.keys(clean(P.plan,rs).rooms).length?'Open the house plan':'Arrange the rooms';names();$('padd').innerHTML=L.length?'<h2>Bring in a room you made earlier</h2>'+L.map(s=>`<button class="old" data-bring="${esc(s.key)}"><b>${esc(s.rooms[0].name)} ${esc(fmt(s.rooms[0].l,s.unit))} × ${esc(fmt(s.rooms[0].w,s.unit))}</b><br><small>${many(s.rooms[0].items.length,'unit')} · tap to add it here</small></button>`).join(''):'';}
 const bring=(s,id)=>{rename(s,freeName(db,id,s.rooms[0].name,s));s.proj=id;s.made=Date.now();};
@@ -167,6 +168,8 @@ $('newhome').onsubmit=e=>{e.preventDefault();const n=$('hname').value.trim().sli
 const houseOff=()=>{$('house').hidden=true;$('start').hidden=false;lists();$('start').scrollTop=0;};wire(houseOff);$('parr').onclick=()=>{const P=homes.find(p=>p.id===proj);$('start').hidden=true;$('house').hidden=false;openHouse(P,roomsIn(db,proj),write);};
 let fromQuote=false;const quoteOff=()=>{$('quote').hidden=true;$('start').hidden=false;lists();$('start').scrollTop=0;};wireQuote(quoteOff,()=>$('pshare').click(),(s,l)=>{ // from a quotation line straight to that unit in the 3D; the button on top goes back to the quotation
   $('quote').hidden=true;open(s);fromQuote=true;$('fresh').textContent='Quotation';state=clone(state);state.target=l.id;state.part=null;state.hole=null;for(const i of state.rooms[0].items)i.sel=null;if(top)setPen(false);view(false,0);show();$('said').innerHTML='<b>'+esc(l.name)+': '+esc(sizeText(l))+'</b>';});$('pquote').onclick=()=>{$('start').hidden=true;$('quote').hidden=false;openQuote(homes.find(p=>p.id===proj),roomsIn(db,proj),write);};
+// the realistic view, from the project page or from a room that is in it
+const toReal=room=>{const h=homes.find(p=>p.id===proj),u=h&&realLink(h.name,room);if(u){if(state)save();location.href=u;}};$('preal').onclick=()=>toReal('');$('realv').onclick=()=>toReal(state?.rooms[0].name);
 $('pback').onclick=()=>{proj=null;lists();$('start').scrollTop=0;};
 $('start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=k=>db.find(x=>x.key===k);if(d.home){proj=d.home;lists();$('start').scrollTop=0;}else if(d.key)open(clone(s(d.key)));else if(d.bring){bring(s(d.bring),proj);write();lists();toast('Added to this project');}else if(d.more)options(s(d.more));});
 function options(s){if(!s)return;const P=homes.find(p=>p.id===s.proj),others=homes.filter(p=>p.id!==s.proj);$('sheet').innerHTML=`<div class="top"><h2>${esc(s.rooms[0].name)}</h2><button data-close>Done</button></div>${P?`<button class="wide primary" id="o1">${s.ok?'Mark as still working':'Mark as finished'}</button>`:''}<form id="o2"><label for="rn">Room name</label><div class="row"><input id="rn" value="${esc(s.rooms[0].name)}" maxlength="40" autocomplete="off"><button>Save name</button></div></form>${others.length?'<p>Move to a project</p>'+others.map(p=>`<button class="wide" data-to="${esc(p.id)}">${esc(p.name)}</button>`).join(''):''}<button class="wide danger" id="o3">Delete this room</button>`;dlg.showModal();
@@ -175,7 +178,7 @@ function options(s){if(!s)return;const P=homes.find(p=>p.id===s.proj),others=hom
 $('pshare').onclick=()=>{const P=homes.find(p=>p.id===proj),rs=roomsIn(db,proj),text=projectText(P,rs.map(named));$('sheet').innerHTML=`<div class="top"><h2>${esc(P.name)}</h2><button data-close>Done</button></div><p>The project link carries all the rooms. Send it to Claude to make the quotation PDF or the 3D video.</p><div class="row"><button class="primary" id="p1" disabled>Copy project link</button><button id="p2">Share project link</button><button id="p3">Share full list</button></div><pre>${esc(text)}</pre>`;dlg.showModal();
   packProject(P,rs).then(z=>{const url=location.origin+location.pathname+'#p='+z,copy=async()=>{try{await navigator.clipboard.writeText(url);toast('Project link copied');}catch{toast('Copying is blocked here. Use Share.');}};if(!$('p1'))return;$('p1').disabled=false;$('p1').onclick=copy;$('p2').onclick=async()=>{try{if(navigator.share)await navigator.share({title:P.name,url});else await copy();}catch(x){if(x.name!=='AbortError')await copy();}};});
   $('p3').onclick=async()=>{try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Copied');}}catch(x){if(x.name!=='AbortError')toast('Could not share');}};};
-function open(s){fromQuote=false;spin=0;state=s;state.mica=0;state.mv=null;state.slab=null;state.del=null;state.add=null;state.key??='k'+Date.now();proj=homes.some(p=>p.id===state.proj)?state.proj:null;$('fresh').textContent=proj?'Rooms':'Home';past=[];bare=false;$('start').hidden=true;for(const i of['stage','talk','say','fresh','list','sound'])$(i).hidden=false;$('said').textContent='';top=!s.rooms[0].items.length;show();size();view(top,0);if(top)setPen(true);save();}
+function open(s){fromQuote=false;spin=0;state=s;state.mica=0;state.mv=null;state.slab=null;state.del=null;state.add=null;state.key??='k'+Date.now();proj=homes.some(p=>p.id===state.proj)?state.proj:null;$('fresh').textContent=proj?'Rooms':'Home';past=[];bare=false;$('start').hidden=true;for(const i of['stage','talk','say','fresh','list','sound'])$(i).hidden=false;$('said').textContent='';top=!s.rooms[0].items.length;show();size();view(top,0);if(top)setPen(true);const h=homes.find(p=>p.id===proj),q=h&&realOf(h.name);$('realv').hidden=!q?.rooms?.includes(s.rooms[0].name);save();}
 $('make').onsubmit=e=>{e.preventDefault();const s=floor($('size').value,roomName),r=s?.rooms[0];$('bad').hidden=!!r&&r.l>=24&&r.w>=24;if(!r||r.l<24||r.w<24){$('bad').textContent='Type two sizes, like 10 by 8';return;}$('size').blur();if(proj){rename(s,freeName(db,proj,roomName));s.proj=proj;s.made=Date.now();}open(s);};
 $('fresh').onclick=()=>{const q=fromQuote&&proj;fromQuote=false;home();if(q)$('pquote').click();};
 const dlg=$('dlg');dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close();});
@@ -183,6 +186,7 @@ $('list').onclick=()=>{mic(false);const text=summary(named(state)).replace(/Base
   const share=async d=>{try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text||d.url);toast('Copied');}}catch(x){if(x.name!=='AbortError')toast('Could not share. Use Copy list.');}};$('s1').onclick=()=>share({text});$('s2').onclick=async()=>{try{await navigator.clipboard.writeText(text);toast('Copied');}catch{toast('Copying is blocked here');}};$('s3').onclick=()=>share({title:state.rooms[0].name,url:location.origin+location.pathname+'#s='+pack(state)});};
 if(!renderer){$('start').innerHTML='<div><h1>3D is not available in this browser</h1><p>Open this page in Safari or Chrome.</p></div>';}
 else if(location.hash.startsWith('#r=')){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();try{takeRates(t);toast('Your rates are saved on this phone');}catch{toast('This rates link is incomplete. Open it again from the chat.');}}
+else if(/^#w=/.test(location.hash)){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();openLocked(t).then(x=>{const o=JSON.parse(x),h=homes.find(p=>p.name.replace(/ \(copy\)$/,'')===o.home);realKeep(o.home,t,o.rooms);if(h)proj=h.id;lists();toast(h?'Realistic view added to '+h.name:'The project of this view is not on this phone. Open the project link first.',9000);}).catch(e=>{console.error(e);toast('This link is incomplete. Copy it again.');});}
 else if(/^#u=/.test(location.hash)){const t=location.hash.slice(3);history.replaceState(null,'',location.pathname);home();openLocked(t).then(t=>unpackProject(t,safe)).then(o=>{if(!o)throw 0;const m=mergeProject(o,db,homes,uid,openings,clean);db=keep(m.db);homes.splice(0,homes.length,...m.homes);for(const s of db)if(m.keys.includes(s.key))try{freshTV(s);}catch{}proj=m.id;write();lists();toast(m.text,9000);}).catch(e=>{console.error(e);toast('This link is incomplete. Copy it again.');});}
 else if(/^#[pf]=/.test(location.hash)){const t=location.hash.slice(3),short=location.hash[1]==='f';history.replaceState(null,'',location.pathname);home();(short?openLocked(t):Promise.resolve(t)).then(t=>unpackProject(t,safe)).then(o=>{if(!o)throw 0;const id=uid(),had=homes.some(h=>h.name===o.name);homes.unshift({id,name:o.name+(had?' (copy)':'')});o.rooms.forEach((r,i)=>{r.key='k'+uid();r.proj=id;r.made=i+1;r.at=Date.now();});db=keep([...o.rooms,...db]);Object.assign(homes.find(h=>h.id===id),{plan:planBack(o.plan,o.rooms),quote:reKey(o.quote,Object.fromEntries(o.rooms.map((r,i)=>[i,r.key])))});{const pl=homes.find(h=>h.id===id).plan;if(pl?.ex)for(const r of o.rooms)if(!r.rooms[0].op){const m=openings(clean(pl,o.rooms),r);if(m.length)r.rooms[0].op=m;}}proj=id;write();lists();}).catch(()=>toast('This project link is incomplete. Copy it again.'));}
 else if(location.hash.startsWith('#s=')){let s=null;try{const b=atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/'));s=safe(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))));}catch{}history.replaceState(null,'',location.pathname);if(s)open(s);else{home();toast('This link is incomplete. Ask for it again.');}}
