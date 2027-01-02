@@ -1,9 +1,9 @@
 // Wall panelling asked portion by portion: every free part of the four walls is shown, one after another, and he says yes or no.
 // s.pw: {no: portions he does not want, n: how many were asked}. The portion on show stands in the room as a panel with pt:1; it goes away when he says no.
-import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s132';
-import {toRect} from './shape.js?v=d124';
-import {ceiling} from './loftbox.js?v=d124';
-import {relink,along} from './talk.js?v=d124';
+import {LINTEL,WALLS,TYPES,clone,create,findItem,layout,fmt} from '../site/parse.js?v=s133';
+import {toRect} from './shape.js?v=d125';
+import {ceiling} from './loftbox.js?v=d125';
+import {relink,along} from './talk.js?v=d125';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const len=(r,w)=>['back','front'].includes(w)?r.l:r.w,MIN=12;
 export function portions(r){ const out=[]; if(r?.l==null||r.w==null) return out; const top0=r.h??ceiling(r)??132; for(const wall of ['back','right','front','left']){ const n=len(r,wall),U=[],caps=[];

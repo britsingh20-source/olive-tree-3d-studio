@@ -947,3 +947,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 132
 
 - "TV wood" is now a red-brown oak with its own grain (`oakDraw`, drawn by us, no picture file). Everything that had the TV wood takes it by itself, also in saved rooms.
+
+## Version 133
+
+- The earlier TV woods change to the TV wood of today also in rooms that were already saved on the phone (`newWood`), in Draw and in the walk. The grain covers the whole half-round panel in Draw.

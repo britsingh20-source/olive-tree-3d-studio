@@ -1,5 +1,5 @@
 // Mica (laminate) of every unit. Colours are only for the 3D; the brand and number are what he types.
-import {clone,findItem,itemName} from '../site/parse.js?v=s132';
+import {clone,findItem,itemName} from '../site/parse.js?v=s133';
 export const MICA=[['Walnut','g#7a5237',/walnut/],['Teak','g#b57d49',/teak/],['Light oak','g#d6b48a',/oak|light wood/],['Dark wenge','g#4a372c',/wenge|dark wood/],['Grey wood','g#a39c92',/gr[ea]y wood|ash/],['White','#f4f2ec',/white|frosty/],['Ivory','#e9dfca',/ivory|cream|off white/],['Beige','#cdbb9e',/beige|sandal/],['Light grey','#b9bbb9',/light gr[ea]y/],['Dark grey','#55585a',/dark gr[ea]y|charcoal/],['Black','#232425',/black/],['Olive green','#7d8f6d',/green|olive/],['Blue','#46607d',/blue/],['Peach','#dcae98',/peach|pink|rose/],['Red','#8f2f2a',/red|maroon/],['TV wood','g#b4652f',/tv (top )?wood|wood mica|same wood|tv mica/]];
 export const COLOURS=new Set(MICA.map(m=>m[1]));
 const TYPESET=new Set(['base','top','loft','tall','pantry','boxunit','wallbox','crockery','wardrobe','dresser','worn','shoe','pooja','study','shelf','seat','floorbox','tvunit','panel','entpanel','ledge','display','bed']);
@@ -12,3 +12,6 @@ export function micaAsk(s){ const r=s.rooms[0],t=findItem(s,s.target); if(!t) re
   return {id:it.id+'mica',kind:'mica',on:back,mark:{id:it.id},pop:true,text:name+': which mica?',say:name+', which mica?',set,opts:[...same.map((x,i)=>act('Same: '+micaText(x),itemName(r,x).toLowerCase(),i?/^$/:/\bsame\b/,st=>set(st,x.mc,name+': '+micaText(x)),x.mc.c)),...MICA.map(([l,c,re])=>act(l,'',re,st=>set(st,{c},name+': '+l+' mica'),c)),act('Choose later','',/later|skip|not now|^no\b/,st=>set(st,{later:1},name+': mica later'))]}; }
 // "walnut", "merino 21045", "walnut century 1123"
 export function micaReply(s,q,text){ const low=text.toLowerCase().trim(),o=q.opts.find(o=>/^Same|later/.test(o.label)&&o.re.test(low)); if(o) return o.fn(s); const m=[...MICA].sort((a,b)=>b[0].length-a[0].length).find(m=>m[2].test(low)),rest=text.trim().replace(/\b(mica|laminate|colou?r|finish|code|number)\b/gi,' ').replace(/\s+/g,' ').trim(),code=/\d/.test(rest)?(m?rest.replace(new RegExp(m[2].source,'i'),''):rest).trim().slice(0,40):''; if(!m&&!code) return {state:s,changes:[],notes:[],understood:false,why:'Tap a colour, or say the mica number like “Merino 21045”.'}; const mc={...(m?{c:m[1]}:{}),...(code?{n:code}:{})}; return q.set(s,mc,micaText({mc})+' mica'); }
+
+// the earlier TV woods (versions 129 to 131) become the TV wood of today, also in rooms that are already saved
+export const newWood=db=>{ for(const s of db||[]) for(const r of s?.rooms||[]) for(const i of r?.items||[]) if(['g#a67c55','g#b98450'].includes(i?.mc?.c)) i.mc.c='g#b4652f'; return db; };
