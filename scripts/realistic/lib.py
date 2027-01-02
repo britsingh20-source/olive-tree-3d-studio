@@ -41,7 +41,8 @@ def floor():
     L.new(g.outputs['Position'],b.inputs['Vector']); L.new(r.outputs[0],b.inputs['Color1']); L.new(r.outputs[0],b.inputs['Color2']); b.inputs['Mortar'].default_value=lin('#b5a992'); L.new(b.outputs[0],p.inputs['Base Color']); return m
 def glass():
     if 'glass' in cache: return cache['glass']
-    m,t,N,L=new('glass'); N.clear(); a=N.new('ShaderNodeBsdfTransparent'); a.inputs[0].default_value=(.93,.97,.96,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); L.new(f.outputs[0],x.inputs[0]); L.new(a.outputs[0],x.inputs[1]); L.new(g.outputs[0],x.inputs[2]); o=N.new('ShaderNodeOutputMaterial'); L.new(x.outputs[0],o.inputs[0]); cache['glass']=m; return m
+    m,t,N,L=new('glass'); N.clear(); a=N.new('ShaderNodeBsdfTransparent'); a.inputs[0].default_value=(.93,.97,.96,1); g=N.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02; f=N.new('ShaderNodeFresnel'); f.inputs[0].default_value=1.5; x=N.new('ShaderNodeMixShader'); q=N.new('ShaderNodeNewGeometry'); k=N.new('ShaderNodeMath'); k.operation='SUBTRACT'; k.inputs[0].default_value=1; L.new(q.outputs['Backfacing'],k.inputs[1]); u=N.new('ShaderNodeMath'); u.operation='MULTIPLY'; L.new(f.outputs[0],u.inputs[0]); L.new(k.outputs[0],u.inputs[1]); L.new(u.outputs[0],x.inputs[0]); L.new(a.outputs[0],x.inputs[1]) # only the outer face reflects: from inside the pane a slanting look was thrown back and the glass turned black
+    L.new(g.outputs[0],x.inputs[2]); o=N.new('ShaderNodeOutputMaterial'); L.new(x.outputs[0],o.inputs[0]); cache['glass']=m; return m
 LED=26
 def mat(o):
     n,c=o['n'],o['c']; k=n or c

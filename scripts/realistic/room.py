@@ -15,5 +15,7 @@ to=[float(v) for v in opt('--look','%s,58,%s'%(sum(a[0]*a[1] for a in ar)/t,sum(
 if math.hypot(to[0]-at[0],to[2]-at[2])<4: to=[at[0],at[1],0]
 for n,(a,b) in SZ.items(): area(W(n,a/2,116,b/2),W(n,a/2,0,b/2),min(a,b)*IN*.5,a*b/204/192*60+6,'#fff0dc')
 print(who,'stands',at,'looks',[round(v) for v in to]); a,b=W(who,*at),W(who,*to); e=float(opt('--exp','.35')); n=R+who.replace(' ','_')
-if '--fast' in A: pano(n+'_fast.jpg',a,b,1280,16,e)
+win=opt('--win','') # only a part of the picture again: left,right,bottom,top from 0 to 1 -> <Room>_part.jpg
+if win: pano(n+'_part.jpg',a,b,1800 if '--fast' in A else 5120,16 if '--fast' in A else 24,e,win=[float(v) for v in win.split(',')])
+elif '--fast' in A: pano(n+'_fast.jpg',a,b,1280,16,e)
 else: pano(n+'_low.jpg',a,b,2048,16,e); pano(n+'_band.jpg',a,b,5120,24,e,band=42)
