@@ -956,3 +956,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 
 - Pergola → "Pergola with shelves" (`it.pf` 2): one 9 inch deep frame in line with the entrance arch, broad posts, a shelf on the left, an open box for plants, two shelves on the right, small spot lights. The arch shows its own mica in Draw.
 - LED light fades smoothly in Draw and in the walk; Draw has soft reflections on the materials.
+
+## Realistic view (`/real/`)
+
+- A link `/real/#v=<file>.<key>` opens rooms that were rendered with real light, seen all around (drag to look, two fingers to zoom, a button per room). The round pictures and their list lie locked in `dist/draw/plans/`, the same way as the other links. No sizes, no rates. They are made outside of this repository from the 3D of the walk, so a change in Draw does not change them: they are rendered again when the design is final.
