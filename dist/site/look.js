@@ -1,8 +1,9 @@
-import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s134';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s135';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s134';
-export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
+import {boxCells,boxSecs} from './parse.js?v=s135';
+export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',GLOSS='#bda08c',LOOKS={
+  gloss:{c:(it,part)=>part==='slab'?'#2b2c2d':['partition','pillar','beam'].includes(it.type)?'#f1ede3':it.mc?.c||(['panel','ledge','entpanel','arch','shelf'].includes(it.type)?'g#b4652f':GLOSS),d:()=>'',h:()=>'',o:(it)=>it.type==='wallbox'&&it.mc?.c||'g#b4652f'}, // high gloss beige on every shutter; o: what is not a shutter (open boxes, sides, the inside of the basket unit) is the red-brown oak
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
@@ -43,7 +44,7 @@ export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.c
   for(let i=0;i<8;i++){ const k=z+i*.02-.05,f=(i+1)/8; add(mw,f*5,.004,x0,y0-f*5,k,'w#ffe3a9'); add(mw,f*3.6,.004,x0,y0+mh,k,'w#ffe3a9'); }
   add(mw,mh,1.5,x0,y0,z+.3,'q'); for(const y of [y0-.3,y0+mh]) add(mw,.3,.5,x0,y,z+.3,LT);
   const tw=Math.min(57,mw-10),th=Math.min(tw*.57,mh-6),tx=x0+(mw-tw)/2,ty=y0+(mh-th)/2; add(tw,th,1.4,tx,ty,z+1.9,'#17191a'); add(tw-1,th-1,.1,tx+.5,ty+.5,z+3.3,'#0b0d10'); }
-export const LOOKNAME={ivory:'Ivory, marble and gold',teak:'Teak and cream'};
+export const LOOKNAME={ivory:'Ivory, marble and gold',teak:'Teak and cream',gloss:'Beige gloss and wood'};
 let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 export const marbleDraw=(c,w,h,bg='#f7f4ef',vein='120,113,106')=>{ c.fillStyle=bg; c.fillRect(0,0,w,h); const V=(x0,y0,x1,y1,lw,a)=>{ const n=9; let px=x0,py=y0; c.lineCap='round'; for(let i=1;i<=n;i++){ const t=i/n,x=x0+(x1-x0)*t+(rnd()-.5)*w*.07,y=y0+(y1-y0)*t+(rnd()-.5)*h*.05; c.strokeStyle='rgba('+vein+','+(a*(.55+rnd()*.6))+')'; c.lineWidth=lw*(.5+rnd()); c.beginPath(); c.moveTo(px,py); c.quadraticCurveTo((px+x)/2+(rnd()-.5)*50,(py+y)/2+(rnd()-.5)*50,x,y); c.stroke(); px=x; py=y; } }; const L=[[0,.02,1,.42],[0,.3,1,.78],[.1,.62,1,1.02],[0,.72,.6,1.05],[.35,-.05,1,.2]]; c.filter='blur(16px)'; for(const q of L) V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,46,.2); c.filter='blur(2px)'; for(const q of L){ V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,9,.42); V(q[0]*w,(q[1]+.03)*h,q[2]*w,(q[3]+.05)*h,3,.5); } c.filter='none'; for(let i=0;i<14;i++) V(rnd()*w,rnd()*h,rnd()*w,rnd()*h,1.2,.16); };
 // red-brown oak (the TV wood): boards of different tone, straight grain or long arches, fine dark pores. One tile is about 34 inches wide and 90 inches high

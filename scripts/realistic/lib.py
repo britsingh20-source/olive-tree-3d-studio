@@ -46,7 +46,7 @@ LED=26
 def mat(o):
     n,c=o['n'],o['c']; k=n or c
     if k[0]=='w' or (o['basic'] and o['map']): return None
-    if k[0]=='e' or o['basic']: return None if o['tr'] and o['op']<.5 else emit('led'+k,'#ffd79c',LED) if k.startswith('e#fff0c4') else emit('lamp'+c,'#ffe2b8',9)
+    if k[0]=='e' or o['basic']: return None if o['tr'] and o['op']<.5 else emit('led'+k,'#ffd79c',LED) if k.startswith('e#fff0c4') else emit('lamp'+c,'#ffe2b8',24 if c=='#fff3cf' else 9)
     if n=='g#b4652f': return wood('oak',sat=.88,val=.8)
     if n=='g#b87848': return wood('louver','#8a5a34',.5,val=.66)
     if k[0]=='g': return wood('w'+k,k[1:],.42)
@@ -56,6 +56,9 @@ def mat(o):
     if c in('#0b0d10',): return prin('screen','#050607',.06,coat=1)
     if c in('#17191a','#202326','#3f423f','#3a3f3d'): return prin('dark'+c,c,.35)
     if c in('#c9ced0','#b9c0c3','#aeb5b8'): return prin('steel'+c,c,.25,1)
+    if k=='#bda08c': return prin('gloss','#b59c8e',.06,coat=1,bevel=.001) # high gloss beige shutters
+    if c in('#a9773f','#7c5328'): return prin('cane'+c,{'#a9773f':'#8f6a48','#7c5328':'#64462e'}[c],.6)
+    if c=='#a9aeb1': return prin('fridge',c,.28,.8)
     if c=='#e6d9c1': return prin('ivory','#e4d8c3',.28,coat=.25)
     if k[0]=='s': return prin('slab'+c,c,.12,coat=.4)
     return prin('p'+c,c,.75 if o['ud']['wall'] or not n else .4)
@@ -136,11 +139,13 @@ def scaled(at,k,f):
 def spot(p,to,power,ang=95,col='#ffd8a0'):
     l=bpy.data.lights.new('sp','SPOT'); l.energy=power; l.spot_size=math.radians(ang); l.spot_blend=.8; l.shadow_soft_size=.02; l.color=lin(col)[:3]; o=bpy.data.objects.new('sp',l); o.location=p; o.rotation_euler=(V(to)-V(p)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(o)
 
-def pano(out,cam,to,w=3072,spp=40,exp=0,world=.1,band=None):
+def pano(out,cam,to,w=3072,spp=40,exp=0,world=.1,band=None,win=None):
     c=bpy.data.cameras.new('p'); c.type='PANO'; c.clip_start=.02
     try: c.panorama_type='EQUIRECTANGULAR'
     except Exception: c.cycles.panorama_type='EQUIRECTANGULAR'
     o=bpy.data.objects.new('p',c); d=V(to)-V(cam); o.location=cam; o.rotation_euler=V((d.x,d.y,0)).to_track_quat('-Z','Y').to_euler(); S.collection.objects.link(o); S.camera=o
     wd=bpy.data.worlds.new('w'); S.world=wd; wd.use_nodes=True; b=wd.node_tree.nodes.get('Background') or wd.node_tree.nodes.new('ShaderNodeBackground'); b.inputs[0].default_value=lin('#eaf0f7'); b.inputs[1].default_value=world
     S.render.engine='CYCLES'; C=S.cycles; C.device='CPU'; C.samples=spp; C.use_adaptive_sampling=True; C.adaptive_threshold=.04; C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.max_bounces=7; C.sample_clamp_indirect=5; C.caustics_reflective=False; C.caustics_refractive=False
-    S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=exp; S.render.resolution_x=w; S.render.resolution_y=w//2; S.render.use_border=bool(band); S.render.use_crop_to_border=True; S.render.border_min_x=0; S.render.border_max_x=1; S.render.border_min_y=.5-(band or 90)/180; S.render.border_max_y=.5+(band or 90)/180; S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=92; S.render.filepath=out; bpy.ops.render.render(write_still=True)
+    S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'; S.view_settings.exposure=exp; S.render.resolution_x=w; S.render.resolution_y=w//2; S.render.use_border=bool(band); S.render.use_crop_to_border=True; S.render.border_min_x=0; S.render.border_max_x=1; S.render.border_min_y=.5-(band or 90)/180; S.render.border_max_y=.5+(band or 90)/180;
+    if win: S.render.use_border=True; S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=win # only a part: left, right, bottom, top (0 to 1)
+    S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=92; S.render.filepath=out; bpy.ops.render.render(write_still=True)

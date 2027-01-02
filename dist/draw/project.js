@@ -1,5 +1,5 @@
 // A project is one home: Kitchen, Dining, Bedroom... Each room stays one drawing; the project only groups them.
-import {summary} from '../site/parse.js?v=s134';
+import {summary} from '../site/parse.js?v=s135';
 export const roomOf=s=>s.rooms[0];
 export const roomsIn=(db,id)=>db.filter(s=>s.proj===id).sort((a,b)=>(a.made??0)-(b.made??0));
 export const loose=db=>db.filter(s=>!s.proj);
@@ -30,6 +30,11 @@ export const roomSig=s=>roomOf(s).items.map(i=>[i.type,i.wall,Math.round(i.x||0)
 // Nothing he drew is removed. What was there before is kept under olive-draw-before.
 export function mergeProject(o,db,homes,uid,openings,clean){ const has=p=>roomsIn(db,p.id).filter(s=>roomOf(s).items.length).length,H=homes.filter(h=>h.name.replace(/ \(copy\)$/,'')===o.name).sort((a,b)=>has(b)-has(a))[0]; const ivory='#e8dcc8';
   // pu: only the house plan is corrected (stairs, windows), in every project of this name; no unit is touched
+  // lk: only the look of these rooms, in every project of this name. Every unit stays as he has it; only the colours change, also those he chose in the walk
+  if(H&&o.plan?.lk){ const got=new Set(); try{ localStorage.setItem('olive-draw-before',JSON.stringify({home:H,rooms:roomsIn(db,H.id)})); }catch{}
+    for(const h of homes) if(h.name.replace(/ \(copy\)$/,'')===o.name) for(const r of roomsIn(db,h.id)){ const a=roomOf(r),t=o.plan.lk[a.name]; if(!t||!a.items.length) continue; a.th=t; for(const i of a.items) delete i.mc; r.at=Date.now(); got.add(a.name); }
+    try{ const k='olive-walk-1:'+H.name,f=JSON.parse(localStorage.getItem(k)||'{}'); localStorage.setItem('olive-walk-before',JSON.stringify(f)); roomsIn(db,H.id).forEach((r,i)=>{ if(got.has(roomOf(r).name)) for(const q of Object.keys(f)) if(q.startsWith('r'+i+':')) delete f[q]; }); localStorage.setItem(k,JSON.stringify(f)); }catch{}
+    return {db,homes,id:H.id,keys:roomsIn(db,H.id).map(r=>r.key),text:got.size?'New colours: '+[...got].join(', ')+'. Your units are not changed':'This room is not in your project'}; }
   if(H&&o.plan?.pu){ const pk=o.plan.pk||{},put=new Set(),own=new Set(); try{ if(Object.keys(pk).length) localStorage.setItem('olive-draw-before',JSON.stringify({home:H,rooms:roomsIn(db,H.id)})); }catch{}
     for(const h of homes) if(h.name.replace(/ \(copy\)$/,'')===o.name&&h.plan){ if(o.plan.ex) h.plan.ex=o.plan.ex; const R=roomsIn(db,h.id),P=clean(h.plan,R); for(const n of o.rooms){ const a=roomOf(n),L=pk[a.name],r=L&&R.find(m=>roomOf(m).name===a.name); if(!r||!a.items.length) continue; if(roomSig(r)===roomSig(n)&&!L.includes(roomSig(n))||L.includes(roomSig(r))){ roomOf(r).items=structuredClone(a.items); if(a.fc&&!roomOf(r).fc) for(const k of ['h','rh','fc']) roomOf(r)[k]=a[k]; r.seq=1+Math.max(...a.items.map(i=>i.id)); r.target=null; r.at=Date.now(); put.add(a.name); } else own.add(a.name); } if(o.plan.ex) for(const r of R){ const m=openings(P,r); if(m.length) r.rooms[0].op=m; else delete r.rooms[0].op; } } if(put.size) try{ const k='olive-walk-1:'+H.name,f=JSON.parse(localStorage.getItem(k)||'{}'),R=roomsIn(db,H.id); localStorage.setItem('olive-walk-before',JSON.stringify(f)); R.forEach((r,i)=>{ if(put.has(roomOf(r).name)) for(const it of roomOf(r).items) if(it.pz||it.cz||it.mc) for(const q of Object.keys(f)) if(q.startsWith('r'+i+':'+it.id+':')||q.startsWith('r'+i+':'+it.id+'#')||q==='r'+i+':'+it.id) delete f[q]; }); localStorage.setItem(k,JSON.stringify(f)); }catch{}
     return {db,homes,id:H.id,keys:roomsIn(db,H.id).map(r=>r.key),text:[put.size?'Updated: '+[...put].join(', '):'The stairs and windows are corrected',own.size?'Not touched, because you changed it yourself: '+[...own].join(', '):put.size?'':'Your units are not changed'].filter(Boolean).join('. ')}; }
