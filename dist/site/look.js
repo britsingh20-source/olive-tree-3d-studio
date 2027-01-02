@@ -1,7 +1,7 @@
-import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s136';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s137';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s136';
+import {boxCells,boxSecs} from './parse.js?v=s137';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',GLOSS='#bda08c',LOOKS={
   gloss:{c:(it,part)=>part==='slab'?'#2b2c2d':['partition','pillar','beam'].includes(it.type)?'#f1ede3':it.mc?.c||(['panel','ledge','entpanel','arch','shelf'].includes(it.type)?'g#b4652f':GLOSS),d:()=>'',h:()=>'',o:(it)=>it.type==='wallbox'&&it.mc?.c||'g#b4652f'}, // high gloss beige on every shutter; o: what is not a shutter (open boxes, sides, the inside of the basket unit) is the red-brown oak
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
