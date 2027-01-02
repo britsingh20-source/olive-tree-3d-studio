@@ -1,23 +1,23 @@
 // What to ask about a drawn shape, and how his answer changes it. Uses the same words and units as site mode.
-import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s135';
-import {question,choose,answer} from '../site/advise.js?v=s135';
-import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d130';
-import {tvAsk,tvOld,tvMore,pzMore,pzBox,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d130';
-import {micaAsk,micaReply,takesMica} from './mica.js?v=d130';
-import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d130';
-import {wardFix,wardAsk,wardMore} from './ward.js?v=d130';
-import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d130';
-import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d130';
-import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d130';
-import {lookAsk,lookAct,lookStart} from './looks.js?v=d130';
-import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d130';
-import {panelAsk,panelAct,panelStart,panelDue,dropShown,czAct} from './panelwalk.js?v=d130';
-import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d130';
-import {floatAsk,floatMore,floatSaid} from './float.js?v=d130';
-import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d130';
-import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d130';
-import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d130';
-import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d130';
+import {boxDummies,freeFront,ledges,LEDGE,LINTEL,pergola,unitDoors,openBox,LEAF,autoCount,TYPES,PARTS,WALLS,FIX,partSum,apply,clone,create,findItem,itemName,missing,sections,layout,tokenize,fmt,newState} from '../site/parse.js?v=s136';
+import {question,choose,answer} from '../site/advise.js?v=s136';
+import {BLOCK,besideCorner,noOverlap,gaps,free,run,runs,zones,basinFirst} from './stretch.js?v=d131';
+import {tvAsk,tvOld,tvMore,pzMore,pzBox,boxMore,build as buildTV,partAskTV,backMore,binTV,settle as settleTV,tvSpan,fitTV,fitAll,refit,fitAsk,fitMore} from './tv.js?v=d131';
+import {micaAsk,micaReply,takesMica} from './mica.js?v=d131';
+import {doorPicked,doorAsk as shutAsk,doorMore} from './doors.js?v=d131';
+import {wardFix,wardAsk,wardMore} from './ward.js?v=d131';
+import {archDraw,ARCH,archStart,archTap,archWhere,archFit,archAsk,archMore,archSaid,archReady} from './arch.js?v=d131';
+import {standAt,isHall,addAsk,wallboxAsk,wallboxMore,fillGaps,space,inWay,OPEN} from './add.js?v=d131';
+import {LEAST,slabAsk,slabReply,openSlab,slabCount} from './slab.js?v=d131';
+import {lookAsk,lookAct,lookStart,handleAct} from './looks.js?v=d131';
+import {ceilAsk,ceilStart,ceilAct,ceilDue} from './ceil.js?v=d131';
+import {panelAsk,panelAct,panelStart,panelDue,dropShown,czAct} from './panelwalk.js?v=d131';
+import {loftBoxAsk,loftMore,loftFree,loftStart} from './loftbox.js?v=d131';
+import {floatAsk,floatMore,floatSaid} from './float.js?v=d131';
+import {wideAsk,wideMore,frontAsk,frontMore,tvSaid} from './tvwide.js?v=d131';
+import {sizesSaid,innerAsk,boxInside,boxSaid} from './boxin.js?v=d131';
+import {sidesOf,fixAct,moveAsk,moveReply,turnAct,canTurn,fixToWall} from './move.js?v=d131';
+import {lean,toWall,toRect,shapeName,touches,flush} from './shape.js?v=d131';
 const room=s=>s.rooms[s.cur], act=(label,detail,re,fn)=>({label,detail,re,fn});
 const done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const isKitchen=r=>/kitchen|pantry/i.test(r?.name||'');
@@ -194,7 +194,7 @@ function askNext(s){
   const r=room(s),u=s.unit,f=v=>fmt(v,u); if(!r) return null; let it=findItem(s,s.target); if(s.want) return where(s,r); { const q=lookAsk(s,r)||ceilAsk(s,r)||panelAsk(s,r); if(q) return q; } if(it?.rp&&findItem(s,it.on)){ s={...s,target:it.on}; it=findItem(s,it.on); }
   if(!it&&isHall(r)&&!r.items.length){ const A=addAsk(s,false,[partOpt()]); return {...A,id:'draw0hall',text:'What comes in this hall? Choose, or draw it with the pen.',say:'What comes in this hall?',opts:A.opts.filter(o=>o.label!=='Nothing')}; }
   if(!it&&isHall(r)){ const q=panelDue(s,r); if(q) return q; }
-  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':isKitchen(r)?'Take the pen and draw the slab on the floor.':'Take the pen and draw the first unit, or tap Add.',say:r.items.length?'Draw the next one.':isKitchen(r)?'Now draw the slab on the floor.':'Now draw the first unit.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),...(r.items.length?[lookAct(r)]:[]),...(r.items.length&&!isKitchen(r)?[panelAct()]:[]),partOpt()]};
+  if(!it) return {id:'draw'+r.items.length,kind:'pen',text:r.items.length?'Draw the next one with the pen.':isKitchen(r)?'Take the pen and draw the slab on the floor.':'Take the pen and draw the first unit, or tap Add.',say:r.items.length?'Draw the next one.':isKitchen(r)?'Now draw the slab on the floor.':'Now draw the first unit.',opts:[...(firstGap(s)?[act('Fill the empty places','below the slab',/fill|empty|remaining/,st=>done(firstGap(st)))]:[]),...(r.items.length?[lookAct(r),...(r.items.some(i=>i.type==='base')?[handleAct(r)]:[])]:[]),...(r.items.length&&!isKitchen(r)?[panelAct()]:[]),partOpt()]};
   const G=group(r,it),n=name(r,it);
   if(it.join&&it.type==='box'){ const b=r.items.find(x=>x.id===it.join); if(b) return {id:it.id+'join',kind:'choice',pop:true,text:'Is this part of the same slab?',say:'Is this part of the same slab?',opts:[
     act('Yes, same slab','',/^(yes|same|ok|okay|part|join)|slab|base/,st=>{const c=clone(st),R=room(c),B=R.items.find(x=>x.id===b.id),g=B.grp||B.id,me=group(R,findItem(c,it.id));B.grp=g;const br=toRect(B,R.l,R.w,24);for(const x of me){const xr=toRect(x,R.l,R.w,24);if(touches(xr,br)){const p=toWall({...flush(xr,br),line:true},R.l,R.w);Object.assign(x,{wall:p.wall,x:p.x,w:p.w,off:p.off});if(x.wall!==B.wall)x.after=B.id;}x.type='base';x.grp=g;x.d=null;x.h=null;x.join=null;x.sk=B.sk;x.ct=B.ct;if(x.drawn)x.drawn.d=0;}
@@ -310,7 +310,7 @@ function loftAsk(s,r,it){ const f=v=>fmt(v,s.unit),L=r.items.filter(x=>x.rc),q=L
     return {id:q.id+'loftw',kind:'num',on:q.id,mark:{id:q.id},pop:true,text:'Is there a loft slab on this wall? What length?',say:'Loft slab on this wall? What length?',set,opts:[act('Yes, full '+f(S.b-S.a),'wall to wall',/^(yes|ok|okay|full)\b|whole|wall to wall/,st=>set(st,S.b-S.a)),...(b&&b.x>=S.a-.1&&b.x+b.w<=S.b+.1&&S.b-S.a-b.w>2?[act('Yes, '+f(b.w),'same as the slab below',/same|below/,st=>set(st,b.w,b.x))]:[]),act('No loft here','',/^no\b|not|skip/,st=>{const c=clone(st),R=room(c);R.items=R.items.filter(x=>x.id!==q.id);nextLoft(c);return done(c,'No loft on the '+WALLS[q.wall].toLowerCase());})]}; }
   const one=(k,text,say,vals)=>{ const x=L.find(x=>x[k]==null); if(!x) return null; const set=(st,v)=>{const c=clone(st);for(const y of room(c).items)if(y.rc&&y[k]==null)y[k]=v;if(k==='d')nextLoft(c);return done(c,'Loft: '+say.toLowerCase()+' '+f(v));}; return {id:x.id+'loft'+k,kind:'num',on:x.id,mark:{id:x.id},pop:true,text,say:text,set,opts:vals.map(([v,d])=>act(f(v),d,/^$/,st=>set(st,v)))}; };
   const lift=L[0].lift;
-  return one('d','Depth of the loft slab?','Depth',[[24,''],[18,'']])||one('lift','From the floor to the top of the loft slab?','Height from floor',[[84,''],[90,''],[96,'']])||one('h','Loft shutter height? From the loft slab to the ceiling.','Shutter height',[...(r.h!=null&&r.h-lift>6?[[r.h-lift,'up to the ceiling']]:[]),...[24,30,36].filter(v=>r.h==null||v!==r.h-lift).map(v=>[v,''])])
+  return one('d','Depth of the loft slab?','Depth',[[24,''],[18,'']])||one('lift','From the floor to the bottom of the loft slab? The doors start there and cover the concrete.','Height from floor',[[84,'lintel level'],[90,''],[96,'']])||one('h','Loft shutter height? From the bottom of the slab to the ceiling.','Shutter height',[...(r.h!=null&&r.h-lift>6?[[r.h-lift,'up to the ceiling']]:[]),...[24,30,36].filter(v=>r.h==null||v!==r.h-lift).map(v=>[v,''])])
     ||{id:'nextloft'+r.items.length+it.id,kind:'choice',text:'Loft shutters are ready. What next?',say:'Loft is ready. What next?',opts:more(r,it,L)}; }
 // ---------- a slab that stops a little before the wall: cover that piece too ----------
 function gapsAtWall(r,all){ const out=[]; for(const b of r.items){ if(b.type!=='base'||b.off>6||b.x==null||b.w==null||b.h==null||b.d==null) continue; const n=wlen(r,b.wall),used=taken(r,b.wall,b.id);

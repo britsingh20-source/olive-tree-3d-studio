@@ -1,7 +1,7 @@
 // The realistic view: rooms that were rendered with real light, seen all around from one place.
 // The link is #v=<file>.<key>. Every file is locked (AES-GCM) and lies in ../draw/plans/; only the key in the link opens it.
 import * as T from 'three';
-import {realKeep} from '../draw/realview.js?v=d130';
+import {realKeep} from '../draw/realview.js?v=d131';
 const $=i=>document.getElementById(i),say=t=>{ $('msg').hidden=!t; $('msg').textContent=t||''; },R=Math.PI/180;
 let key=null,rooms=[],ren,scene,cam,yaw=0,pitch=0,h=60,dirty=true,now=-1,idle=true,turn=0; const got=new Map(),P=new Map();
 async function file(id,on){ const r=await fetch('../draw/plans/'+id+'.bin'); if(!r.ok) throw new Error('file'); let b; const n=+r.headers.get('content-length'); if(on&&n&&r.body){ const q=r.body.getReader(),c=[]; let s=0; for(;;){ const {done,value}=await q.read(); if(done) break; c.push(value); s+=value.length; on(Math.min(99,Math.round(s/n*100))); } b=new Uint8Array(await new Blob(c).arrayBuffer()); } else b=new Uint8Array(await r.arrayBuffer()); return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))); }

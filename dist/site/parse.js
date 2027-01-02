@@ -581,3 +581,5 @@ export function setSize(state,key,v){ const s=clone(state), [a,k]=key.split(':')
 export function unnamed(state,text){
   const t=tokenize(text), n=t.filter(x=>x.k==='dim'||x.k==='num').length; if(n<2||n>3||t.some(x=>['item','part','room','roomsize','roomh','wall','edit','del','undo','same','ref','noun'].includes(x.k)||(x.k==='lab'&&!'whd'.includes(x.v)))) return false;
   const r=curRoomRO(state), it=findItem(state,state.target); return !(it&&missing(r,it).filter(f=>f!=='d').length); }
+// hl: a handleless room. The doors open by a 45 degree cut; only the crockery (glass display), the tall unit and the pantry keep a handle.
+export const gripless=(r,it,part='')=>!!r?.hl&&!['tall','pantry','crockery','fridge'].includes(it.type)&&part!=='glass';

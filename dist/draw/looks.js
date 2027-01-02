@@ -1,8 +1,10 @@
 // The look of a room, chosen by him: the mica colours and designs of the client's pictures on everything in that room. No unit changes its place or size.
-import {clone} from '../site/parse.js?v=s135';
-import {LOOKS,LOOKNAME,IVO,TEAK,CREAM,GLOSS} from '../site/look.js?v=s135';
+import {clone} from '../site/parse.js?v=s136';
+import {LOOKS,LOOKNAME,IVO,TEAK,CREAM,GLOSS} from '../site/look.js?v=s136';
 const act=(label,detail,re,fn,sw)=>({label,detail,re,fn,...(sw?{sw}:{})}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true});
 export const setLook=(st,t)=>{ const c=clone(st),r=c.rooms[0]; r.lq=null; if(t) r.th=t; else delete r.th; if(t==='ivory') for(const i of r.items) if(i.type==='wallbox'&&i.mc) i.mc={...i.mc,n:'Ivory',c:IVO}; if(t==='gloss') for(const i of r.items) delete i.mc; return done(c,t?'Look: '+LOOKNAME[t]:'Plain colours'); };
 export function lookAsk(s,r){ if(!r.lq) return null; const now=t=>(r.th||'')===t?'now':''; return {id:'roomlook',kind:'choice',text:'Look of this room? The units stay as they are.',say:'Which look for this room?',opts:[act(LOOKNAME.ivory,now('ivory')||'plain shutters, marble behind the TV',/ivory|marble|gold|white/,st=>setLook(st,'ivory'),IVO),act(LOOKNAME.teak,now('teak')||'wood with cream shutters',/teak|cream|wood|brown/,st=>setLook(st,'teak'),TEAK.slice(1)),act(LOOKNAME.gloss,now('gloss')||'glossy shutters, open parts in wood',/gloss|beige/,st=>setLook(st,'gloss'),GLOSS),act('Plain colours',now('')||'only to know the units',/plain|normal|remove|no look/,st=>setLook(st,'')),act('Go back','',/^(no|nothing|cancel|back)\b/,st=>{ const c=clone(st); c.rooms[0].lq=null; return done(c); })]}; }
 export const lookStart=st=>{ const c=clone(st); c.add=c.want=c.del=c.slab=null; c.rooms[0].lq=1; return done(c,'Room look'); };
 export const lookAct=r=>act('Room look',LOOKS[r.th]?LOOKNAME[r.th]+' now':'mica colour, design, marble',/\blook\b|finish|theme/,lookStart);
+// handleless or with handles: for the whole kitchen
+export const handleAct=r=>act('Handles',r.hl?'handleless now':'with handles now',/handle ?less|\bhandles\b|45/,st=>{ const c=clone(st),a=c.rooms[0]; if(a.hl) delete a.hl; else a.hl=1; return done(c,a.hl?'Handleless: doors open by a 45 degree cut. Only crockery, tall unit and pantry have handles':'All doors have handles'); });

@@ -1,7 +1,7 @@
-import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s135';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s136';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s135';
+import {boxCells,boxSecs} from './parse.js?v=s136';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',GLOSS='#bda08c',LOOKS={
   gloss:{c:(it,part)=>part==='slab'?'#2b2c2d':['partition','pillar','beam'].includes(it.type)?'#f1ede3':it.mc?.c||(['panel','ledge','entpanel','arch','shelf'].includes(it.type)?'g#b4652f':GLOSS),d:()=>'',h:()=>'',o:(it)=>it.type==='wallbox'&&it.mc?.c||'g#b4652f'}, // high gloss beige on every shutter; o: what is not a shutter (open boxes, sides, the inside of the basket unit) is the red-brown oak
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
@@ -62,7 +62,7 @@ export function lookExtra(th,it,g,add){ if(it.pz||it.cz) return; const ivory=th=
     if(ivory&&it.wp&&g.w>30) for(const u of g.w>70?[.22,.5,.78]:[.3,.7]) add(.5,g.h,.5,g.w*u-.25,0,g.d+.35,GOLD);
     if(it.type==='wallbox'&&['w','p','g'].includes(it.vt)){ const C=boxCells(it),S=boxSecs(it,g.w); S.forEach((q,i)=>{ for(let k=1;k<=C[i]+1;k++){ const y=k>C[i]?g.h-.9:g.h*k/(C[i]+1)-.65; add(q.w-2.4,.3,.5,q.a+1.2,y,2,LED); add(q.w-1.8,Math.min(9,g.h/(C[i]+1)*.6),.04,q.a+.9,y-Math.min(9,g.h/(C[i]+1)*.6),.75,'w#ffe2a6'); } }); }
     if(it.fl){ add(g.w-3,.3,.6,1.5,-.4,g.d*.55,LED); add(g.w-4,.04,g.d-2,2,-g.y+.15,1,'w#ffdf9a'); }
-    if(!ivory&&it.type==='loft'){ const z=g.d-.1; add(g.w,1.6,.9,0,0,z,TEAK); add(g.w,1.6,.9,0,g.h-1.6,z,TEAK); add(1.6,g.h,.9,0,0,z,TEAK); add(1.6,g.h,.9,g.w-1.6,0,z,TEAK); }
+    if(th==='teak'&&it.type==='loft'){ const z=g.d-.1; add(g.w,1.6,.9,0,0,z,TEAK); add(g.w,1.6,.9,0,g.h-1.6,z,TEAK); add(1.6,g.h,.9,0,0,z,TEAK); add(1.6,g.h,.9,g.w-1.6,0,z,TEAK); }
     if(it.type==='seat'){ add(g.w-.6,3.6,g.d-.4,.3,g.h,.2,'#ded2bd'); for(const u of [1,g.w-6.5]) add(5.5,5.5,g.d-3,u,g.h+3.6,1,'#e6dccb'); add(11,11,4,g.w*.3-5,g.h+3.6,1.2,'#a8503f'); add(11,10,4,g.w*.62-5,g.h+3.6,1.6,'#cdbfa5'); } }
 // the front of one shutter, drawer or panel in the drawing page: put(x,y,z,w,h,d,key)
 export function lookFace(ds,x,y,z,w,h,k,put,last){ if(!ds||w<4||h<4) return; const rib=(a,b,t)=>{ const c=Math.max(3,Math.round(b/t)),q=b/c; put(a,y,z,b,h,.06,k[0]==='g'?'#3f2114':'#b3a58c'); for(let i=0;i<c;i++) put(a+i*q+q*.14,y,z,q*.72,h,.36,k); }; if(ds==='flute') return rib(x,w,1.6); if(ds!=='sA'&&ds!=='sB') return; const n=Math.min(w*(ds==='sA'?.24:.3),ds==='sA'?7:11); if(ds==='sA'){ put(last?x+w-n:x,y,z,n,h,.2,CREAM); if(last) rib(x,w-n,1.7); } else{ put(last?x:x+n,y,z,w-n,h,.2,CREAM); rib(last?x+w-n:x,n,1.7); } }
