@@ -1,7 +1,7 @@
-import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s133';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s134';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s133';
+import {boxCells,boxSecs} from './parse.js?v=s134';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
@@ -17,14 +17,21 @@ function czDraw(it,g,add,c){ const {w,h,d}=g,b=it.cb||0,H=h-b,R=it.cs==='r',X=(x
   if(it.cz!==2){ const W=w-L,mw=W*.62,mh=H*.78; add(mw,mh,1,X(L+.3,mw),b+(H-mh)/2,d,PW,R?2:1); }
   for(const q of czShelves(it)) add(q.w,2,sl,q.x,q.y-2,it.cz===2?d+.4:d,PW); }
 // pergola with a shelf box (pf): posts left and right, in the middle a 9 inch deep box with a leaf panel above and below and three shelves, the upper and the lower one with slats and light behind. pfs: which side it opens to
-function pgDraw(it,g,add,c){ const P=pergola(it); if(!P) return; const {w,h,d}=g,b=h+1.5,H=P-2.5-b,B=w<40?0:Math.max(14,Math.min(18,w*.27)),x0=(w-B)/2,D=9,z0=(d-D)/2,F=it.pfs==='b',Z=(z,t)=>F?z0+D-z-t:z0+z,bk=(x,W,y,Hh,z,t,k,s)=>add(W,Hh,t,x,y,Z(z,t),k,s);
+// second design (pf 2): one 9 inch deep frame in line with the entrance arch, broad posts, a shelf on the left, an open box for plants in the middle, two shelves on the right, small spot lights
+function pgDraw2(it,g,add,c){ const P=pergola(it); if(!P) return; const {w,h,d}=g,D=9,z0=(d-D)/2,F=it.pfs==='b',b=h+1.5,T=P-3,H=T-b,X=f=>w*f,Y=f=>b+H*f,s=Math.min(1,w/60),bx=(x0,x1,y0,y1,zz=z0,t=D,k=c)=>add(x1-x0,y1-y0,t,x0,y0,zz,k),spot=(x,y)=>add(2.2,.18,2.2,x-1.1,y-.18,d/2-1.1,LT);
+  bx(0,w,h,b); bx(0,w,T,P); bx(0,1.7,b,T); bx(w-1.7,w,b,T);
+  const A=[1.7,X(.295),Y(.52),Y(.52)+2.6],N=[X(.31),X(.76),Y(.115),Y(.35)],B=[X(.76),w-1.7,Y(.665),Y(.665)+2.9],C=[X(.833),X(.938),Y(.255),Y(.255)+1.5],n=Math.max(4,Math.round(w/7.5)),q=2.8*s;
+  for(let i=0;i<n;i++){ const x=X(.133+.772*i/(n-1)),a=x-q/2,z=x+q/2,cut=[A,N,B].filter(o=>o[0]<z-.3&&o[1]>a+.3).map(o=>[o[2],o[3]]); if(C[0]<z-.3&&C[1]>a+.3) cut.push([C[2],B[2]]); cut.sort((m,k)=>m[0]-k[0]); let y=b; for(const [m,k] of [...cut,[T,T]]){ if(m-y>.4) bx(a,z,y,m,d/2-1.6,3.2); y=Math.max(y,k); } }
+  for(const o of [A,B,C]) bx(...o); const t=1.3; bx(N[0],N[1],N[2],N[2]+t); bx(N[0],N[1],N[3]-t,N[3]); bx(N[0],N[0]+t,N[2]+t,N[3]-t); bx(N[1]-t,N[1],N[2]+t,N[3]-t); bx(N[0]+t,N[1]-t,N[2]+t,N[3]-t,F?z0+.3:z0+D-.9,.6); bx(N[0]+t,N[1]-t,N[2]+t,N[3]-t,F?z0+.9:z0+D-1.2,.3,'#d9c3a2');
+  for(const f of [.15,.515,.885]) spot(X(f),T); spot((A[0]+A[1])/2,A[2]); spot((N[0]+N[1])/2,N[3]-t); for(const f of [.22,.5,.78]) spot(N[0]+(N[1]-N[0])*f,N[2]); spot((C[0]+C[1])/2,B[2]); spot((C[0]+C[1])/2,C[2]); }
+function pgDraw(it,g,add,c){ if(it.pf===2) return pgDraw2(it,g,add,c); const P=pergola(it); if(!P) return; const {w,h,d}=g,b=h+1.5,H=P-2.5-b,B=w<40?0:Math.max(14,Math.min(18,w*.27)),x0=(w-B)/2,D=9,z0=(d-D)/2,F=it.pfs==='b',Z=(z,t)=>F?z0+D-z-t:z0+z,bk=(x,W,y,Hh,z,t,k,s)=>add(W,Hh,t,x,y,Z(z,t),k,s);
   add(w,1.5,d,0,h,0,c); add(w,2.5,d,0,P-2.5,0,c); const side=(a,W)=>{ const n=Math.max(1,Math.round((W-1.5)/4.5)),q=(W-1.5)/n; for(let i=0;i<=n;i++) add(1.5,H,d,a+i*q,b,0,c); }; if(!B){ side(0,w); return; } side(0,x0-3); side(x0+B+3,x0-3);
   add(1,H,D,x0,b,z0,c); add(1,H,D,x0+B-1,b,z0,c); for(const x of [x0-.35,x0+B]) add(.35,H,.6,x,b,d/2-.3,LT); const W=B-2,X=x0+1,lf=Math.max(7,H*.17),sh=(H-2*lf)/3,Y=[b,b+lf,b+lf+sh,b+lf+2*sh,b+lf+3*sh,b+H]; bk(x0+1,W,b,H,D-.5,.5,c);
   Y.forEach(y=>bk(X,W,Math.min(y,b+H-.9),.9,0,D-.6,c));
   for(const i of [0,4]){ const y=Y[i]+.9,q=Y[i+1]-y; bk(X,W,y,q,2.2,.5,'e#f6e7c8'); bk(X+W*.06,W*.88,y+.1,q-.4,1.6,.6,c,3); }
   for(const i of [1,3]){ const y=Y[i]+.9,q=Y[i+1]-y; bk(X,W,y,q,D-.7,.2,'e#ffe6b0'); const n=Math.round(W/1.8),p=W/n; for(let k=0;k<n;k++) bk(X+k*p+p*.22,p*.56,y,q,D-1.6,.8,c); }
   { const y=Y[2]+.9,q=Y[3]-y; bk(X,W,y,q,D-.8,.3,PI); bk(X+W/2-1,2,y+q-.25,.25,3,2,LT); } }
-export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.cz) return czDraw(it,g,add,c); if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>[1,.62,.3].forEach((f,i)=>add(W,H*f,.04,x,y-H*f,z+i*.03,GL)),strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
+export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.cz) return czDraw(it,g,add,c); if(!it.pz) return; const {w,h,d}=g,fall=(x,y,W,H,z)=>{ for(let i=0;i<8;i++){ const f=(i+1)/8*(.55+.45*(i+1)/8); add(W,H*f,.004,x,y-H*f,z+i*.02,'w#ffe3a9'); } },strip=(x0,W,y,H,z,k=PS)=>{ add(W,H,.3,x0,y,z,PD); const n=Math.max(3,Math.round(W/2.1)),q=W/n; for(let i=0;i<n;i++) add(q*.7,H,1.1,x0+i*q+q*.15,y,z+.3,k); };
   if(it.type==='tvunit'){ add(w+.6,1.4,d+.5,-.3,h-1.3,0,PW); const F=pzF(it),q=w/3; [...F].forEach((f,i)=>{ if(f==='g'){ add(q-3,.3,.6,i*q+1.5,h-2.4,1,LT); fall(i*q+1,h-2.5,q-2,h-4,.45); if(i===1) add(Math.min(15,q-6),2.2,8,w/2-Math.min(15,q-6)/2,.8,3,'#202326'); } }); if(g.y>3){ add(w-6,.3,.6,3,-.3,2,LT); fall(2,-.3,w-4,g.y-.4,.6); } return; }
   if(it.type==='display'){ const k=it.shelves??3,S=h/(k+1); add(w-1.4,h-1.4,.1,.7,.7,.32,c); for(let i=1;i<=k+1;i++){ const y=i>k?h-.75:S*i-.4; add(w-2.4,.3,.6,1.2,y-.3,1.2,LT); fall(.8,y-.1,w-1.6,S*.8,.5); } return; }
   if(it.rp==='ledge') return;
@@ -33,7 +40,7 @@ export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.c
   if(it.rp==='top'){ if(it.pk==='lv') strip(0,w,0,h,0,c); return; }
   // the marble over the whole width of the panelling; the louver behind it shows only above and below, with light
   strip(0,w,0,h,d,c); const V=it.pz>30?Math.min(it.pz,h):h,x0=0,mw=w,y0=7,mh=V-y0-4,z=d+1.5; if(mh<12) return;
-  [1,.62,.3].forEach((f,i)=>{ const k=z+i*.03-.05; add(mw,f*4,.02,x0,y0-f*4,k,GL); add(mw,f*3,.02,x0,y0+mh,k,GL); });
+  for(let i=0;i<8;i++){ const k=z+i*.02-.05,f=(i+1)/8; add(mw,f*5,.004,x0,y0-f*5,k,'w#ffe3a9'); add(mw,f*3.6,.004,x0,y0+mh,k,'w#ffe3a9'); }
   add(mw,mh,1.5,x0,y0,z+.3,'q'); for(const y of [y0-.3,y0+mh]) add(mw,.3,.5,x0,y,z+.3,LT);
   const tw=Math.min(57,mw-10),th=Math.min(tw*.57,mh-6),tx=x0+(mw-tw)/2,ty=y0+(mh-th)/2; add(tw,th,1.4,tx,ty,z+1.9,'#17191a'); add(tw-1,th-1,.1,tx+.5,ty+.5,z+3.3,'#0b0d10'); }
 export const LOOKNAME={ivory:'Ivory, marble and gold',teak:'Teak and cream'};

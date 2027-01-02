@@ -951,3 +951,8 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 133
 
 - The earlier TV woods change to the TV wood of today also in rooms that were already saved on the phone (`newWood`), in Draw and in the walk. The grain covers the whole half-round panel in Draw.
+
+## Version 134
+
+- Pergola → "Pergola with shelves" (`it.pf` 2): one 9 inch deep frame in line with the entrance arch, broad posts, a shelf on the left, an open box for plants, two shelves on the right, small spot lights. The arch shows its own mica in Draw.
+- LED light fades smoothly in Draw and in the walk; Draw has soft reflections on the materials.

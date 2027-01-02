@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s133';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,REDOAK,oakDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s133';
-import {buildRoom,HALF} from '../site/model.js?v=s133';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d125';
-import {toRect} from '../draw/shape.js?v=d125';
-import {MICA,newWood} from '../draw/mica.js?v=d125';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d125';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s134';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,REDOAK,oakDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s134';
+import {buildRoom,HALF} from '../site/model.js?v=s134';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d126';
+import {toRect} from '../draw/shape.js?v=d126';
+import {MICA,newWood} from '../draw/mica.js?v=d126';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d126';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
