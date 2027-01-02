@@ -1,25 +1,25 @@
 import * as T from 'three';
-import {tapCell} from './boxin.js?v=d128';
+import {tapCell} from './boxin.js?v=d129';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {boxDummies,TYPES,PARTS,WALLS,FIX,clone,layout,summary,fmt,newState,findItem} from '../site/parse.js?v=s134';
-import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d128';
-import {selectSlab} from './slab.js?v=d128';
-import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d128';
-import {tapPart,partIn,dropPart} from './tv.js?v=d128';
-import {tapDoor,noDoor} from './doors.js?v=d128';
-import {wardFix} from './ward.js?v=d128';
-import {archFit} from './arch.js?v=d128';
+import {mergeProject,openLocked,roomsIn,loose,freeName,rename,keep,progress,projectText,packProject,unpackProject,planBack,reKey} from './project.js?v=d129';
+import {selectSlab} from './slab.js?v=d129';
+import {slide,toOther,cornerOf,canMove,carrier,fixToWall} from './move.js?v=d129';
+import {tapPart,partIn,dropPart} from './tv.js?v=d129';
+import {tapDoor,noDoor} from './doors.js?v=d129';
+import {wardFix} from './ward.js?v=d129';
+import {archFit} from './arch.js?v=d129';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {realOf,realKeep,realLink} from './realview.js?v=d128';
-import {MICA,COLOURS,newWood} from './mica.js?v=d128';
-import {build as buildTV} from './tv.js?v=d128';
-import {openHouse,closeHouse,wire} from './house.js?v=d128';
-import {sizeText} from './quote.js?v=d128';
-import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d128';
-import {clean,marks as openings} from './plan.js?v=d128';
+import {realOf,realKeep,realLink} from './realview.js?v=d129';
+import {MICA,COLOURS,newWood} from './mica.js?v=d129';
+import {build as buildTV} from './tv.js?v=d129';
+import {openHouse,closeHouse,wire} from './house.js?v=d129';
+import {sizeText} from './quote.js?v=d129';
+import {openQuote,wireQuote,takeRates} from './quote-view.js?v=d129';
+import {clean,marks as openings} from './plan.js?v=d129';
 import {buildRoom,disposeRoom,label} from '../site/model.js?v=s134';
-import {recognise,toRect,wallsShown} from './shape.js?v=d128';
-import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d128';
+import {recognise,toRect,wallsShown} from './shape.js?v=d129';
+import {closeL,cornerBusy,drawFloor,boxNow,settled,lastDoors,tapGap,bin,binTap,clearHeight,longTops,tapFloor,tapSection,alongAt,fixAt,reopen,sides,tapPlace,floor,addShapes,ask,reply,pick,relink,group} from './talk.js?v=d129';
 const $=i=>document.getElementById(i),KEY='olive-draw-v1',iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const toast=(m,ms)=>{$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,ms||3200);};
@@ -48,8 +48,8 @@ function draw(){if(!renderer||queued)return;queued=true;requestAnimationFrame(no
 function size(){const w=$('stage').clientWidth,h=$('stage').clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();const c=$('ink');c.width=w*2;c.height=h*2;if(top&&!zoomed())view(true,0);draw();}
 // he zoomed in to draw exactly: the pen, a new question or a taller text below must not zoom out again
 let fitR=0;const zoomed=()=>top&&fitR>0&&!tween&&cam.position.distanceTo(ctl.target)<fitR*.9;
-// one finger: turns the 3D; slides the whole floor when Slide is on, in the top view, and beside the units while moving
-let hand=false;function fingers(){if(!ctl)return;const s=hand||top;ctl.touches.ONE=pen?-1:s?T.TOUCH.PAN:T.TOUCH.ROTATE;ctl.mouseButtons.LEFT=pen?-1:s?T.MOUSE.PAN:T.MOUSE.ROTATE; /* pen: one finger draws, two fingers zoom and slide */$('slide').setAttribute('aria-pressed',hand);}
+// one finger: turns the room all round, also out of the top view; it slides the floor when Slide is on, and in the plan while Move is on
+let hand=false;function fingers(){if(!ctl)return;const s=hand||top&&state?.mv!=null;ctl.rotateSpeed=Math.max(1,$('stage').clientHeight/Math.max(1,$('stage').clientWidth)); /* one swipe over the screen is the full round */ctl.touches.ONE=pen?-1:s?T.TOUCH.PAN:T.TOUCH.ROTATE;ctl.mouseButtons.LEFT=pen?-1:s?T.MOUSE.PAN:T.MOUSE.ROTATE; /* pen: one finger draws, two fingers zoom and slide */$('slide').setAttribute('aria-pressed',hand);}
 function setHand(v){hand=v;if(v&&pen)setPen(false);fingers();if(v)toast('Slide the floor with one finger. Pinch with two to zoom.');}
 // Turn: the whole floor goes round on the screen, 45 degrees a tap in 3D and a quarter in the top view, also while the pen is on. Nothing in the room moves.
 let spin=0;function turnFloor(k=1){if(!state||!ctl)return;if(hand)setHand(false);if(top){spin+=k*Math.PI/2;view(true,450);}else view(false,450,true,k*Math.PI/4);}
@@ -73,6 +73,11 @@ const wipe=()=>inkCtx.clearRect(0,0,$('ink').width,$('ink').height);
 function inkLine(){wipe();const c=inkCtx;c.lineWidth=11;c.lineCap=c.lineJoin='round';c.strokeStyle='#c8641e';c.beginPath();stroke.px.forEach((p,i)=>i?c.lineTo(p[0]*2,p[1]*2):c.moveTo(p[0]*2,p[1]*2));c.stroke();}
 function liveSize(){const r=state.rooms[0],a=recognise(stroke.pts,r.l,r.w,state.want==='partition'?4.5:24);$('live').hidden=!a.length;$('live').textContent=a.map(q=>{const w=q.x1-q.x0,d=q.z1-q.z0;return q.line?fmt(Math.max(w,d),state.unit):fmt(Math.max(w,d),state.unit)+' × '+fmt(Math.min(w,d),state.unit);}).join('  +  ');}
 let down=null;const el=renderer?.domElement;
+// A phone sometimes does not tell that a finger went up. That old finger would make every next touch a pinch, and nothing would turn: the first finger starts clean.
+$('stage').addEventListener('pointerdown',e=>{if(!ctl||!e.isPrimary||e.target!==el)return;ctl._pointers.length=0;ctl._pointerPositions={};ctl.state=-1;fingers();},true);
+// the finger turns the plan: from here on it is the 3D, seen from where it was
+el?.addEventListener('pointermove',e=>{if(!top||pen||hand||!state||state.mv!=null||drag||held||!down||pinch||!e.isPrimary||e.buttons===0||Math.hypot(e.clientX-down[0],e.clientY-down[1])<9)return;top=false;tween=null;$('view').textContent='Top';$('view').setAttribute('aria-label','Top view');show();const t0=performance.now(),up=Math.max(48,...(lay?.items.map(g=>g.y+g.h)||[]))/2-ctl.target.y;let f=0;
+  const tilt=()=>{if(top||pen||tween)return;const g=Math.min(1,(performance.now()-t0)/320),n=g*g*(3-2*g),v=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));v.phi=Math.max(v.phi,Math.min(1.35,v.phi+1.02*(n-f)));v.radius*=1+.3*(n-f);ctl.target.y+=up*(n-f);f=n;cam.position.setFromSpherical(v).add(ctl.target);cam.lookAt(ctl.target);ctl.update();draw();if(g<1)requestAnimationFrame(tilt);};tilt();});
 // ---------- the wash basin and stove follow the finger, in the plan and in 3D ----------
 // 14 pixels on the screen, in inches: zoomed in, a line locks only to what is really near
 const near14=()=>Math.max(1,Math.min(6,14*2*Math.tan(cam.fov*Math.PI/360)*cam.position.distanceTo(ctl.target)/$('stage').clientHeight));

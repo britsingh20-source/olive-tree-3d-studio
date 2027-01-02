@@ -1,6 +1,6 @@
 // Drawn units -> quotation lines. This page is public: no rate or billing factor is written here. They come from a private link and stay on the phone.
-import {micaText} from './mica.js?v=d128';
-import {toRect} from './shape.js?v=d128';
+import {micaText} from './mica.js?v=d129';
+import {toRect} from './shape.js?v=d129';
 import {inBox,boxSecs,doorsOf,boxKinds,openBox,boxCells,boxFronts,wardBox,ledges,czShelves,LEDGE,notch,pergola,ledRun,dressing,layout,sections,itemName,PARTS,WALLS,fmt} from '../site/parse.js?v=s134';
 export const CATS={kbox:'Kitchen boxes, tall unit and pantry',kshut:'HDHMR shutters only (kitchen, display box)',kloft:'Kitchen loft shutters',kgs:'Glass shutter with CNC (masala, display, open box)',boxunit:'Box unit, open below and closed on top',crockery:'Crockery unit',wardrobe:'Wardrobe, dressing, floor box, open box and display box',loft:'Loft (rooms)',study:'Study table',seat:'Bay window seat',tvbox:'TV box',tvpanel:'TV panelling',louver:'Louver panelling',header:'Header panel (TV)',ledge:'Ledge (TV and wall panelling), per running foot',wall:'Wall panelling',entrance:'Entrance / frame panelling',shoe:'Shoe rack',pooja:'Pooja unit',shelf:'Open shelves',bed:'Bed',mirror:'Mirror',pergola:'Pergola partition (wood slats)',arch:'Entrance arch panel, per running foot',wshut:'Wardrobe shutters',other:'Other unit'};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100, kitchen=r=>/kitchen|pantry|utility/i.test(r.name);

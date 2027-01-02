@@ -2,9 +2,9 @@
 import * as T from 'three';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {layout,fmt} from '../site/parse.js?v=s134';
-import {packProject} from './project.js?v=d128';
+import {packProject} from './project.js?v=d129';
 import {buildRoom,disposeRoom,label} from '../site/model.js?v=s134';
-import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d128';
+import {WALL,fresh,clean,rect,toWorld,placed,clashes,spots,snap,settle,turn,doorAt,setDoor,openUp,noWall,doorLine,doorName,walls,pieces,box,size} from './plan.js?v=d129';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),f=v=>fmt(v,'ft'),nm=s=>s.rooms[0].name;
 let P=null,rs=[],plan=fresh(),sel=null,want=null,mode='',door=null,past=[],save=()=>{},three=null,view=null,held=null;
 export function openHouse(home,rooms,onSave){ P=home;rs=rooms;plan=clean(home.plan,rs);save=()=>{P.plan=plan;onSave();};sel=want=door=null;mode='';past=[];if(three)close3D();draw(); }
@@ -47,7 +47,7 @@ function open3D(){ let ren;try{ren=new T.WebGLRenderer({antialias:true,alpha:tru
   scene.add(new T.HemisphereLight('#ffffff','#b9b09b',2.1));const s1=new T.DirectionalLight('#fff6e6',1.9);s1.position.set(200,500,400);scene.add(s1);
   const ps=placed(plan,rs);for(const s of ps){const p=plan.rooms[s.key],r=s.rooms[0],m=buildRoom(r,layout(r),{sizes:false}),g=new T.Group();for(const o of m.root.children)if(o.isMesh&&o.geometry.type==='PlaneGeometry'&&!o.rotation.x)o.visible=false;g.add(m.root);g.rotation.y=-p.r*Math.PI/2;const [x,z]=toWorld(s,p,0,0);g.position.set(x,0,z);scene.add(g);roots.push(m);const q=rect(s,p),l=label(nm(s),{small:true});l.position.set((q.x0+q.x1)/2,58,(q.z0+q.z1)/2);scene.add(l);labels.push(l);}
   const wm=new T.MeshStandardMaterial({color:'#efe9dc',roughness:1}),geo=new T.BoxGeometry(1,1,1),HT=42;for(const w of walls(plan,rs)){const m=new T.Mesh(geo,wm),c=w.c+w.out*WALL/2;m.scale.set(w.flat?w.b-w.a:WALL,HT,w.flat?WALL:w.b-w.a);m.position.set(w.flat?(w.a+w.b)/2:c,HT/2-.2,w.flat?c:(w.a+w.b)/2);scene.add(m);}
-  const b=box(plan,rs),c=new T.Vector3((b.x0+b.x1)/2,20,(b.z0+b.z1)/2),ctl=new OrbitControls(cam,el);ctl.enableDamping=false;ctl.maxPolarAngle=Math.PI*.49;ctl.target.copy(c);
+  const b=box(plan,rs),c=new T.Vector3((b.x0+b.x1)/2,20,(b.z0+b.z1)/2),ctl=new OrbitControls(cam,el);ctl.enableDamping=false;ctl.maxPolarAngle=Math.PI*.49;ctl.rotateSpeed=Math.max(1,el.clientHeight/Math.max(1,el.clientWidth));el.addEventListener('pointerdown',e=>{if(e.isPrimary){ctl._pointers.length=0;ctl._pointerPositions={};ctl.state=-1;}},true);ctl.target.copy(c);
   let q=false;const paint=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;if(!three)return;const px=2*Math.tan(cam.fov*Math.PI/360)/Math.max(1,$('hwrap').clientHeight);for(const l of labels)l.scale.set(l.userData.px[0]*px,l.userData.px[1]*px,1);ren.render(scene,cam);});},
   sizeIt=()=>{const w=$('hwrap').clientWidth,h=$('hwrap').clientHeight;ren.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();paint();};three={size:sizeIt,end(){ctl.dispose();for(const m of roots)disposeRoom(m);geo.dispose();wm.dispose();ren.dispose();ren.forceContextLoss?.();el.remove();}};sizeIt();
   const w=b.x1-b.x0,d=b.z1-b.z0,t=Math.tan(17*Math.PI/180),dist=Math.max((w*.95+d*.35)/2/(t*cam.aspect),(d+w*.2)/2/t)+d*.2;cam.position.copy(c).add(new T.Vector3().setFromSpherical(new T.Spherical(dist,.72,.32)));ctl.maxDistance=dist*3;ctl.minDistance=60;ctl.addEventListener('change',paint);ctl.update();paint(); }

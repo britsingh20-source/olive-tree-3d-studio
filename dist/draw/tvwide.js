@@ -1,9 +1,9 @@
 // The TV unit made wider over a window: he closes one or more window panels. And the front of the floor box below it: glass in the centre for the set-top box and the remote, drawers or shutters left and right.
 // xq on the TV unit: asked how far. On a floor box fk: one letter for each section of its front (s shutter, g glass shutter, d drawers), fq: being asked.
 import {clone,findItem,fmt,doorsOf} from '../site/parse.js?v=s134';
-import {build,fitTV,tvOver} from './tv.js?v=d128';
-import {centre} from './doors.js?v=d128';
-import {relink} from './talk.js?v=d128';
+import {build,fitTV,tvOver} from './tv.js?v=d129';
+import {centre} from './doors.js?v=d129';
+import {relink} from './talk.js?v=d129';
 const act=(label,detail,re,fn)=>({label,detail,re,fn}),done=(s,...c)=>({state:s,changes:c,notes:[],understood:true}),no=(s,why)=>({state:s,changes:[],notes:[why],understood:false,why});
 const PANEL=26,len=(r,w)=>['back','front'].includes(w)?r.l:r.w; // a window is made of panels of about 2 feet, as the walk draws them
 // the windows of this wall, measured like the units: from the left end when you face the wall
