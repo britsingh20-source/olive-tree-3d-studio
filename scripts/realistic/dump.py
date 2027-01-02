@@ -1,0 +1,13 @@
+# takes every mesh of the walk of a home out of the page: WORK=<dir> python3 dump.py <project link or project.json>  (dist/ must be served at SITE, default http://127.0.0.1:8980)
+import json,base64,zlib,gzip,sys,os
+from playwright.sync_api import sync_playwright
+R=os.path.join(os.environ['WORK'],''); U=os.environ.get('SITE','http://127.0.0.1:8980'); a=sys.argv[1]
+if '#p=' in a: h=a.split('#p=')[1].strip()
+else: z=zlib.compressobj(9,zlib.DEFLATED,-15); h='z'+base64.urlsafe_b64encode(z.compress(open(a,'rb').read())+z.flush()).decode().rstrip('=')
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); g=b.new_context(viewport={'width':900,'height':700}).new_page(); g.on('pageerror',lambda e:print('ERR',e))
+    g.goto(U+'/walk/#p='+h); g.wait_for_function('window.__walk?.rs?.length',timeout=60000); g.wait_for_timeout(8000)
+    O=g.evaluate("""()=>{const r=v=>Math.round(v*1000)/1000,O=[];__walk.scene.updateMatrixWorld(true);__walk.scene.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;const M=Array.isArray(o.material)?o.material[0]:o.material,ge=o.geometry,a=n=>ge.attributes[n]?Array.from(ge.attributes[n].array,r):null;let v=true;for(let q=o;q;q=q.parent)if(!q.visible)v=false;O.push({n:M.name||'',c:M.color?'#'+M.color.getHexString():'',map:!!M.map,op:M.transparent?M.opacity:1,basic:!!M.isMeshBasicMaterial,tr:!!M.transparent,em:M.emissive?'#'+M.emissive.getHexString():'',ud:{id:o.userData.id??null,floor:o.userData.floor||0,wall:o.userData.wall||0,room:o.userData.room?.name||''},v,inst:!!o.isInstancedMesh,m:Array.from(o.matrixWorld.elements,r),p:a('position'),u:a('uv'),i:ge.index?Array.from(ge.index.array):null})});return O}""")
+    json.dump(O,gzip.open(R+'scene.json.gz','wt'))
+    M=g.evaluate("""async()=>{const im=document.querySelector('script[type=importmap]'),T=await import(new URL(JSON.parse(im.textContent).imports.three,location.href).href),pl=await import('../draw/plan.js'),P=__walk.home.plan,M={},S={};__walk.rs.forEach((s,i)=>{const v=P.rooms[i],p={x:v.x,z:v.z,r:v.r},[ox,oz]=pl.toWorld(s,p,0,0),G=new T.Group();G.rotation.y=-p.r*Math.PI/2;G.position.set(ox,0,oz);G.updateMatrixWorld(true);M[s.name]=Array.from(G.matrixWorld.elements);S[s.name]=[s.rooms[0].l,s.rooms[0].w]});
+      const L=await import('../site/look.js'),c=document.createElement('canvas');c.width=c.height=2048;L.oakDraw(c.getContext('2d'),2048,2048);return {M,S,oak:c.toDataURL('image/png')}}"""); json.dump(M['M'],open(R+'mats.json','w')); json.dump(M['S'],open(R+'rooms.json','w')); open(R+'oak.png','wb').write(base64.b64decode(M['oak'].split(',')[1])); print(len(O),'meshes',M['S']); b.close()

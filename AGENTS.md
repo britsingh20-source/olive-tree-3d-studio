@@ -9,3 +9,5 @@ Preserve existing architecture, customer routes, source geometry, and visual sty
 After every approved design change or bug fix, update that customer's design/status records in the same change. Record actual validation and limitations; deployment success alone is not visual verification. Keep incomplete work and next actions explicit so another chat can resume.
 
 Do not store credentials, private contact details, home addresses or private quotation documents in this public repository. Store only design information already authorized for this studio. A fresh chat needs repository access and relevant files; do not claim automatic access to old chats or uploads.
+
+Every project made in Draw gets the realistic view of every room, behind the "Realistic view" button inside that project. Make it when the rooms are finished, without waiting to be asked; follow `scripts/realistic/README.md`.

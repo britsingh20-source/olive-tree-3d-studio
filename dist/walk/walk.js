@@ -4,11 +4,11 @@ import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
 import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s134';
 import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,REDOAK,oakDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s134';
 import {buildRoom,HALF} from '../site/model.js?v=s134';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d127';
-import {toRect} from '../draw/shape.js?v=d127';
-import {realLink} from '../draw/realview.js?v=d127';
-import {MICA,newWood} from '../draw/mica.js?v=d127';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d127';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d128';
+import {toRect} from '../draw/shape.js?v=d128';
+import {realOf,realLink} from '../draw/realview.js?v=d128';
+import {MICA,newWood} from '../draw/mica.js?v=d128';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d128';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -204,14 +204,14 @@ async function start(){ const h=location.hash;
   else{ const L=onPhone().filter(x=>x.n); if(!L.length) return say('No house plan was found on this phone. Open this link in the same browser where you draw, and arrange the rooms in the house plan first.'); const one=L.length>1?await choose(L):L[0]; say('Opening the house…'); await new Promise(r=>setTimeout(r,60)); home=one.make(); if(!home) return say('One room has no size yet. Open the project in the drawing tool and complete it.'); }
   rs=home.rooms; rs.forEach((s,i)=>s.key='r'+i); const P=home.plan||{rooms:{},doors:[]}; plan={rooms:Object.fromEntries(Object.entries(P.rooms||{}).filter(([k])=>rs[k]).map(([k,v])=>['r'+k,{x:+v.x||0,z:+v.z||0,r:((v.r|0)%4+4)%4}])),doors:(P.doors||[]).filter(d=>rs[d.k]&&['back','left','right','front'].includes(d.side)&&d.w>0).map(d=>({...d,k:'r'+d.k})),pass:(P.pass||[]).filter(q=>q.x1>q.x0&&q.z1>q.z0).slice(0,9)}; plan.ex=cleanEx(P.ex); up=plan.ex?.up??1e9; all=[...rs]; for(const [i,z] of (plan.ex?.zones||[]).entries()){ if(z.t==='flight'||z.t==='wind') continue; const k='z'+i; all.push({key:k,zone:z.t,u:z.u,name:z.n,rooms:[{name:z.n,l:z.x1-z.x0,w:z.z1-z.z0,items:[]}]}); plan.rooms[k]={x:z.x0,z:z.z0,r:0}; } if(!rs.some(s=>plan.rooms[s.key])) return say('The rooms are not joined yet. Arrange them in the house plan first, then share the project.');
   tidy(); if(!plan.doors.length) openings();
-  { const b=$('realv'); b.hidden=!realLink(home.name); b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=()=>{ location.href=realLink(home.name,sel?.s?.name); }; }
+  { const b=$('realv'),mine=onPhone().some(x=>x.name===home.name); b.hidden=!realLink(home.name)&&!mine; b.addEventListener('pointerdown',e=>e.stopPropagation()); b.onclick=()=>{ const n=sel?.s?.name||'',q=realOf(home.name); location.href=q&&(!mine||!n||q.rooms?.includes(n))?realLink(home.name,n):'../draw/#m='+encodeURIComponent(home.name)+(n?'&r='+encodeURIComponent(n):''); }; }
   store='olive-walk-1:'+home.name; try{ let t=localStorage.getItem(store); if(!t) for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith(store+':')&&(localStorage.getItem(k)||'').length>(t||'').length) t=localStorage.getItem(k); } fin=JSON.parse((t||'{}').replace(/g#(a67c55|b98450)/g,'g#b4652f'))||{}; }catch{}
   try{ ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }catch{ return say('3D cannot start on this phone. Close other tabs and try again.'); }
   ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.toneMapping=T.NeutralToneMapping; ren.toneMappingExposure=1.02; ren.shadowMap.enabled=true; ren.shadowMap.type=T.PCFSoftShadowMap; ren.shadowMap.autoUpdate=false; $('stage').prepend(ren.domElement); scene=new T.Scene(); scene.background=new T.Color(plan.ex?'#cfe2ec':'#e9e6de'); const pm=new T.PMREMGenerator(ren); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.72;
   scene.add(new T.HemisphereLight('#fffaf0','#d8cfbd',.98)); const B=bounds(plan,all),sun=new T.DirectionalLight('#fff3df',.95),c=[(B.x0+B.x1)/2,(B.z0+B.z1)/2],S=Math.max(B.x1-B.x0,B.z1-B.z0)/2+30; sun.position.set(c[0]+70,460,c[1]+110); sun.target.position.set(c[0],0,c[1]); sun.castShadow=true; Object.assign(sun.shadow.camera,{left:-S,right:S,top:S,bottom:-S,near:60,far:760}); sun.shadow.mapSize.set(S>420?4096:2048,S>420?4096:2048); sun.shadow.bias=-.0006; sun.shadow.normalBias=.6; sun.shadow.radius=5; scene.add(sun,sun.target);
   cam=new T.PerspectiveCamera(75,1,2,2000); cam.rotation.order='YXZ'; for(const s of rs) room(s); map(shell()); size(); tour();
   for(const q of steps) if(q.room){ const b=document.createElement('button'); b.textContent=q.name; b.dataset.k=q.s.key; b.onclick=()=>{ stop(); go(steps.indexOf(q)); }; $('rooms').append(b); }
-  go(0,true); $('load').hidden=true; tip('Tap Next to go to a unit, then Change for its colour, design and handle.',7000); wire(); ren.setAnimationLoop(frame); window.__walk={steps,go,pos:()=>pos,way,ok,rs,cam,ren,scene,text,set:(i)=>go(i,true),look:(x,z,a,b)=>walkTo(x,z,[a,54,b],true),leaves:()=>rs.flatMap(s=>s.leaves),frame,view}; }
+  go(0,true); $('load').hidden=true; tip('Tap Next to go to a unit, then Change for its colour, design and handle.',7000); wire(); ren.setAnimationLoop(frame); window.__walk={home,steps,go,pos:()=>pos,way,ok,rs,cam,ren,scene,text,set:(i)=>go(i,true),look:(x,z,a,b)=>walkTo(x,z,[a,54,b],true),leaves:()=>rs.flatMap(s=>s.leaves),frame,view}; }
 let tt; function tip(t,ms=2500){ const e=$('tip'); e.hidden=false; e.firstChild.textContent=t; clearTimeout(tt); tt=setTimeout(()=>e.hidden=true,ms); }
 const stop=()=>{ play=false; };
 function size(){ const w=$('stage').clientWidth,h=$('stage').clientHeight; if(!w||!h) return; ren.setSize(w,h,false); cam.aspect=w/h; cam.fov=Math.max(50,Math.min(84,2*Math.atan(Math.tan(31*Math.PI/180)/cam.aspect)*180/Math.PI)); cam.updateProjectionMatrix(); dirty=2; }
