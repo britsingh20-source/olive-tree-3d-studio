@@ -63,7 +63,10 @@ def mat(o):
     if c=='#e6d9c1': return prin('ivory','#e4d8c3',.28,coat=.25)
     if k[0]=='s': return prin('slab'+c,c,.12,coat=.4)
     return prin('p'+c,c,.75 if o['ud']['wall'] or not n else .4)
+def gloss_ok(): # the gloss colour of the page and of this file must be one, else the shutters come out matt
+    import re; d=os.path.dirname(os.path.abspath(__file__)); g=re.search(r"GLOSS='(#\w+)'",open(d+'/../../dist/site/look.js').read())[1]; assert "k=='"+g+"'" in open(__file__).read(),'gloss colour differs from look.js'; old=[o['n'] for o in json.load(gzip.open(R+'scene.json.gz','rt')) if o['n'] in('#c4a290','#c2a38e') and g!=o['n']]; assert not old,'scene is older than the colour: run dump.py again'
 def load(skip=lambda o:False):
+    gloss_ok()
     for o in json.load(gzip.open(R+'scene.json.gz','rt')):
         if not o['v'] or skip(o): continue
         m=mat(o)
