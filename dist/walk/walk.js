@@ -1,13 +1,13 @@
 // Walk inside the finished home at eye height: every door, drawer and basket opens. The home comes in the link (#p=...), nothing is stored on a server.
 import * as T from 'three';
 import {RoomEnvironment} from '../vendor/RoomEnvironment.js';
-import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s131';
-import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s131';
-import {buildRoom,HALF} from '../site/model.js?v=s131';
-import {unpackProject,roomsIn} from '../draw/project.js?v=d123';
-import {toRect} from '../draw/shape.js?v=d123';
-import {MICA} from '../draw/mica.js?v=d123';
-import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d123';
+import {boxDummies,boxSecs,boxCells,layout,fmt,TYPES,PARTS,PLATE,itemName} from '../site/parse.js?v=s132';
+import {IVO,TEAK,CREAM,GOLD,LOOKS,LOOKNAME,marbleDraw,goldDraw,REDOAK,oakDraw,lookExtra,pzC,pzF,pzDraw} from '../site/look.js?v=s132';
+import {buildRoom,HALF} from '../site/model.js?v=s132';
+import {unpackProject,roomsIn} from '../draw/project.js?v=d124';
+import {toRect} from '../draw/shape.js?v=d124';
+import {MICA} from '../draw/mica.js?v=d124';
+import {cleanEx,noWall,beside,line,sideLen,setDoor,SIDES,WALL,toWorld,rect,walls,doorLine,box as bounds} from '../draw/plan.js?v=d124';
 const $=i=>document.getElementById(i),EYE=60,HT=132,R=8,CELL=4,NONE='#010203',flat=w=>w==='back'||w==='front';
 const say=t=>{$('load').hidden=false;$('load').textContent=t;};
 // ---------- the home ----------
@@ -32,7 +32,7 @@ const grain=tex(1024,1024,(c,w,h)=>{ c.fillStyle='#fff'; c.fillRect(0,0,w,h); co
 const stone=tex(512,512,(c,w,h)=>{ c.fillStyle='#fff'; c.fillRect(0,0,w,h); for(let i=0;i<5200;i++){ const v=rnd(); c.fillStyle=v>.5?'rgba(255,255,255,.55)':'rgba(0,0,0,.16)'; c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2); } });
 const marble=tex(1024,1024,marbleDraw); // laid as a book: the slab is mirrored in the middle
 const tile=tex(512,512,(c,w,h)=>{ c.fillStyle='#ece7dc'; c.fillRect(0,0,w,h); for(let i=0;i<26;i++){ c.strokeStyle='rgba(150,130,100,'+(.01+rnd()*.03)+')'; c.lineWidth=2+rnd()*22; const y=rnd()*h; c.beginPath(); c.moveTo(-10,y); c.bezierCurveTo(w*.3,y+60*(rnd()-.5),w*.6,y+90*(rnd()-.5),w+10,y+50*(rnd()-.5)); c.stroke(); } c.strokeStyle='#b3aa98'; c.lineWidth=6; c.strokeRect(0,0,w,h); });
-const mats=new Map(); const mat=k=>{ if(mats.has(k)) return mats.get(k); if(k==='q'){ const m=new T.MeshStandardMaterial({color:'#ffffff',map:tex(1024,1024,goldDraw),roughness:.16,envMapIntensity:1}); m.name=k; mats.set(k,m); return m; } if(k[0]==='e'||k[0]==='w'){ const m=new T.MeshBasicMaterial({color:k.slice(1),...(k[0]==='w'?{transparent:true,opacity:k==='w#ffe3a9'?.11:.42,depthWrite:false}:{})}); m.name=k; mats.set(k,m); return m; } if(k[0]==='m'||k[0]==='b'){ const m=new T.MeshStandardMaterial(k[0]==='m'?{color:'#ffffff',map:marble,roughness:.16,envMapIntensity:1}:{color:k.slice(1),roughness:.32,metalness:.75,envMapIntensity:1.1}); m.name=k; mats.set(k,m); return m; } const wood=k[0]==='g',st=k[0]==='s',m=new T.MeshStandardMaterial({color:wood||st?k.slice(1):k,roughness:st?.22:wood?.52:.42,envMapIntensity:st?1.1:.8,...(wood?{map:grain}:st?{map:stone}:{})}); if(['#e8dcc8','#efe7d8','#ebe1cc','#d8c8ab','#ded2bd','#e6dccb'].includes(k)){ m.emissive=new T.Color(k); m.emissiveIntensity=.2; } m.name=k; mats.set(k,m); return m; };
+const mats=new Map(); const mat=k=>{ if(mats.has(k)) return mats.get(k); if(k==='q'){ const m=new T.MeshStandardMaterial({color:'#ffffff',map:tex(1024,1024,goldDraw),roughness:.16,envMapIntensity:1}); m.name=k; mats.set(k,m); return m; } if(k[0]==='e'||k[0]==='w'){ const m=new T.MeshBasicMaterial({color:k.slice(1),...(k[0]==='w'?{transparent:true,opacity:k==='w#ffe3a9'?.11:.42,depthWrite:false}:{})}); m.name=k; mats.set(k,m); return m; } if(k[0]==='m'||k[0]==='b'){ const m=new T.MeshStandardMaterial(k[0]==='m'?{color:'#ffffff',map:marble,roughness:.16,envMapIntensity:1}:{color:k.slice(1),roughness:.32,metalness:.75,envMapIntensity:1.1}); m.name=k; mats.set(k,m); return m; } const wood=k[0]==='g',st=k[0]==='s',m=new T.MeshStandardMaterial({color:k===REDOAK?'#ffffff':wood||st?k.slice(1):k,roughness:st?.22:wood?.52:.42,envMapIntensity:st?1.1:.8,...(k===REDOAK?{map:tex(1024,1024,oakDraw)}:wood?{map:grain}:st?{map:stone}:{})}); if(['#e8dcc8','#efe7d8','#ebe1cc','#d8c8ab','#ded2bd','#e6dccb'].includes(k)){ m.emissive=new T.Color(k); m.emissiveIntensity=.2; } m.name=k; mats.set(k,m); return m; };
 const DIR=[[2,1],[2,1],[0,2],[0,2],[0,1],[0,1]]; // which edges of a box lie along u and v on its six faces
 // many small boxes of one colour become one mesh
 class Bake{ constructor(){ this.m=new Map(); } add(mesh,M,k){ let b=this.m.get(k); if(!b) this.m.set(k,b={p:[],n:[],u:[],i:[],own:[]}); const g=mesh.geometry,P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv,I=g.index,s=mesh.scale.toArray(),bx=g.type==='BoxGeometry',at=b.p.length/3,nm=new T.Matrix3().getNormalMatrix(M),v=new T.Vector3(),ou=k[0]==='m'?0:rnd()*3,ov=k[0]==='m'?0:rnd()*3,sc=k[0]==='s'?[26,26]:k[0]==='m'?[s[0]/2,110]:[34,90];

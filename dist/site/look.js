@@ -1,13 +1,13 @@
-import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s131';
+import {czShelves,czLouver,LEDGE,pergola} from './parse.js?v=s132';
 // The looks of a room (r.th), taken from a client's pictures: mica colours, shutter design, handles, marble, gold and light. One place for the drawing page and for the walk.
 // keys: g wood grain, m marble, b brass, e light, w glow, else a plain colour
-import {boxCells,boxSecs} from './parse.js?v=s131';
+import {boxCells,boxSecs} from './parse.js?v=s132';
 export const IVO='#e8dcc8',TEAK='g#9a5a34',CREAM='#ebe1cc',GOLD='b#b48a45',LOOKS={
   ivory:{c:(it,part)=>it.mc?.c||(it.rp==='ledge'||it.type==='ledge'?'#d8c8ab':part==='slab'?'#2b2c2d':it.type==='loft'?'#efe7d8':IVO),d:it=>it.type==='wardrobe'||it.type==='panel'&&!it.pk?'flute':'',h:it=>it.type==='wardrobe'?'l:#b48a45':'s:#b48a45',gold:1},
   teak:{c:(it,part)=>part==='slab'?'#2b2c2d':it.type==='loft'?CREAM:TEAK,d:it=>it.sd?'s'+(it.lk||'A'):it.type==='panel'?'flute':'',h:it=>it.type==='loft'?'n:#000':'s:#b48a45',gold:1}};
 
 // the marble and louver TV design (pz on every part of our TV unit, the layout stays the same): brown louver behind, a marble panel in front of it with light around, lit shelves, ledge, a glass centre in the base box
-const PI='#e6d9c1',PW='g#b98450',PS='g#a9713f',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pf?PW:it.cz?(it.cz===2?PS:PI):it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
+const PI='#e6d9c1',PW='g#b4652f',PS='g#b87848',PD='#2c1c10',LT='e#fff0c4',GL='w#ffe3a8'; export const pzC=it=>it.pf?PW:it.cz?(it.cz===2?PS:PI):it.pz?(it.type==='display'||['ledge','band'].includes(it.rp)?PW:['top','panel'].includes(it.rp)?PS:PI):null;
 for(const L of Object.values(LOOKS)){ const c=L.c,d=L.d; L.c=(it,p)=>it.pz||it.cz||it.pf?it.mc?.c||pzC(it):c(it,p); L.d=it=>it.pz||it.cz||it.pf?'':d(it); }
 // the three fronts of its base box: glass in the centre and a drawer on both sides, or all drawers (pd 1), or all glass (pd 2)
 export const pzF=it=>it.pd===1?'ddd':it.pd===2?'ggg':'dgd';
@@ -39,6 +39,14 @@ export function pzDraw(it,g,add,c){ if(it.pf) return pgDraw(it,g,add,c); if(it.c
 export const LOOKNAME={ivory:'Ivory, marble and gold',teak:'Teak and cream'};
 let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 export const marbleDraw=(c,w,h,bg='#f7f4ef',vein='120,113,106')=>{ c.fillStyle=bg; c.fillRect(0,0,w,h); const V=(x0,y0,x1,y1,lw,a)=>{ const n=9; let px=x0,py=y0; c.lineCap='round'; for(let i=1;i<=n;i++){ const t=i/n,x=x0+(x1-x0)*t+(rnd()-.5)*w*.07,y=y0+(y1-y0)*t+(rnd()-.5)*h*.05; c.strokeStyle='rgba('+vein+','+(a*(.55+rnd()*.6))+')'; c.lineWidth=lw*(.5+rnd()); c.beginPath(); c.moveTo(px,py); c.quadraticCurveTo((px+x)/2+(rnd()-.5)*50,(py+y)/2+(rnd()-.5)*50,x,y); c.stroke(); px=x; py=y; } }; const L=[[0,.02,1,.42],[0,.3,1,.78],[.1,.62,1,1.02],[0,.72,.6,1.05],[.35,-.05,1,.2]]; c.filter='blur(16px)'; for(const q of L) V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,46,.2); c.filter='blur(2px)'; for(const q of L){ V(q[0]*w,q[1]*h,q[2]*w,q[3]*h,9,.42); V(q[0]*w,(q[1]+.03)*h,q[2]*w,(q[3]+.05)*h,3,.5); } c.filter='none'; for(let i=0;i<14;i++) V(rnd()*w,rnd()*h,rnd()*w,rnd()*h,1.2,.16); };
+// red-brown oak (the TV wood): boards of different tone, straight grain or long arches, fine dark pores. One tile is about 34 inches wide and 90 inches high
+export const REDOAK='g#b4652f', oakDraw=(c,w,h)=>{ let sd=41; const q=()=>(sd=(sd*16807)%2147483647)/2147483647,T=['#cd8553','#bd7443','#d79260','#c37c4a','#d08a58','#b56d3e','#d99564','#c67f4c']; let x=0,i=0;
+  while(x<w){ let bw=w*(.085+q()*.05); if(w-x-bw<w*.06) bw=w-x; c.save(); c.beginPath(); c.rect(x,0,bw,h); c.clip(); c.fillStyle=T[i%T.length]; c.fillRect(x,0,bw,h);
+    for(let k=0;k<7;k++){ c.fillStyle=q()>.5?'rgba(226,150,92,.13)':'rgba(96,38,12,.12)'; c.fillRect(x+q()*bw,0,bw*(.08+q()*.25),h); }
+    if(i%3===1){ const cx=x+bw*(.4+q()*.2); for(let y=-h*.55;y<h*1.05;y+=h*(.018+q()*.02)){ const H=h*(.3+q()*.12),j=(q()-.5)*bw*.1; for(const s of [-1,1]){ c.strokeStyle='rgba(104,42,14,'+(.34+q()*.3)+')'; c.lineWidth=1.6+q()*3.4; c.beginPath(); c.moveTo(cx+j,y); c.bezierCurveTo(cx+j+s*bw*.16,y+H*.06,cx+s*bw*.34,y+H*.42,cx+s*bw*.62,y+H*1.15); c.stroke(); } } }
+    else for(let k=0;k<bw/4.2;k++){ const a=x+q()*bw,d=(q()-.5)*bw*.16; c.strokeStyle='rgba(104,42,14,'+(.14+q()*.34)+')'; c.lineWidth=.8+q()*2.6; c.beginPath(); c.moveTo(a,-5); c.bezierCurveTo(a+d,h*.3,a-d,h*.68,a+d*.5,h+5); c.stroke(); }
+    for(let k=0;k<bw*2.2;k++){ c.fillStyle='rgba(70,26,8,'+(.12+q()*.26)+')'; c.fillRect(x+q()*bw,q()*h,1+q(),5+q()*22); }
+    c.restore(); c.fillStyle='rgba(70,26,8,.34)'; c.fillRect(x,0,1.3,h); x+=bw; i++; } };
 export const goldDraw=(c,w,h)=>marbleDraw(c,w,h,'#eee5d6','176,136,84'); // ivory marble with gold veins
 // what belongs to the look besides the colours: marble and gold lines on the TV wall, light in the open boxes, the frame of the loft, the cushions. add(w,h,d,x,y,z,key)
 export function lookExtra(th,it,g,add){ if(it.pz||it.cz) return; const ivory=th==='ivory',LED='e#fff0c4';

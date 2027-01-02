@@ -943,3 +943,7 @@ Version 118: `cr` on a top unit with a chimney, for example [25, 30]: the right 
 ## Version 131
 
 - Pergola → "Pergola with shelf box": wood posts left and right, in the middle a 9 inch deep box with a leaf panel above and below and 3 shelves, slats with light behind two of them (`it.pf`). "Turn the shelves" opens it to the other side (`it.pfs`), "Plain pergola" goes back. Size, wall and height stay.
+
+## Version 132
+
+- "TV wood" is now a red-brown oak with its own grain (`oakDraw`, drawn by us, no picture file). Everything that had the TV wood takes it by itself, also in saved rooms.
